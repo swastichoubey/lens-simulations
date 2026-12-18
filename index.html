@@ -44,8 +44,8 @@ a{color:inherit}
 .ghost-btn:hover{border-color:var(--d-text);background:var(--d-surface);color:var(--d-text)}
 .contact-cta[hidden]{display:none!important}
 .btn{border-radius:12px;font-family:inherit}
-.btn.p{background:var(--cyan);color:#04181D;box-shadow:none}
-.btn.p:hover{background:var(--cyan-hi);color:#04181D;box-shadow:none;transform:none}
+.btn.p{min-height:48px;padding:12px 22px;border:1px solid var(--cyan);background:var(--cyan);color:#04181D;font:700 15px/1.2 "DM Sans",system-ui,sans-serif;cursor:pointer;box-shadow:none}
+.btn.p:hover{border-color:var(--cyan-hi);background:var(--cyan-hi);color:#04181D;box-shadow:none;transform:none}
 .btn.g{background:var(--light-surface);color:var(--light-text);box-shadow:inset 0 0 0 1px var(--light-line)}
 
 .hero{position:relative;isolation:isolate;display:flex;min-height:min(86vh,720px);overflow:hidden;margin-top:0;padding:0;background:var(--d-bg);color:var(--d-text);--mx:72%;--my:45%}
@@ -125,42 +125,42 @@ section.s{padding:100px 0;background:var(--light-bg)}
 .chip.on{border-color:var(--cyan-line);background:rgba(8,145,178,.07);color:var(--cyan-ink)}
 .chip small{margin-left:6px;color:var(--light-muted);font-size:12px}
 .chip.on small{color:var(--cyan-ink)}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:24px}
 .card{display:flex;min-width:0;flex-direction:column;overflow:hidden;border:1px solid var(--light-line);border-radius:16px;background:var(--light-surface);box-shadow:0 5px 16px rgba(20,35,33,.05);color:inherit;text-decoration:none;transition:transform .18s,border-color .18s,box-shadow .18s}
-.card:hover{transform:translateY(-2px);border-color:var(--cyan-line);box-shadow:0 9px 22px rgba(20,35,33,.09)}
+.card:hover,.card:focus-visible{transform:translateY(-2px);border-color:var(--cyan-line);box-shadow:0 9px 22px rgba(20,35,33,.09)}
 .card[hidden]{display:none}
-.thumb{position:relative;overflow:hidden;aspect-ratio:1124/758;border-bottom:1px solid var(--light-line);background:var(--light-bg)}
-.thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;transition:none}
-.card:hover .thumb img{transform:none}
+.thumb{position:relative;overflow:hidden;aspect-ratio:3/2;border-bottom:1px solid var(--light-line);border-radius:15px 15px 0 0;background:var(--light-bg)}
+.thumb::after{position:absolute;z-index:1;inset:38% 0 0;background:linear-gradient(180deg,transparent,rgba(7,13,16,.55));content:"";pointer-events:none}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .2s}
+.card:hover .thumb img,.card:focus-visible .thumb img{transform:scale(1.03)}
+.thumb-label{position:absolute;z-index:2;bottom:14px;left:14px;max-width:calc(100% - 28px);overflow:hidden;padding:5px 9px;border-radius:999px;background:rgba(7,13,16,.68);color:var(--d-text);font-size:11px;font-weight:600;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
 .cbody{display:flex;flex:1;flex-direction:column;padding:22px}
-.cbody .line{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:var(--cyan-ink);font-size:12px;font-weight:700}
-.cbody .line:before{width:6px;height:6px;border-radius:50%;background:var(--cyan-line);box-shadow:none;content:""}
 .cbody h3{margin-bottom:8px;font-size:21px;letter-spacing:-.025em}
-.cbody p{margin:0 0 16px;color:var(--light-muted);font-size:14px}
+.cbody p{display:-webkit-box;overflow:hidden;margin:0 0 16px;color:var(--light-muted);font-size:14px;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
 .tags span{padding:4px 9px;border-radius:99px;background:rgba(8,145,178,.1);color:var(--cyan-ink);font-size:11px;font-weight:600}
 .go{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;color:var(--cyan-ink);font-size:13.5px;font-weight:700}
 .go span.m{color:var(--light-muted);font-size:12px;font-weight:500}
 .go .ar{transition:none}
-.soon{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;margin-top:36px;padding:28px 30px;border:1px solid var(--light-line);border-radius:16px;background:var(--light-surface)}
-.soon h3{margin-bottom:6px;font-size:21px}
-.soon p{margin:0;color:var(--light-muted);font-size:15px}
 #contact{padding-top:72px;background:var(--light-bg)}
-.contact{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start;gap:48px}
-.cform{position:relative;display:grid;gap:16px;padding:28px;border:1px solid var(--light-line);border-radius:16px;background:var(--light-surface);box-shadow:var(--sh)}
-.f label{display:block;margin-bottom:6px;font-size:13px;font-weight:700}
-.f .opt{margin-left:6px;color:var(--light-muted);font-size:12px;font-weight:500}
-.f input{width:100%;padding:12px 14px;border:1px solid var(--light-line);border-radius:10px;background:var(--light-bg);color:var(--light-text);font:15px "DM Sans",system-ui,sans-serif}
-.f input::placeholder{color:#697673}
-.f input:focus{outline:2px solid var(--cyan-line);outline-offset:2px;background:var(--light-surface)}
-.f input.bad{border-color:#b42318;box-shadow:none}
-.cform .btn{width:100%;justify-content:center}
+.contact{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:stretch;gap:0;overflow:hidden;border:1px solid var(--light-line);border-radius:24px;background:var(--light-surface);box-shadow:var(--sh)}
+.contact-intro{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;padding:clamp(32px,5vw,64px);background:radial-gradient(circle at 8% 92%,rgba(8,145,178,.12),transparent 42%),var(--light-surface)}
+.contact-intro::after{position:absolute;top:50%;right:-16px;width:32px;height:32px;background:var(--light-surface);content:"";transform:translateY(-50%) rotate(45deg)}
+.cform{position:relative;z-index:1;display:grid;gap:18px;padding:clamp(32px,5vw,56px);border:0;border-radius:0;background:var(--d-surface);box-shadow:none;color:var(--d-text)}
+.f label{display:block;margin-bottom:7px;color:var(--d-text);font-size:13px;font-weight:700}
+.f .opt{margin-left:6px;color:var(--d-muted);font-size:12px;font-weight:500}
+.f input{width:100%;padding:13px 15px;border:1px solid var(--d-line);border-radius:10px;background:var(--d-bg);color:var(--d-text);font:15px "DM Sans",system-ui,sans-serif}
+.f input::placeholder{color:var(--d-muted)}
+.f input:focus{outline:2px solid var(--cyan);outline-offset:2px;border-color:var(--cyan);background:var(--d-bg)}
+.f input.bad{border-color:#ffb4ab;box-shadow:none}
+.cform .btn{width:auto;min-width:180px;justify-self:center;justify-content:center;border-radius:12px}
 .cform .btn[disabled]{opacity:.65;cursor:wait}
-.fmsg{min-height:1.4em;margin:0;color:#074b59;font-size:14px}
-.fmsg.err{color:#b42318}
+.fmsg{min-height:1.4em;margin:0;color:var(--cyan-hi);font-size:14px}
+.fmsg.err{color:#ffb4ab}
 footer{padding:48px 0 56px;border-top:1px solid var(--light-line);background:var(--light-bg);color:var(--light-muted);font-size:14px}
-footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px}
-footer p{max-width:620px;margin:10px 0 0}
+footer .wrap{text-align:center}
+footer .brand{justify-content:center}
+footer p{max-width:760px;margin:10px auto 0}
 .js .rv{opacity:1;transform:none;transition:none}
 
 @media(max-width:1020px){
@@ -182,8 +182,8 @@ footer p{max-width:620px;margin:10px 0 0}
   .grid,.blocks{grid-template-columns:1fr}
   .cmp,.band,.contact{grid-template-columns:1fr}
   .band{padding:28px}
-  .contact{gap:28px}
-  .soon{align-items:flex-start}
+  .contact-intro{padding:32px}
+  .contact-intro::after{top:auto;right:auto;bottom:-16px;left:50%;transform:translateX(-50%) rotate(45deg)}
 }
 @media(max-width:420px){
   .wrap{padding-right:18px;padding-left:18px}
@@ -227,9 +227,9 @@ footer p{max-width:620px;margin:10px 0 0}
     <div class="hero-copy">
       <span class="hero-label">LENS · INTERACTIVE SIMULATIONS</span>
       <h1>
-        <span>Train the</span>
+        <span>Teach</span>
         <span class="hero-display">judgement</span>
-        <span class="hero-accent">that slides can't.</span>
+        <span class="hero-accent">not just theory</span>
       </h1>
       <p class="hero-lede">Interactive simulations for insurance, banking, manufacturing and technology teams. Make the decision, see the consequence, get the report.</p>
       <div class="hero-actions">
@@ -316,20 +316,13 @@ footer p{max-width:620px;margin:10px 0 0}
     </div>
     <div class="filters" id="filters" role="tablist" aria-label="Filter by domain"></div>
     <div class="grid" id="grid"></div>
-    <div class="soon rv">
-      <div>
-        <h3>Interested? Want a walkthrough?</h3>
-        <p>We'll show you how LENS works and how it could fit your team's training.</p>
-      </div>
-      <a class="contact-cta primary-btn" data-contact-cta href="#contact">Schedule a demo</a>
-    </div>
   </div>
 </section>
 
 <section class="s" id="contact">
   <div class="wrap">
     <div class="contact">
-      <div class="rv">
+      <div class="contact-intro rv">
         <span class="kicker">Schedule a demo</span>
         <h2>Let's walk you through it</h2>
         <p>Tell us a little about you and we'll get back to set up a demo. It takes less than a minute.</p>
@@ -355,7 +348,6 @@ footer p{max-width:620px;margin:10px 0 0}
       <p>LENS: Learn through Exploration, Navigation and Simulation. Part of the Skillr learning platform.</p>
       <p>These simulations are demonstrations. Figures such as prices, torques, thresholds and costs are illustrative and not advice or a specification.</p>
     </div>
-    <div><a class="contact-cta primary-btn" data-contact-cta href="#contact">Schedule a demo</a></div>
   </div>
 </footer>
 
@@ -366,45 +358,45 @@ const CONTACT_EMAIL = "priya@vidzai.com";   // demo requests are sent here
 const CONFIG = { contactLabel:"Schedule a demo", contactUrl:"#contact" };
 const MODULES = [
   { id:"insurance-underwriting", file:"modules/insurance-underwriting.html", domain:"Insurance", line:"Life",
-    title:"Inside the Policy",
+    title:"Inside the Policy", cover:"insurance-01.webp",
     blurb:"See how risk becomes a price. Underwrite a term-life applicant, talk to the customer, then follow the claim two years on.",
-    tags:["Simulation lab","Role-play","Consequences","Report"], sections:9, thumb:"assets/thumbs/insurance-underwriting.jpg" },
+    tags:["Simulation lab","Role-play","Consequences","Report"], sections:9 },
   { id:"solar-safety", file:"modules/solar-safety.html", domain:"Manufacturing", line:"Safety · Solar panels",
-    title:"Safe Line",
+    title:"Safe Line", cover:"manufacturing-02.webp",
     blurb:"Hunt hazards on a solar module line, choose controls that actually reduce risk, then handle an incident under time pressure.",
-    tags:["Hazard hunt","Controls lab","Role-play","Report"], sections:8, thumb:"assets/thumbs/solar-safety.jpg" },
+    tags:["Hazard hunt","Controls lab","Role-play","Report"], sections:8 },
   { id:"predictive-maintenance", file:"modules/predictive-maintenance.html", domain:"Manufacturing", line:"Maintenance · Pumps",
-    title:"Listen to the Machine",
+    title:"Listen to the Machine", cover:"manufacturing-03.webp",
     blurb:"Inject faults into a pump, read nine instruments and diagnose it before it fails, with downtime and cost on the line.",
-    tags:["Fault lab","Case simulation","Costed outcomes","Report"], sections:6, thumb:"assets/thumbs/predictive-maintenance.jpg" },
+    tags:["Fault lab","Case simulation","Costed outcomes","Report"], sections:6 },
   { id:"equipment-assembly", file:"modules/equipment-assembly.html", domain:"Manufacturing", line:"Assembly · Pumps",
-    title:"Build It Right",
+    title:"Build It Right", cover:"manufacturing-04.webp",
     blurb:"Rebuild a pump step by step, then commission it and discover which of your choices were hidden defects.",
-    tags:["Procedural sim","Commissioning test","Inspection","Report"], sections:7, thumb:"assets/thumbs/equipment-assembly.jpg" },
+    tags:["Procedural sim","Commissioning test","Inspection","Report"], sections:7 },
   { id:"health-insurance-plans", file:"modules/health-insurance-plans.html", domain:"Insurance", line:"Health",
-    title:"Cover That Pays",
+    title:"Cover That Pays", cover:"insurance-05.webp",
     blurb:"Compare health plans for two households, see how co-pay, deductibles and sub-limits change what a family actually pays on a claim.",
-    tags:["Claim engine","Plan comparison","Role-play","Report"], sections:8, thumb:"assets/thumbs/health-insurance-plans.jpg" },
+    tags:["Claim engine","Plan comparison","Role-play","Report"], sections:8 },
   { id:"general-insurance-habits", file:"modules/general-insurance-habits.html", domain:"Insurance", line:"General",
-    title:"Before the Quote",
+    title:"Before the Quote", cover:"insurance-04.webp",
     blurb:"Practise the habits that win trust in general insurance sales: needs before price, plain talk over jargon, and follow-through.",
-    tags:["Discovery","Plain talk","Role-play","Report"], sections:8, thumb:"assets/thumbs/general-insurance-habits.jpg" },
+    tags:["Discovery","Plain talk","Role-play","Report"], sections:8 },
   { id:"banking-retail-habits", file:"modules/banking-retail-habits.html", domain:"Banking", line:"Retail",
-    title:"Before the Rate",
+    title:"Before the Rate", cover:"banking-04.webp",
     blurb:"Guide a home-loan customer from the rate she asked about to the EMI she can live with, using discovery, plain language and follow-through.",
-    tags:["EMI calculator","Discovery","Role-play","Report"], sections:8, thumb:"assets/thumbs/banking-retail-habits.jpg" },
+    tags:["EMI calculator","Discovery","Role-play","Report"], sections:8 },
   { id:"banking-kyc-compliance", file:"modules/banking-kyc-compliance.html", domain:"Banking", line:"Compliance",
-    title:"Clear to Open",
+    title:"Clear to Open", cover:"banking-03.webp",
     blurb:"Onboard customers under RBI-regulated bank policy: verify identity, spot fraud and AML red flags, and escalate the right way.",
-    tags:["KYC checks","AML red flags","Escalation","Report"], sections:8, thumb:"assets/thumbs/banking-kyc-compliance.jpg" },
+    tags:["KYC checks","AML red flags","Escalation","Report"], sections:8 },
   { id:"rag-debugger", file:"modules/rag-debugger.html", domain:"Technology", line:"Forward deployed",
-    title:"Debug the Answer",
+    title:"Debug the Answer", cover:"technical-02.webp",
     blurb:"Find where a RAG assistant went wrong (chunking, retrieval, ranking or the model), fix it, measure it and brief the client.",
-    tags:["Chunking lab","Retrieval lab","Diagnosis","Role-play"], sections:8, thumb:"assets/thumbs/rag-debugger.jpg" },
+    tags:["Chunking lab","Retrieval lab","Diagnosis","Role-play"], sections:8 },
   { id:"fairness-lab", file:"modules/fairness-lab.html", domain:"Technology", line:"AI ethics",
-    title:"Who Gets the Loan?",
+    title:"Who Gets the Loan?", cover:"technical-05.webp",
     blurb:"Audit a lending model for fairness: move the thresholds, hunt for proxy features, read audit findings and argue the case to a risk chief.",
-    tags:["Threshold lab","Proxy hunt","Audit","Role-play"], sections:8, thumb:"assets/thumbs/fairness-lab.jpg" }
+    tags:["Threshold lab","Proxy hunt","Audit","Role-play"], sections:8 }
 ];
 /* =================================== */
 
@@ -431,6 +423,14 @@ const REEL_FALLBACK=[
   "technical-01.webp","technical-02.webp","technical-03.webp","technical-04.webp","technical-05.webp","technical-06.webp",
   "technical-07.webp","technical-08.webp","technical-09.webp","technical-10.webp","technical-11.webp"
 ];
+const COVER_CATEGORY_BY_DOMAIN={Insurance:"insurance",Banking:"banking",Manufacturing:"manufacturing",Technology:"technical"};
+function moduleCover(module){
+  if(module.cover)return module.cover;
+  const category=COVER_CATEGORY_BY_DOMAIN[module.domain];
+  const fallback=REEL_FALLBACK.find(filename=>filename.startsWith(`${category}-`));
+  if(!fallback)throw new Error(`No reel cover found for domain "${module.domain}"`);
+  return fallback;
+}
 let reelImageObserver=null;
 
 function seededRandom(seed){
@@ -666,9 +666,11 @@ function renderGrid(){
   const list=MODULES.filter(m=>cur==="All"||m.domain===cur);
   $("#grid").innerHTML=list.map(m=>`
     <a class="card" href="${esc(m.file)}">
-      <div class="thumb"><img src="${esc(m.thumb)}" alt="Screenshot of the ${esc(m.title)} simulation" loading="lazy"></div>
+      <div class="thumb">
+        <img src="assets/reel/${esc(moduleCover(m))}" alt="" loading="lazy" decoding="async" width="960" height="640">
+        <span class="thumb-label">${esc(m.domain)} · ${esc(m.line)}</span>
+      </div>
       <div class="cbody">
-        <div class="line">${esc(m.domain)} · ${esc(m.line)}</div>
         <h3>${esc(m.title)}</h3>
         <p>${esc(m.blurb)}</p>
         <div class="tags">${m.tags.map(t=>`<span>${esc(t)}</span>`).join("")}</div>
