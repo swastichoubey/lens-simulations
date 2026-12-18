@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKILLR LENS — Listen to the Machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#0f766e; --teal-d:#0a4f4a; --teal-l:#e3f1ef; --teal-m:#9fd1ca;
+  --org:#c2501a; --org-l:#fbeadf;
+  --ink:#142321; --muted:#5f6b69; --line:#e2e6e3; --bg:#f6f5f1; --card:#fff;
+  --good:#2f7d57; --good-l:#e4f3ea; --warn:#b7791f; --warn-l:#fbf1dc; --bad:#b23b3b; --bad-l:#f8e3e3;
+  --r:14px; --sh:0 6px 24px rgba(20,35,33,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{margin:0;line-height:1.2}
+.display{font-family:Fraunces,Georgia,serif;font-weight:700;letter-spacing:-.01em}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+
+.top{position:sticky;top:0;z-index:20;height:62px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 22px}
+.brand{font-weight:800;letter-spacing:.1em;color:var(--teal-d);font-size:17px;white-space:nowrap}
+.brand b{color:var(--org)}
+.brand small{font-weight:500;letter-spacing:.04em;color:var(--muted);margin-left:8px;font-size:13px}
+.modtitle{font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp{flex:1}
+.pbar{width:180px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--org));width:0;transition:width .4s}
+.ghost{background:none;border:1px solid var(--line);border-radius:9px;padding:7px 12px;font-size:13px;font-weight:600}
+.ghost:hover{border-color:var(--teal);color:var(--teal)}
+
+.layout{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 62px)}
+.rail{border-right:1px solid var(--line);background:#fbfbf9;padding:22px 14px;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto}
+.rail h4{margin:0 8px 12px;font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.rail button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 8px;margin-bottom:2px}
+.rail button:hover{background:#f0f2ef}
+.rail button.on{background:var(--teal-l)}
+.rail .n{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--muted);background:#fff}
+.rail button.done .n{background:var(--teal);border-color:var(--teal);color:#fff}
+.rail button.on .n{border-color:var(--teal);color:var(--teal)}
+.rail .lbl{font-size:13.5px;font-weight:600;line-height:1.2}
+.rail .lbl small{display:block;font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.stage{padding:34px 40px 120px;max-width:1220px;width:100%;margin:0 auto}
+.sec{display:none;animation:fade .35s ease}
+.sec.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--org);text-transform:uppercase;margin-bottom:10px}
+.sec>h1{font-size:36px;margin-bottom:10px}
+.lede{color:var(--muted);font-size:17px;max-width:800px;margin:0 0 26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:22px}
+.card h3{font-size:17px;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g-wide{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;align-items:start}
+.g-lab{display:grid;grid-template-columns:.7fr 1.3fr;gap:18px;align-items:start}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+.note{font-size:12px;color:var(--muted);margin-top:18px;line-height:1.45}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--teal-l);color:var(--teal-d)}
+.pill.o{background:var(--org-l);color:var(--org)}
+.pill.bad{background:var(--bad-l);color:var(--bad)}
+.pill.good{background:var(--good-l);color:var(--good)}
+.pill.warn{background:var(--warn-l);color:var(--warn)}
+.callout{border-left:4px solid var(--org);background:var(--org-l);padding:14px 16px;border-radius:0 12px 12px 0;font-size:14.5px}
+.callout.t{border-color:var(--teal);background:var(--teal-l)}
+.callout.b{border-color:var(--bad);background:var(--bad-l)}
+.lbl-cap{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+
+.bnav{position:fixed;bottom:0;left:250px;right:0;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:12px 40px;z-index:15}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:700;font-size:14px}
+.btn.p{background:var(--teal);color:#fff}.btn.p:hover{background:var(--teal-d)}
+.btn.s{background:#eceee9}.btn.s:hover{background:#e2e5df}
+.btn.o{background:var(--org);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.hint{font-size:13px;color:var(--muted)}
+
+/* strategies */
+.strats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.strat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.strat b{display:block;font-size:15px;margin:4px 0}
+.strat p{margin:0;font-size:13.5px;color:var(--muted)}
+.strat.hi{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-l)}
+.pf-legend{display:grid;gap:6px;margin-top:10px}
+.pf-legend div{display:flex;gap:10px;align-items:center;font-size:13.5px;padding:6px 10px;border-radius:9px;border:1px solid var(--line);transition:.25s}
+.pf-legend div.on{background:var(--teal-l);border-color:var(--teal)}
+.pf-legend i{flex:none;width:10px;height:10px;border-radius:50%}
+input[type=range]{width:100%;accent-color:var(--teal)}
+
+/* video */
+.video{position:relative;padding-top:56.25%;border-radius:var(--r);overflow:hidden;background:#0d1b1a}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vempty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#cfdad8;padding:30px}
+.vempty b{display:block;color:#fff;font-size:18px;margin-bottom:6px}
+.vurl{display:flex;gap:8px;margin-top:12px}
+.vurl input{flex:1;border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:#fff}
+.watch-list{list-style:none;padding:0;margin:0}
+.watch-list li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.watch-list li:last-child{border:0}
+.watch-list input{accent-color:var(--teal);width:18px;height:18px;flex:none;margin-top:2px}
+
+/* anatomy */
+.anat{width:100%;height:auto;display:block}
+.part{cursor:pointer}
+.part:hover .hl,.part.on .hl{stroke:var(--org);stroke-width:4}
+.sigt{width:100%;border-collapse:collapse;font-size:13px}
+.sigt th,.sigt td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
+.sigt th:first-child,.sigt td:first-child{text-align:left}
+.sigt th{font-size:11px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.sigt td .d{display:inline-block;width:12px;height:12px;border-radius:50%}
+.sigt tr.hi td{background:var(--teal-l)}
+
+/* lab */
+.ctrl{margin-bottom:15px}
+.ctrl label{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-bottom:6px}
+.ctrl label span{color:var(--teal)}
+select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff}
+.gauge{position:relative;height:14px;border-radius:10px;background:linear-gradient(90deg,#3c9a6c 0 15.5%,#9bbf4f 15.5% 31%,#e0a43a 31% 50%,#b23b3b 50%);margin:12px 0 4px}
+.gauge .pin{position:absolute;top:-6px;width:4px;height:26px;background:var(--ink);border-radius:3px;transition:left .35s;transform:translateX(-2px)}
+.glabels{display:flex;font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.glabels span{text-align:center}
+.bignum{font-family:Fraunces,serif;font-size:42px;font-weight:700;line-height:1;color:var(--teal-d)}
+.bigrow{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.readings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.rd{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfbf9}
+.rd small{display:block;font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.04em}
+.rd b{font-family:"JetBrains Mono",monospace;font-size:17px}
+.rd.hot{border-color:var(--bad);background:var(--bad-l)}
+.rd.hot b{color:var(--bad)}
+.rd.warm{border-color:var(--warn);background:var(--warn-l)}
+.spec{width:100%;height:auto;display:block;background:#0f1e1c;border-radius:12px}
+.goals{display:grid;gap:8px}
+.goal{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;padding:9px 11px;border-radius:10px;border:1px dashed var(--line)}
+.goal .ck{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;color:#fff;margin-top:1px}
+.goal.done{border-style:solid;border-color:var(--good);background:var(--good-l)}
+.goal.done .ck{background:var(--good);border-color:var(--good)}
+.goal small{display:block;color:var(--good);font-weight:600}
+.stagebar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}
+.stagebar div{height:8px;border-radius:4px;background:#eef0ed}
+.stagebar div.on{background:var(--org)}
+
+/* desk */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:700;font-size:13.5px;display:flex;gap:8px;align-items:center}
+.tab.on{border-color:var(--teal);background:var(--teal);color:#fff}
+.tab .st{font-size:11px;padding:2px 7px;border-radius:10px;background:rgba(0,0,0,.08)}
+.alarm{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:12px;background:#1b2b29;color:#fff;margin-bottom:14px}
+.alarm .blink{width:14px;height:14px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 0 rgba(245,158,11,.6);animation:pulse 1.4s infinite;flex:none}
+.alarm.red .blink{background:#ef4444}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(245,158,11,.6)}70%{box-shadow:0 0 0 12px rgba(245,158,11,0)}100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}}
+.alarm b{display:block}
+.alarm .v{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:24px;font-weight:700;color:#fbbf24}
+.test{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;background:#fff}
+.test .hd{display:flex;align-items:center;gap:10px}
+.test .hd b{flex:1;font-size:14px}
+.test .hd .meta{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+.test .hd button{border:1px solid var(--teal);color:var(--teal);background:#fff;border-radius:8px;padding:6px 12px;font-size:12.5px;font-weight:700}
+.test.done .hd button{border-color:var(--line);color:var(--muted);cursor:default}
+.test .res{display:none;margin-top:10px}
+.test.done .res{display:block}
+.spend{display:flex;justify-content:space-between;font-size:13px;font-weight:700;padding:10px 12px;border-radius:10px;background:var(--warn-l);color:var(--warn);margin-bottom:12px}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choice{text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:11px 12px;font-size:13.5px}
+.choice b{display:block;font-size:13.5px}
+.choice span{font-size:12px;color:var(--muted)}
+.choice:hover{border-color:var(--teal-m)}
+.choice.on{border-color:var(--teal);background:var(--teal-l)}
+.choice:disabled{opacity:.4;cursor:not-allowed}
+.step-h{font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--org);margin:16px 0 8px;text-transform:uppercase}
+.step-h:first-child{margin-top:0}
+.outcome{margin-top:18px}
+.tl{display:grid;gap:0;margin:10px 0}
+.tl .ev{display:flex;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.tl .ev:last-child{border:0}
+.tl .ev .d{flex:none;width:64px;font-weight:800;color:var(--muted);font-size:12.5px;padding-top:2px}
+.costt{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.costt td{padding:7px 0;border-bottom:1px solid var(--line)}
+.costt td:last-child{text-align:right;font-family:"JetBrains Mono",monospace;font-weight:700}
+.costt tr.tot td{border-top:2px solid var(--ink);border-bottom:0;font-size:15px}
+.cmp{display:grid;gap:8px;margin-top:10px}
+.cmprow{display:grid;grid-template-columns:130px 1fr 96px;gap:10px;align-items:center;font-size:13px}
+.cmpbar{height:20px;background:#eef0ed;border-radius:6px;overflow:hidden}
+.cmpbar i{display:block;height:100%;border-radius:6px;transition:width .6s}
+.cmprow strong{text-align:right;font-family:"JetBrains Mono",monospace;font-size:12.5px}
+.reveal{margin-top:16px;padding:18px;border-radius:var(--r);background:var(--ink);color:#fff}
+.reveal h3{color:#fff;font-family:Fraunces,serif;font-size:20px;margin-bottom:6px}
+.reveal p{margin:0;color:#cfdad8;font-size:14px}
+
+/* report */
+.rhead{display:flex;gap:26px;align-items:center}
+.ring{width:150px;height:150px;flex:none}
+.rbars{display:grid;gap:11px}
+.rb{display:grid;grid-template-columns:260px 1fr 40px;gap:12px;align-items:center;font-size:13.5px}
+.rb .bar{height:9px;background:#eef0ed;border-radius:9px;overflow:hidden}
+.rb .bar i{display:block;height:100%;border-radius:9px;transition:width .6s}
+.learn li{margin-bottom:6px;font-size:14px}
+.casesum{width:100%;border-collapse:collapse;font-size:13.5px}
+.casesum th,.casesum td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+.casesum th{font-size:11px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .rail{display:none}
+  .bnav{left:0;padding:12px 16px}
+  .stage{padding:24px 16px 110px}
+  .g2,.g-wide,.g-lab,.strats,.opt-grid{grid-template-columns:1fr}
+  .readings{grid-template-columns:1fr 1fr}
+  .pbar,.modtitle{display:none}
+  .rhead{flex-direction:column;align-items:flex-start}
+  .rb{grid-template-columns:140px 1fr 36px}
+  .sec>h1{font-size:28px}
+  .cmprow{grid-template-columns:96px 1fr 80px}
+  .casesum{font-size:12px}
+}
+.vurl,#vnote{display:none!important}
+@media(max-width:560px){.bk-l{display:none}.brand small{display:none}.top{gap:10px;padding:0 14px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">SKILL<b>R</b><small>LENS</small></div>
+  <a class="ghost backhub" href="../index.html" style="text-decoration:none;white-space:nowrap">&larr;<span class="bk-l"> All simulations</span></a>
+  <div class="modtitle">Listen to the Machine · Predictive maintenance and troubleshooting</div>
+  <div class="sp"></div>
+  <div class="pbar"><i id="pbar"></i></div>
+  <button class="ghost" id="resetBtn">Reset demo</button>
+</header>
+
+<div class="layout">
+  <nav class="rail" id="rail"><h4>MODULE · 6 SECTIONS</h4></nav>
+  <main class="stage" id="stage">
+
+    <!-- 1 WHY -->
+    <section class="sec" data-t="Fix it before it breaks" data-k="Context">
+      <span class="kicker">01 · Context</span>
+      <h1 class="display">Machines almost always warn you before they fail.</h1>
+      <p class="lede">A bearing doesn't seize without warning. It starts to change weeks earlier, and the right instrument can pick that up long before anyone hears or feels it. Predictive maintenance is the skill of catching those signals early enough to fix the fault on your schedule, not the machine's.</p>
+      <div class="strats">
+        <div class="strat"><span class="pill bad">Reactive</span><b>Run it until it breaks</b><p>No maintenance cost until failure. Then it's unplanned downtime, emergency parts, overtime and often collateral damage.</p></div>
+        <div class="strat"><span class="pill warn">Preventive</span><b>Service on a calendar</b><p>Fewer surprises, but you replace parts that had years left and still miss faults that develop between services.</p></div>
+        <div class="strat hi"><span class="pill good">Predictive</span><b>Act on the machine's condition</b><p>Monitor vibration, temperature, current and process data. Intervene when the data says so, at a time you choose.</p></div>
+      </div>
+      <div class="g-wide">
+        <div class="card">
+          <h3>The P-F curve <span class="muted small" style="font-weight:500">· drag the timeline</span></h3>
+          <svg viewBox="0 0 620 300" style="width:100%" id="pfSvg"></svg>
+          <input type="range" id="pfT" min="0" max="100" value="18">
+        </div>
+        <div class="card">
+          <h3 id="pfTitle"></h3>
+          <p class="small muted" id="pfSub" style="margin-top:-6px"></p>
+          <div class="pf-legend" id="pfLegend"></div>
+          <div class="callout t" style="margin-top:14px;font-size:13.5px" id="pfMsg"></div>
+        </div>
+      </div>
+      <p class="note">P is the point where a developing failure first becomes detectable. F is functional failure. The gap between them, the P-F interval, is the time you have to plan. Detection order and timing vary by machine and failure mode; this curve is illustrative.</p>
+    </section>
+
+    <!-- 2 WATCH -->
+    <section class="sec" data-t="Watch" data-k="Video">
+      <span class="kicker">02 · Watch</span>
+      <h1 class="display">How condition monitoring works on the floor</h1>
+      <p class="lede">See how technicians collect vibration, thermal and oil data on a working plant. Keep the three questions on the right in mind.</p>
+      <div class="g-wide">
+        <div>
+          <div class="video" id="videoBox"></div>
+          <div class="vurl"><input id="vurl" placeholder="Paste a YouTube link"><button class="btn s" id="vset">Load</button></div>
+                  </div>
+        <div class="card">
+          <h3>Watch for</h3>
+          <ul class="watch-list">
+            <li><input type="checkbox"><span>Which measurements can be taken while the machine keeps running?</span></li>
+            <li><input type="checkbox"><span>Why does a technician look at a spectrum, not just one vibration number?</span></li>
+            <li><input type="checkbox"><span>Who decides when the machine actually comes down for repair?</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 ANATOMY -->
+    <section class="sec" data-t="Know the machine" data-k="Explainer">
+      <span class="kicker">03 · Explainer</span>
+      <h1 class="display">One pump set, six ways to fail</h1>
+      <p class="lede">You'll work on a motor-driven centrifugal pump running at 1,480 rpm. Tap a part to see what fails there. The table shows which sensor gives each fault away; that pattern is the key to diagnosis.</p>
+      <div class="g-wide">
+        <div class="card"><svg class="anat" id="anat" viewBox="0 0 720 300"></svg></div>
+        <div class="card" id="partInfo"></div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h3>Fault signatures <span class="muted small" style="font-weight:500">· ● strong sign · ◐ sometimes · tap a row</span></h3>
+        <div style="overflow-x:auto"><table class="sigt" id="sigt"></table></div>
+        <p class="small muted" style="margin:10px 0 0" id="sigNote">Tap a fault to read its signature in plain words.</p>
+      </div>
+    </section>
+
+    <!-- 4 FAULT LAB -->
+    <section class="sec" data-t="Fault lab" data-k="Simulation lab">
+      <span class="kicker">04 · Simulation lab</span>
+      <h1 class="display">Break the machine on purpose</h1>
+      <p class="lede">Set the operating conditions, inject a fault and turn up its severity. Watch how the vibration spectrum, temperatures and process readings respond. Complete the four challenges to learn each fault's fingerprint.</p>
+      <div class="g-lab">
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <h3>Configure</h3>
+            <div class="ctrl"><label>Injected fault</label><select id="lFault"></select></div>
+            <div class="ctrl"><label>Fault severity <span id="vSev"></span></label><input type="range" id="lSev" min="0" max="100" value="40"></div>
+            <div class="ctrl"><label>Pump load <span id="vLoad"></span></label><input type="range" id="lLoad" min="40" max="110" value="75"></div>
+            <div class="ctrl"><label>Suction pressure <span id="vSuc"></span></label><input type="range" id="lSuc" min="5" max="30" value="20"></div>
+            <div class="ctrl" style="margin:0"><label>Ambient temperature <span id="vAmb"></span></label><input type="range" id="lAmb" min="15" max="45" value="30"></div>
+          </div>
+          <div class="card"><h3>Challenges</h3><div class="goals" id="goals"></div></div>
+        </div>
+        <div class="card">
+          <div class="bigrow">
+            <div><div class="lbl-cap">Overall vibration (RMS velocity)</div><div class="bignum"><span id="lVib">0</span> <span style="font-size:18px" class="muted">mm/s</span></div></div>
+            <div style="text-align:right"><span class="pill" id="lZone">—</span><div class="small muted" style="margin-top:6px">Axial: <b class="mono" id="lAx"></b> mm/s</div></div>
+          </div>
+          <div class="gauge"><div class="pin" id="lPin"></div></div>
+          <div class="glabels"><span style="width:15.5%">A · new</span><span style="width:15.5%">B · OK</span><span style="width:19%">C · restricted</span><span style="width:50%">D · damage likely</span></div>
+          <div style="margin-top:16px" class="lbl-cap">Vibration spectrum <span style="font-weight:600;letter-spacing:0;text-transform:none">· multiples of running speed (1× = 24.7 Hz)</span></div>
+          <svg class="spec" id="lSpec" viewBox="0 0 640 230" style="margin-top:8px"></svg>
+          <div class="readings" id="lRead"></div>
+          <div style="margin-top:14px" class="small"><b>Estimated stage:</b> <span id="lStage"></span><div class="stagebar" id="lStageBar"><div></div><div></div><div></div><div></div></div></div>
+        </div>
+      </div>
+      <p class="note">An illustrative teaching model. Vibration zones follow the style of ISO 10816-3 for a medium-sized machine on a rigid foundation; real limits depend on the machine, mounting and standard in use. Amplitudes and temperatures are simplified.</p>
+    </section>
+
+    <!-- 5 DESK -->
+    <section class="sec" data-t="Troubleshooting desk" data-k="Simulation">
+      <span class="kicker">05 · Simulation · You are the reliability engineer</span>
+      <h1 class="display">Three alarms. Your call on each.</h1>
+      <p class="lede">For each pump: choose which tests to run (they cost money and time), make a diagnosis, then decide what to do and when. The simulation plays out the next few weeks and shows what your decision cost in downtime and money.</p>
+      <div class="tabs" id="ctabs"></div>
+      <div class="g-wide">
+        <div>
+          <div id="caseHead"></div>
+          <div class="card">
+            <h3>Run tests</h3>
+            <div class="spend" id="spend"></div>
+            <div id="tests"></div>
+          </div>
+        </div>
+        <div class="card" id="decide"></div>
+      </div>
+      <div id="outcome"></div>
+    </section>
+
+    <!-- 6 REPORT -->
+    <section class="sec" data-t="Your report" data-k="Report">
+      <span class="kicker">06 · Report</span>
+      <h1 class="display">Your maintenance performance</h1>
+      <p class="lede">How accurately you diagnosed, how efficiently you tested, and how close your decisions came to the lowest-cost path.</p>
+      <div class="card" style="margin-bottom:18px">
+        <div class="rhead">
+          <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#eef0ed" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="var(--teal)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1s"/><text id="ringTxt" x="60" y="66" text-anchor="middle" font-family="Fraunces,serif" font-size="30" font-weight="700" fill="var(--ink)">0</text></svg>
+          <div style="flex:1;width:100%">
+            <h3 id="rTitle" style="font-family:Fraunces,serif;font-size:24px"></h3>
+            <p class="muted" id="rSub" style="margin:4px 0 16px"></p>
+            <div class="rbars" id="rBars"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:18px"><h3>Case by case</h3><div style="overflow-x:auto"><table class="casesum" id="caseSum"></table></div></div>
+      <div class="g2">
+        <div class="card"><h3>What you learned</h3><ul class="learn" id="rLearned"></ul></div>
+        <div class="card"><h3>Worth revisiting</h3><ul class="learn" id="rRevisit"></ul></div>
+      </div>
+      <p class="note">All costs, downtime figures and failure timelines are illustrative, chosen to show realistic trade-offs. They are not engineering data for any specific machine.</p>
+    </section>
+
+  </main>
+</div>
+
+<div class="bnav">
+  <button class="btn s" id="back">← Back</button>
+  <span class="hint" id="navHint"></span>
+  <button class="btn p" id="next">Continue →</button>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const inrL=n=>n>=100000?"₹"+(n/100000).toFixed(2).replace(/\.00$/,"")+" L":inr(n);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------------- nav ---------------- */
+const S={cur:0,visited:new Set([0]),parts:new Set(),goals:{},cases:{}};
+const secs=$$(".sec"),enter={};
+secs.forEach((s,i)=>{const b=document.createElement("button");b.innerHTML=`<span class="n">${i+1}</span><span class="lbl">${s.dataset.t}<small>${s.dataset.k}</small></span>`;b.onclick=()=>go(i);$("#rail").appendChild(b)});
+function go(i){
+  i=clamp(i,0,secs.length-1);S.cur=i;S.visited.add(i);
+  secs.forEach((s,j)=>s.classList.toggle("on",j===i));
+  $$(".rail button").forEach((b,j)=>{b.classList.toggle("on",j===i);b.classList.toggle("done",S.visited.has(j)&&j!==i)});
+  $("#pbar").style.width=((i+1)/secs.length*100)+"%";
+  $("#back").disabled=i===0;
+  $("#next").textContent=i===secs.length-1?"Start over ↺":"Continue →";
+  $("#navHint").textContent=`${i+1} / ${secs.length} · ${secs[i].dataset.t}`;
+  window.scrollTo({top:0}); if(enter[i]) enter[i]();
+}
+$("#back").onclick=()=>go(S.cur-1);
+$("#next").onclick=()=>S.cur===secs.length-1?location.reload():go(S.cur+1);
+$("#resetBtn").onclick=()=>location.reload();
+document.addEventListener("keydown",e=>{if(["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName))return;if(e.key==="ArrowRight")go(S.cur+1);if(e.key==="ArrowLeft")go(S.cur-1)});
+
+/* ---------------- 1 P-F curve ---------------- */
+const PF=[
+  {n:"Vibration spectrum analysis",t:12,c:"#0f766e"},
+  {n:"Ultrasound",t:20,c:"#2a9d8f"},
+  {n:"Oil analysis",t:32,c:"#4f9a52"},
+  {n:"Overall vibration level",t:48,c:"#b7791f"},
+  {n:"Temperature rise",t:64,c:"#d9773a"},
+  {n:"Audible noise",t:78,c:"#c2501a"},
+  {n:"Hot to touch, smoke",t:90,c:"#b23b3b"}
+];
+const pfY=t=>40+ (t<8?0: 200*Math.pow((t-8)/92,2.2)); // condition drop
+function renderPF(){
+  const T=+$("#pfT").value, X=t=>50+t*5.4;
+  let p=""; for(let t=0;t<=100;t+=1) p+=(t?"L":"M")+X(t).toFixed(1)+","+pfY(t).toFixed(1);
+  let s=`<line x1="50" y1="250" x2="600" y2="250" stroke="#cfd5d2"/><line x1="50" y1="20" x2="50" y2="250" stroke="#cfd5d2"/>
+  <text x="14" y="140" transform="rotate(-90 14 140)" font-size="11" fill="#5f6b69" font-weight="700" text-anchor="middle">EQUIPMENT CONDITION</text>
+  <text x="590" y="270" font-size="11" fill="#5f6b69" font-weight="700" text-anchor="end">TIME →</text>
+  <rect x="${X(12)}" y="20" width="${X(78)-X(12)}" height="230" fill="#e3f1ef" opacity=".55"/>
+  <text x="${(X(12)+X(78))/2}" y="290" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0a4f4a">P-F INTERVAL: time to plan</text>
+  <line x1="${X(12)}" y1="250" x2="${X(12)}" y2="280" stroke="#0a4f4a" stroke-dasharray="3 3"/><line x1="${X(78)}" y1="250" x2="${X(78)}" y2="280" stroke="#0a4f4a" stroke-dasharray="3 3"/>
+  <path d="${p}" fill="none" stroke="#142321" stroke-width="3"/>`;
+  PF.forEach(d=>{s+=`<circle cx="${X(d.t)}" cy="${pfY(d.t)}" r="${T>=d.t?7:5}" fill="${T>=d.t?d.c:"#fff"}" stroke="${d.c}" stroke-width="2.5"/>`});
+  s+=`<text x="${X(12)-4}" y="${pfY(12)-12}" font-size="13" font-weight="800" fill="#0f766e">P</text><text x="${X(100)-14}" y="${pfY(100)-10}" font-size="13" font-weight="800" fill="#b23b3b">F</text>`;
+  s+=`<line x1="${X(T)}" y1="20" x2="${X(T)}" y2="250" stroke="#c2501a" stroke-width="2.5"/><circle cx="${X(T)}" cy="${pfY(T)}" r="8" fill="#c2501a" stroke="#fff" stroke-width="3"/>`;
+  $("#pfSvg").innerHTML=s;
+  const seen=PF.filter(d=>T>=d.t);
+  $("#pfLegend").innerHTML=PF.map(d=>`<div class="${T>=d.t?"on":""}"><i style="background:${d.c}"></i>${d.n}${T>=d.t?' <b style="margin-left:auto;color:var(--teal)">detectable</b>':""}</div>`).join("");
+  const stage=T<12?0:T<48?1:T<78?2:T<100?3:4;
+  $("#pfTitle").textContent=["Healthy","Early warning","Developing fault","Late warning","Failed"][stage];
+  $("#pfSub").textContent=seen.length?`${seen.length} of ${PF.length} methods can see it now.`:"Nothing detectable yet.";
+  $("#pfMsg").innerHTML=[
+    "The machine is healthy. Nothing to see, and nothing to do except keep monitoring.",
+    "<b>The best moment to act.</b> Only specialist instruments can see the fault. You have weeks to order parts and fit the repair into a planned stop.",
+    "Still plannable, but the window is closing. Damage is spreading and the repair is getting bigger.",
+    "<b>Anyone can hear it now.</b> You're down to days or hours. Expect an emergency stop, overtime and collateral damage.",
+    "<b>Functional failure.</b> The machine has stopped on its own schedule, not yours."
+  ][stage];
+}
+$("#pfT").addEventListener("input",renderPF); renderPF();
+
+/* ---------------- 2 video ---------------- */
+function ytId(u){if(!u)return null;const m=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(u.trim())?u.trim():null)}
+function loadVideo(u){const id=ytId(u);$("#videoBox").innerHTML=id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1" title="Module video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`:`<div class="vempty"><div><b>🎬 Walkthrough video</b>Walkthrough video coming soon.</div></div>`}
+loadVideo(new URLSearchParams(location.search).get("video")||store.get("lens_pdm_video")||"https://www.youtube.com/watch?v=ie8ZST0jrzc");
+$("#vset").onclick=()=>{const u=$("#vurl").value.trim();if(!ytId(u)){$("#vurl").style.borderColor="var(--bad)";return}$("#vurl").style.borderColor="";store.set("lens_pdm_video",u);loadVideo(u)};
+
+/* ---------------- faults + model ---------------- */
+const FAULTS={
+  none:{n:"No fault (healthy)"},
+  imb:{n:"Imbalance",s:"A heavy spot on the rotating part. Strong vibration at exactly running speed (1×), mostly radial. Temperatures stay normal."},
+  mis:{n:"Misalignment",s:"Motor and pump shafts aren't in line. High 2× (and 1×) vibration, high <b>axial</b> vibration and a warm coupling. Very common after a motor is replaced."},
+  brg:{n:"Bearing defect",s:"Damage on a bearing race. Shows first as small peaks at bearing defect frequencies (not whole multiples of running speed) and a raised noise floor. Temperature rises only late."},
+  lub:{n:"Lubrication problem",s:"Too little, too much or the wrong grease. Bearing temperature climbs first, with high-frequency noise. Often confused with a bearing defect."},
+  cav:{n:"Cavitation",s:"Vapour bubbles collapsing in the pump because suction pressure is too low. A broadband 'gravel' noise, fluctuating discharge pressure and lower flow. Often caused by the process, not the machine."},
+  elec:{n:"Electrical (motor) fault",s:"Supply imbalance or rotor problems. Current imbalance between phases, a peak at twice line frequency (100 Hz) and a hotter motor."}
+};
+function model(f,s,c){ // c: load (0.4-1.1), suc (bar), amb (°C)
+  const cav=Math.max(f==="cav"?s:0, clamp((c.load-0.85)/0.25,0,1)*clamp((1.5-c.suc)/1.0,0,1));
+  const F=x=>f===x?s:0;
+  const peaks=[
+    {o:1,a:0.9+4.2*F("imb")+1.3*F("mis"),l:"1×"},
+    {o:2,a:0.35+3.0*F("mis"),l:"2×"},
+    {o:3,a:0.15+0.9*F("mis"),l:"3×"},
+    {o:3.58,a:0.05+1.7*F("brg"),l:"BPFO",brg:1},
+    {o:4.05,a:0.08+1.1*F("elec"),l:"2×LF"},
+    {o:5,a:0.4+0.7*cav,l:"Vane"},
+    {o:7.16,a:0.9*F("brg"),l:"",brg:1},
+    {o:10.74,a:0.5*F("brg"),l:"",brg:1}
+  ];
+  const floor=0.06+0.32*cav+0.28*F("brg")*F("brg")+0.22*F("lub");
+  const overall=Math.sqrt(peaks.reduce((a,p)=>a+p.a*p.a,0)+floor*floor*24);
+  const axial=0.5+2.9*F("mis")+0.2*F("imb");
+  const brgT=c.amb+20+12*c.load+18*F("brg")*F("brg")+30*F("lub")+6*F("mis");
+  const coupT=c.amb+8+26*F("mis");
+  const motT=c.amb+24+30*c.load*c.load+28*F("elec");
+  const cur=52*c.load*(1+0.05*F("elec")), imbal=1+9*F("elec");
+  const press=4.4-(c.load-0.75)*1.2-0.5*cav, fluct=0.05+0.7*cav;
+  const flow=120*c.load*(1-0.15*cav), noise=82+12*cav+4*F("brg");
+  const sev=f==="none"?cav*0.7:Math.max(s,cav*0.7);
+  return {peaks,floor,overall,axial,brgT,coupT,motT,cur,imbal,press,fluct,flow,noise,cav,sev,suc:c.suc};
+}
+function zone(v){return v<1.4?["A · new","good"]:v<2.8?["B · OK","good"]:v<4.5?["C · restricted","warn"]:["D · damage likely","bad"]}
+function zonePos(v){ // piecewise to the gauge stops
+  if(v<1.4) return v/1.4*15.5; if(v<2.8) return 15.5+(v-1.4)/1.4*15.5; if(v<4.5) return 31+(v-2.8)/1.7*19; return Math.min(99,50+(v-4.5)/6*50);
+}
+function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function spectrumSVG(m){
+  const W=640,H=230,L=40,R=12,T=14,B=34,maxO=12;
+  const maxA=Math.max(2.5,...m.peaks.map(p=>p.a))*1.15;
+  const X=o=>L+(o/maxO)*(W-L-R), Y=a=>H-B-(a/maxA)*(H-B-T);
+  let s=`<rect width="${W}" height="${H}" fill="#0f1e1c" rx="12"/>`;
+  for(let g=0;g<=4;g++){const a=maxA*g/4;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(a)}" y2="${Y(a)}" stroke="#20332f"/><text x="${L-6}" y="${Y(a)+4}" text-anchor="end" font-size="10" fill="#6f8682">${a.toFixed(1)}</text>`}
+  // noise floor
+  let fl=`M${L},${Y(0)}`;
+  for(let i=0;i<=240;i++){const o=i/20,a=m.floor*(0.55+rnd(i)*0.9)*(o<0.4?0.3:1);fl+=` L${X(o).toFixed(1)},${Y(a).toFixed(1)}`}
+  fl+=` L${X(maxO)},${Y(0)} Z`;
+  s+=`<path d="${fl}" fill="#2a9d8f" opacity=".35"/>`;
+  m.peaks.forEach(p=>{
+    if(p.a<0.02) return;
+    const col=p.brg?"#f59e0b":p.l==="2×LF"?"#a78bfa":p.l==="Vane"?"#60a5fa":"#5eead4";
+    s+=`<line x1="${X(p.o)}" x2="${X(p.o)}" y1="${Y(0)}" y2="${Y(p.a)}" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`;
+    if(p.l&&p.a>0.25) s+=`<text x="${X(p.o)}" y="${Y(p.a)-7}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${col}">${p.l}</text>`;
+  });
+  for(let o=0;o<=maxO;o+=1) s+=`<text x="${X(o)}" y="${H-B+16}" text-anchor="middle" font-size="10" fill="#6f8682">${o}×</text>`;
+  s+=`<text x="${L}" y="${H-6}" font-size="10" fill="#6f8682">mm/s RMS · BPFO = bearing outer-race defect frequency · 2×LF = twice line frequency · Vane = vane-pass</text>`;
+  return s;
+}
+function readingsHTML(m,keys){
+  const R={
+    brgT:["Bearing temp",m.brgT.toFixed(0)+" °C",m.brgT>85?"hot":m.brgT>72?"warm":""],
+    coupT:["Coupling temp",m.coupT.toFixed(0)+" °C",m.coupT>60?"hot":m.coupT>48?"warm":""],
+    motT:["Motor temp",m.motT.toFixed(0)+" °C",m.motT>100?"hot":m.motT>88?"warm":""],
+    cur:["Motor current",m.cur.toFixed(1)+" A",""],
+    imbal:["Phase imbalance",m.imbal.toFixed(1)+" %",m.imbal>5?"hot":m.imbal>3?"warm":""],
+    press:["Discharge press.",m.press.toFixed(2)+" ±"+m.fluct.toFixed(2)+" bar",m.fluct>0.4?"hot":m.fluct>0.2?"warm":""],
+    flow:["Flow",m.flow.toFixed(0)+" m³/h",""],
+    noise:["Noise level",m.noise.toFixed(0)+" dB",m.noise>90?"hot":m.noise>86?"warm":""],
+    suc:["Suction press.",m.suc.toFixed(1)+" bar",m.suc<1.0?"hot":m.suc<1.4?"warm":""]
+  };
+  return (keys||Object.keys(R)).map(k=>`<div class="rd ${R[k][2]}"><small>${R[k][0]}</small><b>${R[k][1]}</b></div>`).join("");
+}
+
+/* ---------------- 3 anatomy ---------------- */
+const PARTS=[
+  {k:"motor",n:"Electric motor",d:"Converts electrical power to rotation. Stator windings and rotor bars can fail, and supply problems show up as current imbalance.",f:["elec"]},
+  {k:"brgM",n:"Motor bearings",d:"Support the motor shaft. Wear, contamination and poor lubrication are the most common causes of rotating-machine failure.",f:["brg","lub"]},
+  {k:"coup",n:"Coupling",d:"Joins the motor and pump shafts and tolerates only small misalignment. If the shafts are out of line, the coupling and both sets of bearings take the load.",f:["mis"]},
+  {k:"brgP",n:"Pump bearings",d:"Carry the impeller's radial and axial loads. Same failure modes as motor bearings, made worse by misalignment and cavitation.",f:["brg","lub"]},
+  {k:"imp",n:"Impeller",d:"Spins the fluid. Erosion, debris build-up or a broken vane cause imbalance. Low suction pressure causes cavitation, which pits the vanes.",f:["imb","cav"]},
+  {k:"suc",n:"Suction line & strainer",d:"Feeds the pump. A clogged strainer or low tank level drops suction pressure, which is the classic root cause of cavitation.",f:["cav"]}
+];
+let partSel="coup";
+function renderAnat(){
+  const P=k=>`class="part ${partSel===k?"on":""}" data-k="${k}"`;
+  $("#anat").innerHTML=`
+  <rect x="0" y="244" width="720" height="40" fill="#d9ddd6"/><rect x="40" y="226" width="640" height="18" fill="#9aa9a6"/>
+  <g ${P("motor")}><rect class="hl" x="50" y="90" width="210" height="130" rx="16" fill="#5b7a76" stroke="#3d4f4c" stroke-width="2"/>${[0,1,2,3,4,5,6].map(i=>`<line x1="${70+i*26}" y1="96" x2="${70+i*26}" y2="214" stroke="#4a6662" stroke-width="5"/>`).join("")}<rect x="120" y="60" width="60" height="32" rx="4" fill="#3d4f4c"/><text x="155" y="160" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">MOTOR</text></g>
+  <g ${P("brgM")}><circle class="hl" cx="268" cy="155" r="20" fill="#c9cfcc" stroke="#3d4f4c" stroke-width="2"/><circle cx="268" cy="155" r="8" fill="#3d4f4c"/></g>
+  <rect x="268" y="148" width="150" height="14" fill="#8d9895"/>
+  <g ${P("coup")}><rect class="hl" x="318" y="128" width="54" height="54" rx="8" fill="#e9c46a" stroke="#8a6d1a" stroke-width="2"/><line x1="345" y1="128" x2="345" y2="182" stroke="#8a6d1a" stroke-width="2" stroke-dasharray="4 3"/></g>
+  <g ${P("brgP")}><rect class="hl" x="392" y="122" width="56" height="66" rx="8" fill="#c9cfcc" stroke="#3d4f4c" stroke-width="2"/><circle cx="420" cy="155" r="10" fill="#3d4f4c"/></g>
+  <g ${P("imp")}><circle class="hl" cx="540" cy="150" r="74" fill="#8fb3c9" stroke="#2f4f63" stroke-width="2"/>${[0,1,2,3,4].map(i=>{const a=i*72*Math.PI/180;return `<path d="M540,150 Q${540+40*Math.cos(a+0.6)},${150+40*Math.sin(a+0.6)} ${540+58*Math.cos(a)},${150+58*Math.sin(a)}" stroke="#2f4f63" stroke-width="5" fill="none"/>`}).join("")}<circle cx="540" cy="150" r="12" fill="#2f4f63"/></g>
+  <rect x="520" y="40" width="40" height="38" fill="#6c8ea3"/><text x="540" y="32" text-anchor="middle" font-size="11" font-weight="800" fill="#2f4f63">DISCHARGE ↑</text>
+  <g ${P("suc")}><rect class="hl" x="614" y="132" width="96" height="36" rx="4" fill="#6c8ea3" stroke="#2f4f63" stroke-width="2"/><rect x="650" y="118" width="30" height="64" rx="5" fill="#a9c1d0" stroke="#2f4f63" stroke-width="2"/><text x="665" y="200" text-anchor="middle" font-size="10.5" font-weight="800" fill="#2f4f63">STRAINER</text><text x="690" y="124" text-anchor="middle" font-size="10.5" font-weight="800" fill="#2f4f63">← SUCTION</text></g>
+  ${[[268,118],[420,110],[345,112],[170,80]].map(([x,y],i)=>`<g><circle cx="${x}" cy="${y-18}" r="9" fill="#c2501a"/><text x="${x}" y="${y-14}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${["V","V","T","A"][i]}</text></g>`).join("")}
+  <text x="20" y="276" font-size="11" font-weight="700" fill="#5f6b69">Sensors: V vibration · T temperature · A current</text>`;
+  $$("#anat .part").forEach(g=>g.onclick=()=>{partSel=g.dataset.k;renderAnat()});
+  const p=PARTS.find(x=>x.k===partSel); S.parts.add(p.k);
+  $("#partInfo").innerHTML=`<span class="pill o">Component</span><h3 style="margin-top:10px">${p.n}</h3><p style="margin:0 0 12px;font-size:14.5px">${p.d}</p><div class="lbl-cap" style="margin-bottom:6px">Faults that start here</div>${p.f.map(f=>`<div class="callout t" style="font-size:13.5px;margin-bottom:8px"><b>${FAULTS[f].n}.</b> ${FAULTS[f].s}</div>`).join("")}`;
+}
+renderAnat();
+const SIG={cols:["1× radial","2× / axial","Bearing freq.","Noise floor","Bearing temp","Coupling temp","Current imbal.","Pressure fluct."],
+  rows:{imb:[2,0,0,0,0,0,0,0],mis:[1,2,0,0,1,2,0,0],brg:[0,0,2,1,1,0,0,0],lub:[0,0,0,1,2,0,0,0],cav:[0,0,0,2,0,0,0,2],elec:[0,0,0,0,0,0,2,0]}};
+let sigSel=null;
+function renderSig(){
+  $("#sigt").innerHTML=`<tr><th>Fault</th>${SIG.cols.map(c=>`<th>${c}</th>`).join("")}</tr>`+Object.entries(SIG.rows).map(([k,v])=>`<tr data-k="${k}" class="${sigSel===k?"hi":""}" style="cursor:pointer"><td><b>${FAULTS[k].n}</b></td>${v.map(x=>`<td>${x===2?'<span style="color:var(--org);font-size:16px">●</span>':x===1?'<span style="color:var(--warn);font-size:16px">◐</span>':'<span style="color:#cfd5d2">·</span>'}</td>`).join("")}</tr>`).join("");
+  $$("#sigt tr[data-k]").forEach(r=>r.onclick=()=>{sigSel=r.dataset.k;$("#sigNote").innerHTML=`<b>${FAULTS[sigSel].n}:</b> ${FAULTS[sigSel].s}`;renderSig()});
+}
+renderSig();
+
+/* ---------------- 4 fault lab ---------------- */
+$("#lFault").innerHTML=Object.entries(FAULTS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join("");
+$("#lFault").value="brg";
+const GOALS=[
+  {k:"early",t:"Find a bearing fault that the overall vibration number misses (zone A or B), but the spectrum shows."},
+  {k:"axial",t:"Find the fault that raises axial vibration above 2 mm/s."},
+  {k:"proc",t:"Create cavitation with no fault injected, just by changing operating conditions."},
+  {k:"tempfirst",t:"Find a fault where the bearing gets hot (above 85 °C) while vibration stays below zone D."}
+];
+function renderLab(){
+  const f=$("#lFault").value, s=+$("#lSev").value/100, c={load:+$("#lLoad").value/100,suc:+$("#lSuc").value/10,amb:+$("#lAmb").value};
+  $("#vSev").textContent=f==="none"?"—":Math.round(s*100)+"%"; $("#lSev").disabled=f==="none";
+  $("#vLoad").textContent=Math.round(c.load*100)+"%"; $("#vSuc").textContent=c.suc.toFixed(1)+" bar"; $("#vAmb").textContent=c.amb+" °C";
+  const m=model(f,s,c), z=zone(m.overall);
+  $("#lVib").textContent=m.overall.toFixed(1); $("#lZone").textContent="Zone "+z[0]; $("#lZone").className="pill "+z[1];
+  $("#lAx").textContent=m.axial.toFixed(1); $("#lPin").style.left=zonePos(m.overall)+"%";
+  $("#lSpec").innerHTML=spectrumSVG(m);
+  $("#lRead").innerHTML=readingsHTML(m);
+  const st=m.sev<0.08?0:m.sev<0.35?1:m.sev<0.65?2:m.sev<0.9?3:4;
+  $("#lStage").textContent=["Healthy","Early: weeks to act","Developing: plan the repair now","Advanced: days left","Imminent failure"][st];
+  $$("#lStageBar div").forEach((d,i)=>d.classList.toggle("on",i<st));
+  if(f==="brg"&&m.overall<2.8&&m.peaks[3].a>0.4&&!S.goals.early) S.goals.early="The spectrum shows the BPFO peak while the overall number still says 'OK'. This is why analysts read spectra.";
+  if(m.axial>2&&!S.goals.axial) S.goals.axial="Misalignment pushes the shafts against each other, so vibration shows along the shaft axis.";
+  if(f==="none"&&m.cav>0.3&&!S.goals.proc) S.goals.proc="High flow plus low suction pressure caused cavitation on a healthy pump. Sometimes the fix is in the process, not the machine.";
+  if(m.brgT>85&&m.overall<4.5&&!S.goals.tempfirst) S.goals.tempfirst=(f==="lub"?"A lubrication problem heats the bearing before it shakes it.":"The bearing is hot before vibration reaches zone D. Temperature can be the first sign.");
+  $("#goals").innerHTML=GOALS.map(g=>`<div class="goal ${S.goals[g.k]?"done":""}"><span class="ck">${S.goals[g.k]?"✓":""}</span><div>${g.t}${S.goals[g.k]?`<small>${S.goals[g.k]}</small>`:""}</div></div>`).join("");
+}
+["lFault","lSev","lLoad","lSuc","lAmb"].forEach(id=>$("#"+id).addEventListener("input",renderLab));
+renderLab();
+
+/* ---------------- 5 troubleshooting desk ---------------- */
+const REPAIRS={
+  brg:{n:"Replace the bearing",hrs:6,parts:35000},
+  align:{n:"Laser-align motor and pump",hrs:3,parts:5000},
+  bal:{n:"Balance the rotor / impeller",hrs:8,parts:20000},
+  lube:{n:"Re-grease with the correct lubricant",hrs:1,parts:1500},
+  strainer:{n:"Switch to the standby strainer and clean the clogged one",hrs:0.5,parts:2000},
+  impeller:{n:"Replace the impeller",hrs:10,parts:120000},
+  motor:{n:"Send the motor for electrical repair",hrs:12,parts:80000}
+};
+const TIMINGS={
+  run:{n:"Keep running",s:"No action. Accept the risk."},
+  monitor:{n:"Monitor more closely",s:"Increase checks and decide later."},
+  plan:{n:"Repair at the next planned stop",s:"Order parts now, fix on schedule."},
+  now:{n:"Stop now and repair",s:"Unplanned shutdown today."}
+};
+const TESTS=[
+  {k:"spec",n:"Vibration spectrum analysis",cost:2000,time:"1 hr"},
+  {k:"thermal",n:"Thermal imaging",cost:1500,time:"30 min"},
+  {k:"mcsa",n:"Motor current analysis",cost:2500,time:"1 hr"},
+  {k:"process",n:"Process data review",cost:0,time:"15 min"},
+  {k:"ultra",n:"Ultrasound check",cost:1000,time:"20 min"},
+  {k:"oil",n:"Oil analysis (lab)",cost:3000,time:"3 days"},
+  {k:"inspect",n:"Shut down and inspect",cost:0,time:"4 hr unplanned stop",downtime:4}
+];
+const CASES=[
+  {k:"A",tag:"P-101",n:"Cooling-water pump",alarm:"Bearing-band alarm",f:"brg",s:0.42,c:{load:0.8,suc:2.2,amb:32},rate:100000,next:6,
+   story:"The cooling-water pump for the furnace line. The online monitor's bearing-band alarm went off overnight, even though overall vibration still looks acceptable. The next planned stop is on Sunday, in 6 days.",
+   repair:"brg",best:"plan",keyTests:["spec","ultra","oil","thermal"],
+   oil:"Iron wear particles at 3× the baseline. No water contamination.",ultra:"A rhythmic clicking at the drive-end bearing, 12 dB above baseline.",inspect:"Spalling (flaking metal) on the outer race of the drive-end bearing.",
+   run:{hrs:30,coll:280000,ev:[["Day 21","The bearing temperature alarm trips. Vibration is in zone D."],["Day 24","The bearing seizes at 3 am. The shaft is scored and the mechanical seal fails."],["Day 25","30 hours of unplanned downtime while the shaft and seal are replaced."]]},
+   mon:{hrs:8,coll:0,ev:[["Day 6","The planned stop passes. The fault isn't 'bad enough' yet."],["Day 14","The temperature alarm trips. Emergency bearing replacement on the night shift: 8 hours down."]]},
+   plan:{coll:0,ev:[["Day 0","Bearing ordered."],["Day 6","Replaced during the planned Sunday stop. Zero lost production."]]},
+   why:"The overall vibration number still said zone B, but the spectrum showed bearing defect peaks (BPFO) and the ultrasound confirmed it. That's an early-stage bearing fault with weeks of life left, which is exactly the situation predictive maintenance is for. Order the part and use the planned stop."},
+  {k:"B",tag:"P-204",n:"Process pump",alarm:"Vibration alert",f:"mis",s:0.62,c:{load:0.85,suc:2.0,amb:30},rate:150000,next:2,
+   story:"A process pump that had its motor replaced 5 days ago. Vibration has been rising since. The next planned stop is in 2 days.",
+   repair:"align",best:"plan",keyTests:["spec","thermal"],
+   oil:"Normal. No significant wear particles yet.",ultra:"General mechanical noise; no bearing-defect signature.",inspect:"Coupling elements are worn. A dial check finds 0.4 mm offset between the motor and pump shafts.",
+   run:{hrs:20,coll:180000,ev:[["Day 12","Coupling temperature passes 80 °C."],["Day 19","The coupling elements fail. Both pump bearings are already damaged by the misalignment."],["Day 20","20 hours down to replace the coupling and bearings and realign."]]},
+   mon:{hrs:7,coll:35000,ev:[["Day 2","The planned stop passes without action."],["Day 9","Coupling noise. The line is stopped: realignment plus a damaged coupling, 7 hours down."]]},
+   plan:{coll:0,ev:[["Day 0","Laser alignment kit booked."],["Day 2","Shafts laser-aligned at the planned stop. Vibration back to 1.6 mm/s."]]},
+   why:"High 2× and high axial vibration plus a hot coupling is the textbook misalignment signature, and the motor swap 5 days ago explains the cause. The planned stop is only 2 days away and misalignment does damage slowly, so there's no need to lose production today."},
+  {k:"C",tag:"P-310",n:"Raw-water intake pump",alarm:"Operator report: abnormal noise",f:"cav",s:0.65,c:{load:1.0,suc:0.8,amb:34},rate:80000,next:12,
+   story:"The intake pump that feeds the whole plant. Operators report a noise 'like gravel in the pump'. The next planned stop is in 12 days.",
+   repair:"strainer",best:"now",keyTests:["process","ultra","spec"],
+   oil:"Normal.",ultra:"A crackling, gravel-like noise at the pump casing near the suction side.",inspect:"The strainer basket is heavily clogged with debris. Early pitting on the impeller vane tips.",
+   process:"Suction pressure is 0.8 bar, down from 1.9 bar last month. The pressure drop across the suction strainer is very high.",
+   run:{hrs:24,coll:220000,ev:[["Day 9","Discharge pressure becomes unstable. Plant water supply fluctuates."],["Day 18","The impeller is badly eroded and the mechanical seal fails."],["Day 19","24 hours down to replace the impeller and seal."]]},
+   mon:{hrs:6,coll:120000,ev:[["Day 7","The noise gets louder. The impeller is pitting."],["Day 11","Flow drops below what the plant needs. Emergency stop: strainer cleaned and eroded impeller replaced."]]},
+   plan:{coll:120000,ev:[["Day 0","Parts ordered for the planned stop."],["Day 12","Twelve more days of cavitation pitted the impeller. It has to be replaced as well as the strainer cleaned."]]},
+   why:"Cavitation is a process problem: the pump is being starved. The process data pointed straight at a clogged suction strainer. Switching to the standby strainer takes 30 minutes, while every day of waiting erodes the impeller. Here the cheapest choice is to act immediately."}
+];
+const LABOUR=1500;
+function costOf(cs,timing,repair,testSpend,inspectHrs){
+  const R=REPAIRS[repair], C=REPAIRS[cs.repair], right=repair===cs.repair;
+  let unpl=inspectHrs||0, parts=0, coll=0, ev=[], extra=null;
+  if(timing==="run"){unpl+=cs.run.hrs;coll+=cs.run.coll;parts+=C.parts+C.hrs*LABOUR;ev=cs.run.ev}
+  else if(timing==="monitor"){unpl+=cs.mon.hrs;coll+=cs.mon.coll;parts+=C.parts+C.hrs*LABOUR;ev=cs.mon.ev}
+  else {
+    parts+=R.parts+R.hrs*LABOUR;
+    if(timing==="now") unpl+=R.hrs;
+    if(timing==="plan") coll+=cs.plan.coll;
+    ev = timing==="plan"? cs.plan.ev.map(e=>right?e:[e[0],e[1].replace(/Laser alignment kit booked\.|Bearing ordered\.|Parts ordered for the planned stop\./,"Parts ordered: "+R.n.toLowerCase()+".")])
+                        : [["Day 0",`Unplanned stop: ${R.n.toLowerCase()} (${R.hrs} hours).`]];
+    if(!right){
+      unpl+=C.hrs+2; parts+=C.parts+C.hrs*LABOUR;
+      extra=`After restart the alarm came back within hours: the repair didn't touch the root cause. A second, unplanned stop (${C.hrs+2} hours including re-diagnosis) to ${C.n.toLowerCase()}.`;
+      ev=ev.concat([[timing==="plan"?"Day "+cs.next:"Day 0","Alarm returns after restart. The fault is still there."],["Then",extra]]);
+      if(timing==="plan"){ev=ev.map(e=>e[1].startsWith("Bearing replaced")||e[1].startsWith("Shafts laser")||e[1].startsWith("Twelve")?[e[0],`${R.n} at the planned stop.`]:e)}
+    }
+  }
+  const lost=unpl*cs.rate;
+  return {unpl,parts,coll,lost,test:testSpend,total:testSpend+parts+coll+lost,ev,right};
+}
+function bestCost(cs){
+  const ts=cs.keyTests.slice(0,1).reduce((a,k)=>a+TESTS.find(t=>t.k===k).cost,0);
+  return costOf(cs,cs.best,cs.repair,ts,0).total;
+}
+let caseSel="A";
+function cstate(k){if(!S.cases[k])S.cases[k]={tests:new Set(),dx:null,timing:null,repair:null,done:false};return S.cases[k]}
+function testResult(cs,t){
+  const m=model(cs.f,cs.s,cs.c);
+  if(t==="spec") return `<svg class="spec" viewBox="0 0 640 230">${spectrumSVG(m)}</svg><div class="small" style="margin-top:6px">Axial vibration: <b class="mono">${m.axial.toFixed(1)} mm/s</b></div>`;
+  if(t==="thermal") return `<div class="readings" style="margin-top:0">${readingsHTML(m,["brgT","coupT","motT"])}</div>`;
+  if(t==="mcsa") return `<div class="readings" style="margin-top:0">${readingsHTML(m,["cur","imbal"])}</div><div class="small muted" style="margin-top:6px">${cs.f==="elec"?"Sidebands around line frequency suggest a rotor fault.":"No rotor-bar sidebands. Current spectrum looks normal."}</div>`;
+  if(t==="process") return `<div class="readings" style="margin-top:0">${readingsHTML(m,["suc","press","flow"])}</div>${cs.process?`<div class="small" style="margin-top:6px">${cs.process}</div>`:""}`;
+  if(t==="oil") return `<div class="small">${cs.oil}</div><div class="small muted">Results take 3 days to come back.</div>`;
+  if(t==="ultra") return `<div class="small">${cs.ultra}</div>`;
+  if(t==="inspect") return `<div class="small"><b>Found:</b> ${cs.inspect}</div><div class="small muted">Cost: 4 hours of unplanned downtime.</div>`;
+}
+function renderDesk(){
+  $("#ctabs").innerHTML=CASES.map(c=>{const st=S.cases[c.k];return `<button class="tab ${c.k===caseSel?"on":""}" data-k="${c.k}">${c.tag} · ${c.n}<span class="st">${st&&st.done?"✓ done":"open"}</span></button>`}).join("");
+  $$("#ctabs .tab").forEach(b=>b.onclick=()=>{caseSel=b.dataset.k;renderDesk()});
+  const cs=CASES.find(c=>c.k===caseSel), st=cstate(cs.k), m=model(cs.f,cs.s,cs.c), z=zone(m.overall);
+  $("#caseHead").innerHTML=`<div class="alarm ${z[1]==="bad"?"red":""}"><span class="blink"></span><div><b>${cs.tag} · ${cs.n}</b><span class="small" style="color:#cfdad8">${cs.alarm} · overall vibration zone ${z[0]}</span></div><span class="v">${m.overall.toFixed(1)} mm/s</span></div>
+  <div class="card" style="margin-bottom:16px"><p style="margin:0;font-size:14.5px">${cs.story}</p><div class="small muted" style="margin-top:8px">Lost production if this pump stops unexpectedly: <b>${inr(cs.rate)} per hour</b>.</div></div>`;
+  const spend=[...st.tests].reduce((a,k)=>a+TESTS.find(t=>t.k===k).cost,0), insp=st.tests.has("inspect")?4:0;
+  $("#spend").innerHTML=`<span>Testing spend: ${inr(spend)}${insp?` + ${insp} hr unplanned stop`:""}</span><span>${st.tests.size} test${st.tests.size===1?"":"s"} run</span>`;
+  $("#tests").innerHTML=TESTS.map(t=>`<div class="test ${st.tests.has(t.k)?"done":""}"><div class="hd"><b>${t.n}</b><span class="meta">${t.cost?inr(t.cost):"Free"} · ${t.time}</span><button data-k="${t.k}" ${st.done?"disabled":""}>${st.tests.has(t.k)?"Done":"Run"}</button></div><div class="res">${st.tests.has(t.k)?testResult(cs,t.k):""}</div></div>`).join("");
+  $$("#tests button[data-k]").forEach(b=>b.onclick=()=>{if(st.tests.has(b.dataset.k)||st.done)return;st.tests.add(b.dataset.k);renderDesk()});
+  const dis=st.done?"disabled":"";
+  const repairOff=!st.timing||st.timing==="run"||st.timing==="monitor";
+  $("#decide").innerHTML=`<h3>Your decision</h3>
+    <div class="step-h">1 · Diagnosis</div>
+    <div class="opt-grid">${Object.entries(FAULTS).filter(([k])=>k!=="none").map(([k,v])=>`<button class="choice ${st.dx===k?"on":""}" data-g="dx" data-v="${k}" ${dis}><b>${v.n}</b></button>`).join("")}</div>
+    <div class="step-h">2 · When</div>
+    <div class="opt-grid">${Object.entries(TIMINGS).map(([k,v])=>`<button class="choice ${st.timing===k?"on":""}" data-g="timing" data-v="${k}" ${dis}><b>${v.n}</b><span>${v.s}</span></button>`).join("")}</div>
+    <div class="step-h">3 · Repair action</div>
+    <div class="opt-grid">${Object.entries(REPAIRS).map(([k,v])=>`<button class="choice ${st.repair===k?"on":""}" data-g="repair" data-v="${k}" ${repairOff||st.done?"disabled":""}><b>${v.n}</b><span>${v.hrs} hr · ${inr(v.parts)}</span></button>`).join("")}</div>
+    ${repairOff&&st.timing?'<p class="small muted" style="margin:8px 0 0">No repair now, so the repair choice is skipped.</p>':""}
+    <button class="btn o" id="commit" style="width:100%;margin-top:16px" ${st.done?"disabled":""}>${st.done?"Decision committed":"Commit and fast-forward →"}</button>
+    <p class="small muted" id="commitHint" style="margin:8px 0 0"></p>`;
+  $$("#decide .choice[data-g]").forEach(b=>b.onclick=()=>{st[b.dataset.g]=b.dataset.v;if(b.dataset.g==="timing"&&(b.dataset.v==="run"||b.dataset.v==="monitor"))st.repair=null;renderDesk()});
+  $("#commit").onclick=()=>{
+    if(!st.dx||!st.timing||(!repairOff&&!st.repair)){$("#commitHint").textContent="Choose a diagnosis, a timing"+(repairOff?"":" and a repair")+" first.";return}
+    st.done=true; renderDesk(); setTimeout(()=>$("#outcome").scrollIntoView({behavior:"smooth"}),50);
+  };
+  renderOutcome(cs,st,spend,insp);
+}
+function renderOutcome(cs,st,spend,insp){
+  if(!st.done){$("#outcome").innerHTML="";return}
+  const r=costOf(cs,st.timing,st.repair||cs.repair,spend,insp);
+  const best=bestCost(cs), worst=costOf(cs,"run",cs.repair,0,0).total;
+  st.result={total:r.total,best,dxRight:st.dx===cs.f,repRight:st.timing==="run"||st.timing==="monitor"?null:r.right,timing:st.timing,spend,insp};
+  const dxOk=st.dx===cs.f;
+  const max=Math.max(r.total,worst,best);
+  $("#outcome").innerHTML=`<div class="card" style="margin-top:18px">
+    <div class="g2">
+      <div>
+        <span class="pill ${dxOk?"good":"bad"}">${dxOk?"✓ Correct diagnosis":"✗ Diagnosis: it was "+FAULTS[cs.f].n.toLowerCase()}</span>
+        <h3 style="margin-top:10px">What happened next</h3>
+        <div class="tl">${r.ev.map(e=>`<div class="ev"><span class="d">${e[0]}</span><span>${e[1]}</span></div>`).join("")}</div>
+      </div>
+      <div>
+        <h3>What it cost</h3>
+        <table class="costt">
+          <tr><td>Testing</td><td>${inr(r.test)}</td></tr>
+          <tr><td>Parts and labour</td><td>${inr(r.parts)}</td></tr>
+          <tr><td>Lost production (${r.unpl} hr unplanned)</td><td>${inr(r.lost)}</td></tr>
+          <tr><td>Collateral damage</td><td>${inr(r.coll)}</td></tr>
+          <tr class="tot"><td><b>Total</b></td><td>${inrL(r.total)}</td></tr>
+        </table>
+        <div class="cmp">
+          <div class="cmprow"><span><b>Your decision</b></span><div class="cmpbar"><i style="width:${r.total/max*100}%;background:${r.total<=best*1.15?"var(--teal)":r.total<worst*0.6?"var(--warn)":"var(--bad)"}"></i></div><strong>${inrL(r.total)}</strong></div>
+          <div class="cmprow"><span>Best path</span><div class="cmpbar"><i style="width:${best/max*100}%;background:var(--teal)"></i></div><strong>${inrL(best)}</strong></div>
+          <div class="cmprow"><span>Run to failure</span><div class="cmpbar"><i style="width:${worst/max*100}%;background:var(--bad)"></i></div><strong>${inrL(worst)}</strong></div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal"><h3>${r.total<=best*1.15?"Close to the best path.":"The best path: "+TIMINGS[cs.best].n.toLowerCase()+", "+REPAIRS[cs.repair].n.toLowerCase()+"."}</h3><p>${cs.why}</p></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+      <button class="btn s" id="retry">Try this case again</button>
+      ${CASES.some(c=>!(S.cases[c.k]&&S.cases[c.k].done))?`<button class="btn p" id="nextCase">Next case →</button>`:""}
+    </div></div>`;
+  $("#retry").onclick=()=>{S.cases[cs.k]=null;renderDesk();window.scrollTo({top:0,behavior:"smooth"})};
+  const nb=$("#nextCase"); if(nb) nb.onclick=()=>{caseSel=CASES.find(c=>!(S.cases[c.k]&&S.cases[c.k].done)).k;renderDesk();window.scrollTo({top:0,behavior:"smooth"})};
+}
+enter[4]=renderDesk;
+
+/* ---------------- 6 report ---------------- */
+function renderReport(){
+  const done=CASES.filter(c=>S.cases[c.k]&&S.cases[c.k].done);
+  const r={};
+  r.know=Math.round(S.parts.size/PARTS.length*100);
+  r.lab=Math.round(Object.keys(S.goals).length/GOALS.length*100);
+  if(done.length){
+    const dx=done.map(c=>{const st=S.cases[c.k];return st.dx===c.f?100:((st.dx==="brg"&&c.f==="lub")||(st.dx==="lub"&&c.f==="brg"))?50:0});
+    r.dx=Math.round(dx.reduce((a,b)=>a+b,0)/dx.length);
+    const te=done.map(c=>{const st=S.cases[c.k],used=[...st.tests];if(!used.length)return 30;let s=used.some(k=>c.keyTests.includes(k))?100:40;if(used.includes("inspect"))s-=30;if(st.result.spend>8000)s-=20;return Math.max(0,s)});
+    r.tests=Math.round(te.reduce((a,b)=>a+b,0)/te.length);
+    const tm=done.map(c=>S.cases[c.k].timing===c.best?100:(S.cases[c.k].timing==="plan"||S.cases[c.k].timing==="now")?60:S.cases[c.k].timing==="monitor"?30:0);
+    r.timing=Math.round(tm.reduce((a,b)=>a+b,0)/tm.length);
+    const co=done.map(c=>clamp(Math.round(S.cases[c.k].result.best/S.cases[c.k].result.total*100),0,100));
+    r.cost=Math.round(co.reduce((a,b)=>a+b,0)/co.length);
+  } else {r.dx=r.tests=r.timing=r.cost=null}
+  const rows=[["Machine knowledge","know","Explainer"],["Fault fingerprints","lab","Lab"],["Diagnostic accuracy","dx","Desk"],["Testing efficiency","tests","Desk"],["Timing of intervention","timing","Desk"],["Cost vs best path","cost","Desk"]];
+  const sc=rows.filter(x=>r[x[1]]!==null), total=sc.length?Math.round(sc.reduce((a,x)=>a+r[x[1]],0)/sc.length):0;
+  $("#ringArc").style.strokeDashoffset=314-314*total/100;
+  $("#ringArc").style.stroke=total>=80?"var(--teal)":total>=55?"var(--warn)":"var(--bad)";
+  $("#ringTxt").textContent=total;
+  $("#rTitle").textContent=!done.length?"Finish the troubleshooting desk to get your full report.":total>=85?"Reliability engineer material.":total>=65?"Solid diagnostician, with gaps to close.":"Run the cases again and test before you decide.";
+  $("#rSub").textContent=done.length?`${done.length} of ${CASES.length} cases completed. Sections you skipped aren't counted.`:"Sections you skipped aren't counted.";
+  const col=v=>v>=80?"var(--teal)":v>=50?"var(--warn)":"var(--bad)";
+  $("#rBars").innerHTML=rows.map(([n,k,role])=>`<div class="rb"><span>${n} <span class="small muted">· ${role}</span></span><div class="bar"><i style="width:${r[k]??0}%;background:${col(r[k]??0)}"></i></div><strong>${r[k]===null?"—":r[k]}</strong></div>`).join("");
+  $("#caseSum").innerHTML=`<tr><th>Case</th><th>Your diagnosis</th><th>Your decision</th><th>Your cost</th><th>Best</th></tr>`+CASES.map(c=>{const st=S.cases[c.k];if(!st||!st.done)return `<tr><td>${c.tag}</td><td colspan="4" class="muted">Not attempted</td></tr>`;
+    return `<tr><td><b>${c.tag}</b> ${c.n}</td><td>${st.dx===c.f?"✓ ":"✗ "}${FAULTS[st.dx].n}</td><td>${TIMINGS[st.timing].n}${st.repair?" · "+REPAIRS[st.repair].n.toLowerCase():""}</td><td class="mono">${inrL(st.result.total)}</td><td class="mono">${inrL(st.result.best)}</td></tr>`}).join("");
+  $("#rLearned").innerHTML=["Faults give warning long before failure. The P-F interval is the time you have to plan.","Each fault has a fingerprint across vibration, temperature, current and process data. Diagnosis means matching the pattern, not reading one number.","The right timing depends on the fault: some can wait for a planned stop, others get more expensive every day.","A repair that doesn't hit the root cause costs twice: the wasted repair, then the real one."].map(x=>`<li>${x}</li>`).join("");
+  const rev=[];
+  if(r.lab!==null&&r.lab<100) rev.push("Finish the fault lab challenges. Each one teaches a fingerprint you'll need on the desk.");
+  done.forEach(c=>{const st=S.cases[c.k];
+    if(st.dx!==c.f) rev.push(`${c.tag}: it was ${FAULTS[c.f].n.toLowerCase()}, not ${FAULTS[st.dx].n.toLowerCase()}. ${FAULTS[c.f].s.replace(/<[^>]+>/g,"")}`);
+    if(st.timing!==c.best) rev.push(`${c.tag}: the best timing was "${TIMINGS[c.best].n.toLowerCase()}".`);
+    if(!st.tests.size) rev.push(`${c.tag}: you decided without running any tests. Even one free or cheap test usually pays for itself.`);
+    if(st.tests.has("inspect")) rev.push(`${c.tag}: shutting down to inspect cost 4 hours of production. Non-invasive tests could have told you the same thing.`);
+  });
+  if(done.length<CASES.length) rev.push(`${CASES.length-done.length} case${CASES.length-done.length>1?"s":""} still open on the troubleshooting desk.`);
+  if(!rev.length) rev.push("Nothing major. Next up: building a monitoring route for a whole plant.");
+  $("#rRevisit").innerHTML=rev.map(x=>`<li>${x}</li>`).join("");
+}
+enter[5]=renderReport;
+
+go(0);
+</script>
+</body>
+</html>

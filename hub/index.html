@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Skillr LENS: interactive simulations</title>
+<meta name="description" content="LENS (Learn through Exploration, Navigation and Simulation) turns knowledge into interactive simulations. Try samples across insurance, manufacturing and more.">
+<link rel="icon" type="image/png" href="assets/skillr-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Analytics snippet goes here (for example Cloudflare Web Analytics). -->
+<style>
+:root{
+  --teal:#14b8b0; --teal-d:#0a7f86; --teal-x:#064e57;
+  --cyan:#5eead4; --cyan-l:#e6fbfa; --green:#34d399;
+  --org:#ff8a3d;
+  --ink:#0b1f24; --muted:#5b6f74; --line:#e6eeef; --bg:#fff; --soft:#f5fbfb;
+  --glow:0 0 0 1px rgba(20,184,176,.18),0 12px 40px -8px rgba(20,184,176,.35);
+  --sh:0 1px 2px rgba(11,31,36,.04),0 12px 32px -12px rgba(11,31,36,.12);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss03"}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.025em;font-weight:700}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;letter-spacing:.04em;color:var(--teal-d)}
+.kicker:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--org);box-shadow:0 0 10px rgba(255,138,61,.7)}
+.grad{background:linear-gradient(100deg,var(--teal-d),var(--teal) 45%,var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:10;background:transparent;border-bottom:1px solid transparent;transition:background .25s,border-color .25s}
+.nav.sc{background:rgba(255,255,255,.82);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:30px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:18px;letter-spacing:-.02em;white-space:nowrap}
+.brand img{height:40px;width:auto;display:block}
+.brand small{font-weight:500;color:var(--teal-d);font-size:14px;letter-spacing:.08em;padding-left:10px;border-left:1px solid var(--line)}
+.nav .sp{flex:1}
+.nav a.l{color:var(--muted);text-decoration:none;font-size:14.5px;font-weight:500;transition:color .15s}
+.nav a.l:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:13px 24px;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;font-family:inherit;transition:transform .15s,box-shadow .2s,background .2s}
+.btn.p{background:linear-gradient(135deg,var(--teal),var(--teal-d));color:#fff;box-shadow:0 8px 24px -6px rgba(20,184,176,.6)}
+.btn.p:hover{transform:translateY(-1px);box-shadow:0 12px 32px -6px rgba(20,184,176,.75)}
+.btn.g{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.g:hover{box-shadow:inset 0 0 0 1px var(--teal)}
+.nav .btn{padding:9px 18px;font-size:14px}
+
+/* hero */
+.hero{position:relative;margin-top:-68px;padding:120px 0 100px;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(640px 460px at 88% 38%,rgba(94,234,212,.4),transparent 70%),radial-gradient(520px 380px at 6% 70%,rgba(52,211,153,.16),transparent 70%);
+  -webkit-mask-image:linear-gradient(transparent,#000 25%,#000 60%,transparent);mask-image:linear-gradient(transparent,#000 25%,#000 60%,transparent)}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:center}
+.hero h1{font-size:60px;margin:18px 0 22px;letter-spacing:-.035em}
+.hero p.lede{font-size:19px;color:var(--muted);max-width:520px;margin:0 0 14px}
+.hero p.full{font-size:13.5px;color:var(--muted);margin:0 0 34px}
+.hero p.full b{color:var(--teal-d);font-weight:600}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+
+/* feel-it card */
+.feel{background:rgba(255,255,255,.9);border-radius:24px;padding:28px;box-shadow:var(--glow);border:1px solid rgba(255,255,255,.8);position:relative}
+.feel .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.feel .tag{font-size:12px;font-weight:600;color:var(--teal-d);background:var(--cyan-l);padding:4px 10px;border-radius:99px}
+.feel .ill{font-size:11.5px;color:var(--muted)}
+.feel h3{font-size:20px;margin-bottom:20px;letter-spacing:-.02em}
+.fr{margin-bottom:18px}
+.fr label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:8px;color:var(--ink)}
+.fr label span{color:var(--teal-d)}
+.fr input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:9px;background:#e3eff0;outline:none;margin:6px 0}
+.fr input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--teal);box-shadow:0 0 12px rgba(20,184,176,.55);cursor:pointer}
+.fr input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--teal);box-shadow:0 0 12px rgba(20,184,176,.55);cursor:pointer}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);padding:4px;border-radius:12px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:8px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;color:var(--muted);transition:.15s}
+.seg button.on{background:#fff;color:var(--teal-x);font-weight:600;box-shadow:0 1px 3px rgba(11,31,36,.12)}
+.meter{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--green),var(--cyan) 55%,var(--org));position:relative;margin:22px 0 8px;opacity:.9}
+.meter i{position:absolute;top:-5px;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--teal);box-shadow:0 0 14px rgba(20,184,176,.6);transform:translateX(-9px);transition:left .35s}
+.out{display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px}
+.out .sc{font-weight:700;font-size:44px;letter-spacing:-.04em;line-height:1}
+.out .pm{font-weight:700;font-size:20px;letter-spacing:-.02em}
+.out small{display:block;color:var(--muted);font-size:12px;font-weight:500;margin-top:4px}
+.why{margin-top:16px;background:var(--soft);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--teal-x)}
+
+/* sections */
+section.s{padding:104px 0}
+.head{max-width:680px;margin-bottom:52px}
+.head h2{font-size:40px;margin:14px 0 16px}
+.head p{color:var(--muted);font-size:18px;margin:0}
+
+/* compare */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.col{border-radius:24px;padding:32px}
+.col.a{background:var(--soft);border:1px solid var(--line)}
+.col.b{background:#fff;box-shadow:var(--glow)}
+.col h3{font-size:18px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.col .pill{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:99px}
+.col.a .pill{background:#e6eeef;color:var(--muted)}
+.col.b .pill{background:linear-gradient(135deg,var(--teal),var(--green));color:#fff}
+.col ul{list-style:none;margin:0;padding:0}
+.col li{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line);font-size:15.5px;align-items:flex-start}
+.col li:first-child{border-top:0}
+.col li svg{flex:none;width:18px;height:18px;margin-top:3px}
+.col.a li{color:var(--muted)}
+
+/* blocks */
+.blocks{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.blk{background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px;transition:.25s}
+.blk:hover{transform:translateY(-3px);box-shadow:var(--glow);border-color:transparent}
+.blk .ic{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--cyan-l),#e9fbf3);display:grid;place-items:center;margin-bottom:18px}
+.blk .ic svg{width:22px;height:22px;stroke:var(--teal-d);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.blk h3{font-size:17px;margin-bottom:6px;letter-spacing:-.015em}
+.blk p{margin:0;color:var(--muted);font-size:14.5px}
+
+/* author band */
+.band{background:linear-gradient(135deg,var(--soft),#effcf8);border:1px solid var(--line);border-radius:28px;padding:52px;display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center;position:relative;overflow:hidden}
+.band:after{content:"";position:absolute;right:-100px;top:-100px;width:340px;height:340px;border-radius:50%;background:radial-gradient(rgba(94,234,212,.45),transparent 70%);filter:blur(30px)}
+.band h2{font-size:32px;margin:14px 0 14px}
+.band p{color:var(--muted);font-size:17px;margin:0}
+.pts{position:relative;z-index:1;display:grid;gap:12px}
+.pt{display:flex;gap:14px;background:#fff;border-radius:16px;padding:16px 18px;font-size:15px;box-shadow:var(--sh)}
+.pt b{display:block;font-weight:600}
+.pt .n{flex:none;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--green));color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.pt span.d{color:var(--muted);font-size:14px}
+
+/* gallery */
+#gallery{background:linear-gradient(#fff,var(--soft) 30%,var(--soft) 100%)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:32px}
+.chip{border:0;background:#fff;box-shadow:inset 0 0 0 1px var(--line);border-radius:99px;padding:9px 18px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;color:var(--muted);transition:.15s}
+.chip:hover{color:var(--ink);box-shadow:inset 0 0 0 1px var(--teal)}
+.chip.on{background:linear-gradient(135deg,var(--teal),var(--teal-d));color:#fff;box-shadow:0 6px 18px -6px rgba(20,184,176,.7)}
+.chip small{font-weight:500;opacity:.7;margin-left:6px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.card{background:#fff;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s;text-decoration:none;box-shadow:var(--sh);border:1px solid var(--line)}
+.card:hover{transform:translateY(-4px);box-shadow:var(--glow);border-color:transparent}
+.card[hidden]{display:none}
+.thumb{aspect-ratio:1124/758;background:var(--soft);position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.thumb img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:transform .6s}
+.card:hover .thumb img{transform:scale(1.04)}
+.cbody{padding:26px 28px 28px;display:flex;flex-direction:column;flex:1}
+.cbody .line{font-size:12.5px;font-weight:600;color:var(--teal-d);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.cbody .line:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--org);box-shadow:0 0 8px rgba(255,138,61,.6)}
+.cbody h3{font-size:24px;margin-bottom:10px}
+.cbody p{color:var(--muted);margin:0 0 18px;font-size:15px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}
+.tags span{font-size:12px;font-weight:500;background:var(--cyan-l);color:var(--teal-x);padding:4px 11px;border-radius:99px}
+.go{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14.5px;color:var(--teal-d)}
+.go span.m{font-weight:500;color:var(--muted);font-size:13px}
+.go .ar{display:inline-block;transition:transform .2s}
+.card:hover .go .ar{transform:translateX(4px)}
+.soon{margin-top:36px;border-radius:24px;padding:30px 34px;background:#fff;box-shadow:var(--glow);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.soon h3{font-size:22px;margin-bottom:6px}
+.soon p{margin:0;color:var(--muted);font-size:15.5px}
+
+/* contact */
+#contact{padding-top:40px;background:linear-gradient(var(--soft),#fff 70%)}
+.contact{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:start}
+.contact h2{font-size:38px;margin:14px 0 16px}
+.contact p{color:var(--muted);font-size:17px;margin:0}
+.cform{background:#fff;border-radius:24px;padding:32px;box-shadow:var(--glow);display:grid;gap:18px;position:relative}
+.f label{display:block;font-size:13px;font-weight:600;margin-bottom:7px}
+.f .opt{font-weight:500;color:var(--muted);font-size:12px;margin-left:6px}
+.f input{width:100%;font:inherit;font-size:15px;padding:12px 14px;border:0;border-radius:12px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);transition:box-shadow .15s,background .15s}
+.f input::placeholder{color:#9db0b4}
+.f input:focus{outline:none;background:#fff;box-shadow:inset 0 0 0 1.5px var(--teal),0 0 0 4px rgba(20,184,176,.15)}
+.f input.bad{box-shadow:inset 0 0 0 1.5px var(--org)}
+.cform .btn{justify-content:center;width:100%}
+.cform .btn[disabled]{opacity:.6;cursor:wait}
+.fmsg{margin:0;font-size:14px;min-height:1.4em;color:var(--teal-x)}
+.fmsg.err{color:#b4501a}
+.fmsg a{color:inherit}
+
+footer{padding:56px 0 64px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
+footer p{margin:10px 0 0;max-width:600px}
+
+.js .rv{opacity:0;transform:translateY(14px);transition:opacity .7s,transform .7s}
+.js .rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+@media(max-width:980px){
+  .hero{padding:104px 0 70px}
+  .hero .wrap,.band,.cmp,.contact{grid-template-columns:minmax(0,1fr)}
+  .contact{gap:32px}
+  .hero h1{font-size:44px}
+  .blocks{grid-template-columns:1fr 1fr}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .head h2{font-size:32px}
+  .band{padding:34px 26px}
+  section.s{padding:72px 0}
+  .nav a.l{display:none}
+}
+@media(max-width:560px){
+  .wrap{padding:0 18px}
+  .blocks{grid-template-columns:1fr}
+  .hero h1{font-size:36px}
+  .hero p.lede{font-size:17px}
+  .feel{padding:22px}
+  .cbody h3{font-size:21px}
+  .brand small{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/skillr-logo.png" alt="">Skillr<small>LENS</small></a>
+    <div class="sp"></div>
+    <a class="l" href="#why">Why LENS</a>
+    <a class="l" href="#inside">What's inside</a>
+    <a class="l" href="#gallery">Simulations</a>
+    <a class="btn p" id="navCta" href="#contact">Schedule a demo</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">Interactive learning</span>
+      <h1>Learning you can <span class="grad">do</span>, not just read.</h1>
+      <p class="lede">LENS turns what experts know into simulations where people make real decisions, see what happens next and find out exactly where they went wrong.</p>
+      <p class="full"><b>LENS</b> = Learn through Exploration, Navigation and Simulation</p>
+      <div class="cta">
+        <a class="btn p" href="#gallery">Try a simulation</a>
+        <a class="btn g" href="#why">Why not just an article?</a>
+      </div>
+    </div>
+
+    <div class="feel" aria-label="A small live simulation">
+      <div class="top"><span class="tag">Try it · 10 seconds</span><span class="ill">Illustrative numbers</span></div>
+      <h3>Change the applicant. Watch the risk move.</h3>
+      <div class="fr">
+        <label>Age <span id="fAge">38</span></label>
+        <input type="range" id="age" min="25" max="60" value="38" aria-label="Applicant age">
+      </div>
+      <div class="fr">
+        <label>Tobacco</label>
+        <div class="seg" id="tob"><button data-v="0" class="on">Non-smoker</button><button data-v="1">Smoker</button></div>
+      </div>
+      <div class="fr">
+        <label>Blood pressure</label>
+        <div class="seg" id="bp"><button data-v="0" class="on">Normal</button><button data-v="1">High, uncontrolled</button></div>
+      </div>
+      <div class="meter"><i id="needle" style="left:30%"></i></div>
+      <div class="out">
+        <div><div class="sc" id="score">38</div><small>Risk score (0–100)</small></div>
+        <div style="text-align:right"><div class="pm" id="prem">₹11,200</div><small>Illustrative annual premium</small></div>
+      </div>
+      <div class="why" id="why"><b>Why?</b> <span id="whyTxt"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="why">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="kicker">Why LENS</span>
+      <h2>An article tells. A simulation lets you find out.</h2>
+      <p>People forget what they only read. They remember the decision they got wrong and the reason why. LENS is built around that moment.</p>
+    </div>
+    <div class="cmp rv">
+      <div class="col a">
+        <h3>A plain article <span class="pill">Read</span></h3>
+        <ul>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="#9aaeb2" stroke-width="2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>You read about a decision someone else made</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="#9aaeb2" stroke-width="2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>Everyone gets the same page in the same order</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="#9aaeb2" stroke-width="2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>You never find out what you would have got wrong</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="#9aaeb2" stroke-width="2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>Nothing to push on: the numbers are fixed in a table</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="#9aaeb2" stroke-width="2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>No way to tell whether anyone learned anything</li>
+        </ul>
+      </div>
+      <div class="col b">
+        <h3>A LENS simulation <span class="pill">Do</span></h3>
+        <ul>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="#14b8b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg><span><b>You make the decision</b>, then see the consequence</span></li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="#14b8b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg><span>Conversations <b>branch on your choices</b></span></li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="#14b8b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg><span>Every outcome comes with a <b>"why"</b> you can open</span></li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="#14b8b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg><span>A <b>live model</b> you can push: change one input, watch the rest move</span></li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="#14b8b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg><span>A <b>competency report</b> by skill, for the learner and their manager</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="inside" style="padding-top:20px">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="kicker">What's inside</span>
+      <h2>Six building blocks, mixed to fit the topic</h2>
+      <p>Every simulation is assembled from the same set of sections, so a module on insurance and one on pump maintenance feel familiar from the first click.</p>
+    </div>
+    <div class="blocks">
+      <div class="blk rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 10h16M10 10v9"/></svg></div><h3>Explainers</h3><p>Clickable diagrams, tables and timelines. Explore a concept instead of scrolling past it.</p></div>
+      <div class="blk rv"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg></div><h3>Video</h3><p>A short walkthrough placed exactly where it helps, with questions to watch for.</p></div>
+      <div class="blk rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></div><h3>Simulation labs</h3><p>A live model with sliders and switches. Change an input and every output recalculates.</p></div>
+      <div class="blk rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h12v8H9l-5 4z"/><path d="M18 9h2v8l-3-2h-5"/></svg></div><h3>Role-play</h3><p>Branching conversations with a customer, colleague or supervisor. Your choices carry forward.</p></div>
+      <div class="blk rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/></svg></div><h3>Consequences</h3><p>See what your earlier decisions led to, then compare with the path you did not take.</p></div>
+      <div class="blk rv"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></div><h3>Competency report</h3><p>A score for each skill, what you got right, and exactly what to revisit.</p></div>
+    </div>
+
+    <div class="band rv" style="margin-top:56px">
+      <div style="position:relative;z-index:1">
+        <span class="kicker">For the people who build them</span>
+        <h2>Made by experts, not developers</h2>
+        <p>The knowledge sits with subject-matter experts and L&amp;D teams, so that is who the tooling is for.</p>
+      </div>
+      <div class="pts">
+        <div class="pt"><span class="n">1</span><div><b>Configurators</b><span class="d">Assemble modules from the building blocks without writing code.</span></div></div>
+        <div class="pt"><span class="n">2</span><div><b>One system, many domains</b><span class="d">Insurance, manufacturing, banking and technology all use the same sections.</span></div></div>
+        <div class="pt"><span class="n">3</span><div><b>Creation from a simple prompt</b><span class="d">In development: describe the simulation, get a first draft to refine.</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="gallery">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="kicker">Simulations</span>
+      <h2>Pick one and try it</h2>
+      <p>Each one runs in your browser, takes a few minutes to explore and needs no sign-in. Start with whatever interests you most.</p>
+    </div>
+    <div class="filters" id="filters" role="tablist" aria-label="Filter by domain"></div>
+    <div class="grid" id="grid"></div>
+    <div class="soon rv">
+      <div>
+        <h3>Interested? Want a walkthrough?</h3>
+        <p>We'll show you how LENS works and how it could fit your team's training.</p>
+      </div>
+      <a class="btn p" href="#contact">Schedule a demo now</a>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="contact">
+  <div class="wrap">
+    <div class="contact">
+      <div class="rv">
+        <span class="kicker">Schedule a demo</span>
+        <h2>Let's walk you through it</h2>
+        <p>Tell us a little about you and we'll get back to set up a demo. It takes less than a minute.</p>
+      </div>
+      <form class="cform rv" id="cform" novalidate>
+        <div class="f"><label for="cName">Name</label><input id="cName" name="name" type="text" autocomplete="name" required placeholder="Your full name"></div>
+        <div class="f"><label for="cEmail">Work email</label><input id="cEmail" name="email" type="email" autocomplete="email" required placeholder="you@company.com"></div>
+        <div class="f"><label for="cCompany">Company</label><input id="cCompany" name="company" type="text" autocomplete="organization" required placeholder="Company name"></div>
+        <div class="f"><label for="cSite">Company website <span class="opt">optional</span></label><input id="cSite" name="website" type="text" inputmode="url" autocomplete="url" placeholder="www.company.com"></div>
+        <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+        <button class="btn p" type="submit" id="cBtn">Schedule a demo</button>
+        <p class="fmsg" id="cMsg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="#top"><img src="assets/skillr-logo.png" alt="">Skillr<small>LENS</small></a>
+      <p>LENS: Learn through Exploration, Navigation and Simulation. Part of the Skillr learning platform.</p>
+      <p>These simulations are demonstrations. Figures such as prices, torques, thresholds and costs are illustrative and not advice or a specification.</p>
+    </div>
+    <div><a class="btn p" href="#contact">Schedule a demo</a></div>
+  </div>
+</footer>
+
+<script>
+document.documentElement.classList.add('js');
+/* ============ Edit here ============ */
+const CONTACT_EMAIL = "priya@vidzai.com";   // demo requests are sent here
+const MODULES = [
+  { id:"insurance-underwriting", file:"modules/insurance-underwriting.html", domain:"Insurance", line:"Life",
+    title:"Inside the Policy",
+    blurb:"See how risk becomes a price. Underwrite a term-life applicant, talk to the customer, then follow the claim two years on.",
+    tags:["Simulation lab","Role-play","Consequences","Report"], sections:9, thumb:"assets/thumbs/insurance-underwriting.jpg" },
+  { id:"solar-safety", file:"modules/solar-safety.html", domain:"Manufacturing", line:"Safety · Solar panels",
+    title:"Safe Line",
+    blurb:"Hunt hazards on a solar module line, choose controls that actually reduce risk, then handle an incident under time pressure.",
+    tags:["Hazard hunt","Controls lab","Role-play","Report"], sections:8, thumb:"assets/thumbs/solar-safety.jpg" },
+  { id:"predictive-maintenance", file:"modules/predictive-maintenance.html", domain:"Manufacturing", line:"Maintenance · Pumps",
+    title:"Listen to the Machine",
+    blurb:"Inject faults into a pump, read nine instruments and diagnose it before it fails, with downtime and cost on the line.",
+    tags:["Fault lab","Case simulation","Costed outcomes","Report"], sections:6, thumb:"assets/thumbs/predictive-maintenance.jpg" },
+  { id:"equipment-assembly", file:"modules/equipment-assembly.html", domain:"Manufacturing", line:"Assembly · Pumps",
+    title:"Build It Right",
+    blurb:"Rebuild a pump step by step, then commission it and discover which of your choices were hidden defects.",
+    tags:["Procedural sim","Commissioning test","Inspection","Report"], sections:7, thumb:"assets/thumbs/equipment-assembly.jpg" },
+  { id:"health-insurance-plans", file:"modules/health-insurance-plans.html", domain:"Insurance", line:"Health",
+    title:"Cover That Pays",
+    blurb:"Compare health plans for two households, see how co-pay, deductibles and sub-limits change what a family actually pays on a claim.",
+    tags:["Claim engine","Plan comparison","Role-play","Report"], sections:8, thumb:"assets/thumbs/health-insurance-plans.jpg" },
+  { id:"general-insurance-habits", file:"modules/general-insurance-habits.html", domain:"Insurance", line:"General",
+    title:"Before the Quote",
+    blurb:"Practise the habits that win trust in general insurance sales: needs before price, plain talk over jargon, and follow-through.",
+    tags:["Discovery","Plain talk","Role-play","Report"], sections:8, thumb:"assets/thumbs/general-insurance-habits.jpg" },
+  { id:"banking-retail-habits", file:"modules/banking-retail-habits.html", domain:"Banking", line:"Retail",
+    title:"Before the Rate",
+    blurb:"Guide a home-loan customer from the rate she asked about to the EMI she can live with, using discovery, plain language and follow-through.",
+    tags:["EMI calculator","Discovery","Role-play","Report"], sections:8, thumb:"assets/thumbs/banking-retail-habits.jpg" },
+  { id:"banking-kyc-compliance", file:"modules/banking-kyc-compliance.html", domain:"Banking", line:"Compliance",
+    title:"Clear to Open",
+    blurb:"Onboard customers under RBI-regulated bank policy: verify identity, spot fraud and AML red flags, and escalate the right way.",
+    tags:["KYC checks","AML red flags","Escalation","Report"], sections:8, thumb:"assets/thumbs/banking-kyc-compliance.jpg" },
+  { id:"rag-debugger", file:"modules/rag-debugger.html", domain:"Technology", line:"Forward deployed",
+    title:"Debug the Answer",
+    blurb:"Find where a RAG assistant went wrong (chunking, retrieval, ranking or the model), fix it, measure it and brief the client.",
+    tags:["Chunking lab","Retrieval lab","Diagnosis","Role-play"], sections:8, thumb:"assets/thumbs/rag-debugger.jpg" },
+  { id:"fairness-lab", file:"modules/fairness-lab.html", domain:"Technology", line:"AI ethics",
+    title:"Who Gets the Loan?",
+    blurb:"Audit a lending model for fairness: move the thresholds, hunt for proxy features, read audit findings and argue the case to a risk chief.",
+    tags:["Threshold lab","Proxy hunt","Audit","Role-play"], sections:8, thumb:"assets/thumbs/fairness-lab.jpg" }
+];
+/* =================================== */
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+/* demo request form (sent by email through FormSubmit, no backend needed) */
+$("#cform").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const f=e.target, msg=$("#cMsg"), btn=$("#cBtn");
+  const v=n=>f.elements[n].value.trim();
+  msg.className="fmsg"; msg.textContent="";
+  ["name","email","company"].forEach(n=>f.elements[n].classList.remove("bad"));
+  const bad=["name","email","company"].filter(n=>!v(n)||(n==="email"&&!/^\S+@\S+\.\S+$/.test(v(n))));
+  if(bad.length){
+    bad.forEach(n=>f.elements[n].classList.add("bad"));
+    f.elements[bad[0]].focus();
+    msg.className="fmsg err"; msg.textContent="Please fill in your name, a valid email and your company.";
+    return;
+  }
+  btn.disabled=true; btn.textContent="Sending…";
+  try{
+    const r=await fetch("https://formsubmit.co/ajax/"+CONTACT_EMAIL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({
+        name:v("name"), email:v("email"), company:v("company"), website:v("website")||"(not provided)",
+        _subject:"LENS demo request: "+v("company"), _replyto:v("email"), _template:"table", _captcha:"false", _honey:f.elements._honey.value
+      })
+    });
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok||d.success==="false"||d.success===false) throw new Error("send failed");
+    f.reset();
+    msg.textContent="Thank you! We've received your request and will be in touch shortly.";
+  }catch(err){
+    msg.className="fmsg err";
+    msg.innerHTML=`Sorry, that didn't go through. Please email us at <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.`;
+  }
+  btn.disabled=false; btn.textContent="Schedule a demo";
+});
+
+/* nav border on scroll */
+const nav=$("#nav");
+const onScroll=()=>nav.classList.toggle("sc",scrollY>8);
+addEventListener("scroll",onScroll,{passive:true});onScroll();
+
+/* gallery */
+const domains=["All",...new Set(MODULES.map(m=>m.domain))];
+let cur="All";
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function renderFilters(){
+  $("#filters").innerHTML=domains.map(d=>{
+    const n=d==="All"?MODULES.length:MODULES.filter(m=>m.domain===d).length;
+    return `<button class="chip ${d===cur?"on":""}" role="tab" aria-selected="${d===cur}" data-d="${esc(d)}">${esc(d)}<small>${n}</small></button>`;
+  }).join("");
+  $$("#filters .chip").forEach(b=>b.onclick=()=>{cur=b.dataset.d;renderFilters();renderGrid()});
+}
+function renderGrid(){
+  const list=MODULES.filter(m=>cur==="All"||m.domain===cur);
+  $("#grid").innerHTML=list.map(m=>`
+    <a class="card" href="${esc(m.file)}">
+      <div class="thumb"><img src="${esc(m.thumb)}" alt="Screenshot of the ${esc(m.title)} simulation" loading="lazy"></div>
+      <div class="cbody">
+        <div class="line">${esc(m.domain)} · ${esc(m.line)}</div>
+        <h3>${esc(m.title)}</h3>
+        <p>${esc(m.blurb)}</p>
+        <div class="tags">${m.tags.map(t=>`<span>${esc(t)}</span>`).join("")}</div>
+        <div class="go"><span>Open simulation <span class="ar">→</span></span><span class="m">${m.sections} sections</span></div>
+      </div>
+    </a>`).join("");
+}
+renderFilters();renderGrid();
+
+/* feel-it mini simulation */
+const st={age:38,tob:0,bp:0};
+function calc(){
+  const fa=Math.round((st.age-25)*0.45);        // 0..16
+  const ft=st.tob?26:0, fb=st.bp?18:0;
+  const base=22;
+  const score=Math.min(100,base+fa+ft+fb);
+  const prem=Math.round((6500+score*85+(st.age-25)*55)/100)*100;
+  $("#fAge").textContent=st.age;
+  $("#score").textContent=score;
+  $("#prem").textContent="₹"+prem.toLocaleString("en-IN");
+  $("#needle").style.left=Math.min(97,Math.max(3,score))+"%";
+  const parts=[["age",fa],["tobacco",ft],["blood pressure",fb]].sort((a,b)=>b[1]-a[1]);
+  const top=parts[0];
+  $("#whyTxt").textContent= top[1]===0 ? "Nothing here loads the score yet. Try changing one factor." :
+    `${top[0][0].toUpperCase()+top[0].slice(1)} adds the most (+${top[1]} points)${parts[1][1]>0?`, then ${parts[1][0]} (+${parts[1][1]})`:""}.`;
+}
+$("#age").oninput=e=>{st.age=+e.target.value;calc()};
+$$("#tob button").forEach(b=>b.onclick=()=>{st.tob=+b.dataset.v;$$("#tob button").forEach(x=>x.classList.toggle("on",x===b));calc()});
+$$("#bp button").forEach(b=>b.onclick=()=>{st.bp=+b.dataset.v;$$("#bp button").forEach(x=>x.classList.toggle("on",x===b));calc()});
+calc();
+
+/* reveal on scroll (content stays visible if this fails) */
+try{
+  if("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
+    $$(".rv").forEach(el=>io.observe(el));
+  } else { $$(".rv").forEach(el=>el.classList.add("in")); }
+}catch(e){ $$(".rv").forEach(el=>el.classList.add("in")); }
+</script>
+</body>
+</html>

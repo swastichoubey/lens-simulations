@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKILLR LENS — Debug the Answer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#0f766e; --teal-d:#0a4f4a; --teal-l:#e3f1ef; --teal-m:#9fd1ca;
+  --org:#c2501a; --org-l:#fbeadf;
+  --ink:#142321; --muted:#5f6b69; --line:#e2e6e3; --bg:#f6f5f1; --card:#fff;
+  --good:#2f7d57; --good-l:#e4f3ea; --warn:#b7791f; --warn-l:#fbf1dc; --bad:#b23b3b; --bad-l:#f8e3e3;
+  --r:14px; --sh:0 6px 24px rgba(20,35,33,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{margin:0;line-height:1.2}
+.display{font-family:Fraunces,Georgia,serif;font-weight:700;letter-spacing:-.01em}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;height:62px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 22px}
+.brand{font-weight:800;letter-spacing:.1em;color:var(--teal-d);font-size:17px;white-space:nowrap}
+.brand b{color:var(--org)}
+.brand small{font-weight:500;letter-spacing:.04em;color:var(--muted);margin-left:8px;font-size:13px}
+.modtitle{font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-spacer{flex:1}
+.pbar{width:180px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--org));width:0;transition:width .4s}
+.ghost{background:none;border:1px solid var(--line);border-radius:9px;padding:7px 12px;font-size:13px;font-weight:600}
+.ghost:hover{border-color:var(--teal);color:var(--teal)}
+
+/* layout */
+.layout{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 62px)}
+.rail{border-right:1px solid var(--line);background:#fbfbf9;padding:22px 14px;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto}
+.rail h4{margin:0 8px 12px;font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.rail button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 8px;margin-bottom:2px}
+.rail button:hover{background:#f0f2ef}
+.rail button.on{background:var(--teal-l)}
+.rail .n{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--muted);background:#fff}
+.rail button.done .n{background:var(--teal);border-color:var(--teal);color:#fff}
+.rail button.on .n{border-color:var(--teal);color:var(--teal)}
+.rail .lbl{font-size:13.5px;font-weight:600;line-height:1.2}
+.rail .lbl small{display:block;font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.stage{padding:34px 40px 120px;max-width:1180px;width:100%;margin:0 auto}
+.sec{display:none;animation:fade .35s ease}
+.sec.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--org);text-transform:uppercase;margin-bottom:10px}
+.sec>h1{font-size:36px;margin-bottom:10px}
+.lede{color:var(--muted);font-size:17px;max-width:760px;margin:0 0 26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:22px}
+.card h3{font-size:17px;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g-wide{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+.note{font-size:12px;color:var(--muted);margin-top:18px;line-height:1.45}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--teal-l);color:var(--teal-d)}
+.pill.o{background:var(--org-l);color:var(--org)}
+.pill.bad{background:var(--bad-l);color:var(--bad)}
+.pill.good{background:var(--good-l);color:var(--good)}
+.pill.warn{background:var(--warn-l);color:var(--warn)}
+
+/* bottom nav */
+.bnav{position:fixed;bottom:0;left:250px;right:0;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:12px 40px;z-index:15}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:700;font-size:14px}
+.btn.p{background:var(--teal);color:#fff}.btn.p:hover{background:var(--teal-d)}
+.btn.s{background:#eceee9}.btn.s:hover{background:#e2e5df}
+.btn.o{background:var(--org);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.hint{font-size:13px;color:var(--muted)}
+
+/* 1 why now */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+.stat .v{font-family:Fraunces,serif;font-size:44px;font-weight:700;color:var(--teal-d);line-height:1}
+.stat .v.o{color:var(--org)}
+.stat p{margin:8px 0 0;font-size:13.5px;color:var(--muted)}
+.compare{display:flex;gap:6px;align-items:flex-end;height:54px;margin-top:10px}
+.compare div{flex:1;border-radius:6px 6px 0 0;position:relative;font-size:11px;font-weight:700;color:#fff;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px}
+.props{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.prop{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;transition:.2s;min-height:110px}
+.prop:hover,.prop.open{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-l)}
+.prop b{display:block;font-size:13.5px;margin:6px 0 4px}
+.prop .ix{font-size:11px;font-weight:800;color:var(--org)}
+.prop .more{font-size:12.5px;color:var(--muted);display:none}
+.prop.open .more{display:block}
+.callout{border-left:4px solid var(--org);background:var(--org-l);padding:14px 16px;border-radius:0 12px 12px 0;font-size:14.5px}
+.callout.t{border-color:var(--teal);background:var(--teal-l)}
+
+/* 2 video */
+.video{position:relative;padding-top:56.25%;border-radius:var(--r);overflow:hidden;background:#0d1b1a}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vurl{display:flex;gap:8px;margin-top:12px}
+.vurl input{flex:1;border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:#fff}
+.watch-list{list-style:none;padding:0;margin:0}
+.watch-list li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.watch-list li:last-child{border:0}
+.watch-list input{accent-color:var(--teal);width:18px;height:18px;flex:none;margin-top:2px}
+
+/* 3 chain */
+.chain{display:flex;align-items:stretch;gap:0;margin-bottom:18px;overflow-x:auto;padding:6px 2px 10px}
+.node{flex:1;min-width:120px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px 12px;text-align:center;transition:.2s;position:relative}
+.node:hover{border-color:var(--teal-m)}
+.node.on{border-color:var(--teal);background:var(--teal-l)}
+.node.agent{border-color:var(--org)}
+.node.agent.on{background:var(--org-l)}
+.node .ic{font-size:26px}
+.node b{display:block;font-size:14px;margin-top:4px}
+.node small{color:var(--muted);font-size:11.5px}
+.arrow{flex:none;width:26px;display:grid;place-items:center;color:var(--teal-m);font-size:20px}
+.agent-flag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--org);color:#fff;font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.verbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.verb{background:var(--org);color:#fff;border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:800;letter-spacing:.06em}
+.sorter{display:grid;gap:8px}
+.sitem{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff}
+.sitem span{flex:1;font-size:14px}
+.sitem button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600}
+.sitem.right{border-color:var(--good);background:var(--good-l)}
+.sitem.wrong{border-color:var(--bad);background:var(--bad-l)}
+.sitem .why{flex-basis:100%;font-size:12.5px;color:var(--muted);display:none}
+.sitem.right .why,.sitem.wrong .why{display:block}
+.sitem{flex-wrap:wrap}
+
+/* lab */
+.ctrl{margin-bottom:15px}
+.ctrl label{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-bottom:6px}
+.ctrl label span{color:var(--teal)}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{flex:1;border:0;background:none;padding:8px 6px;font-size:13px;font-weight:600;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--teal);color:#fff}
+select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff}
+.meter{position:relative;height:14px;border-radius:10px;background:linear-gradient(90deg,#3c9a6c 0 20%,#9bbf4f 20% 40%,#e0a43a 40% 60%,#d9773a 60% 75%,#b23b3b 75%);margin:14px 0 6px}
+.meter .pin{position:absolute;top:-6px;width:4px;height:26px;background:var(--ink);border-radius:3px;transition:left .35s;transform:translateX(-2px)}
+.mlabels{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.04em}
+.bigrow{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.bignum{font-family:Fraunces,serif;font-size:46px;font-weight:700;line-height:1;color:var(--teal-d)}
+.factor{border-bottom:1px solid var(--line);padding:8px 0}
+.factor:last-child{border:0}
+.frow{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.frow .fname{width:118px;font-weight:600}
+.fbar{flex:1;height:8px;background:#eef0ed;border-radius:8px;overflow:hidden}
+.fbar i{display:block;height:100%;background:var(--org);border-radius:8px;transition:width .35s}
+.frow .pts{width:36px;text-align:right;font-weight:800}
+.whyb{border:0;background:var(--teal-l);color:var(--teal-d);border-radius:6px;font-size:11px;font-weight:800;padding:3px 7px}
+.whyt{display:none;font-size:12.5px;color:var(--muted);margin:7px 0 2px;padding:8px 10px;background:#f7f8f6;border-radius:8px}
+.factor.open .whyt{display:block}
+.wf{display:grid;gap:8px;margin-top:6px}
+.wfrow{display:grid;grid-template-columns:140px 1fr 92px;gap:10px;align-items:center;font-size:13px}
+.wfbar{height:22px;background:#eef0ed;border-radius:6px;position:relative;overflow:hidden}
+.wfbar i{position:absolute;top:0;bottom:0;border-radius:6px;transition:.35s}
+.wfrow strong{text-align:right}
+.reco{margin-top:14px;padding:14px;border-radius:12px;background:var(--teal-l);font-size:14px}
+.goals{display:grid;gap:8px}
+.goal{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;padding:9px 11px;border-radius:10px;border:1px dashed var(--line)}
+.goal .ck{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;color:#fff;margin-top:1px}
+.goal.done{border-style:solid;border-color:var(--good);background:var(--good-l)}
+.goal.done .ck{background:var(--good);border-color:var(--good)}
+.goal small{display:block;color:var(--good);font-weight:600}
+
+/* meeting */
+.chat{display:flex;flex-direction:column;gap:12px;min-height:360px}
+.bub{max-width:82%;padding:12px 15px;border-radius:16px;font-size:14.5px;animation:fade .3s}
+.bub.c{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.bub.a{background:var(--teal);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.bub .who{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;opacity:.7;margin-bottom:3px}
+.opts{display:grid;gap:8px;margin-top:6px}
+.opt{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:14px}
+.opt:hover{border-color:var(--teal)}
+.persona{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.avatar{width:54px;height:54px;border-radius:50%;background:var(--org-l);display:grid;place-items:center;font-size:26px;flex:none}
+.form-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.form-row:last-child{border:0}
+.form-row span:first-child{color:var(--muted)}
+.form-row b.flag{color:var(--bad)}
+.blank{color:#aab;font-style:italic;font-weight:500}
+
+/* desk */
+.req{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.req:last-child{border:0}
+.req .rtxt{flex:1;font-size:13.5px}
+.req .rtxt b{display:block;font-size:14px}
+.req .res{display:none;margin-top:6px;font-size:13px;padding:8px 10px;border-radius:8px;background:#f5f7f4}
+.req.done .res{display:block}
+.req .res.alert{background:var(--bad-l);color:var(--bad);font-weight:600}
+.req button{flex:none;border:1px solid var(--teal);color:var(--teal);background:#fff;border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:700}
+.req.done button{border-color:var(--line);color:var(--muted);cursor:default}
+.clock{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:8px 12px;border-radius:10px;background:var(--warn-l);color:var(--warn);margin-bottom:10px}
+.alertbox{padding:12px 14px;border-radius:12px;background:var(--bad-l);color:var(--bad);font-size:13.5px;font-weight:600;margin-bottom:12px;display:none}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:13px}
+.choice b{display:block;font-size:14px;margin-bottom:3px}
+.choice span{font-size:12.5px;color:var(--muted)}
+.choice:hover{border-color:var(--teal-m)}
+.choice.on{border-color:var(--teal);background:var(--teal-l)}
+
+/* claim */
+.timeline{display:flex;gap:0;margin:8px 0 22px}
+.tl{flex:1;text-align:center;position:relative;font-size:12px;color:var(--muted);font-weight:600}
+.tl::before{content:"";display:block;height:4px;background:var(--line);margin-bottom:10px}
+.tl.on::before{background:var(--teal)}
+.tl.hot::before{background:var(--org)}
+.tl b{display:block;color:var(--ink);font-size:13px}
+.outcome{display:none;margin-top:16px}
+.step-list{display:grid;gap:8px;margin-top:10px}
+.step-list div{display:flex;gap:10px;font-size:14px;align-items:flex-start}
+.step-list i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;background:var(--teal)}
+.step-list .x i{background:var(--bad)}
+.reveal{margin-top:18px;padding:20px;border-radius:var(--r);background:var(--ink);color:#fff}
+.reveal h3{color:#fff;font-family:Fraunces,serif;font-size:22px;margin-bottom:8px}
+.reveal p{margin:0;color:#cfdad8}
+
+/* commission */
+.yrbars{display:flex;align-items:flex-end;gap:6px;height:150px;margin:16px 0 6px;border-bottom:1px solid var(--line)}
+.yb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.yb i{display:block;width:100%;border-radius:6px 6px 0 0;transition:height .35s}
+.yb span{font-size:10.5px;color:var(--muted);font-weight:700}
+.ylabels{display:flex;gap:6px}.ylabels span{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.switch{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;margin-top:12px;cursor:pointer}
+.switch input{width:18px;height:18px;accent-color:var(--bad)}
+
+/* report */
+.rhead{display:flex;gap:26px;align-items:center}
+.ring{width:150px;height:150px;flex:none}
+.rbars{display:grid;gap:11px}
+.rb{display:grid;grid-template-columns:250px 1fr 40px;gap:12px;align-items:center;font-size:13.5px}
+.rb .bar{height:9px;background:#eef0ed;border-radius:9px;overflow:hidden}
+.rb .bar i{display:block;height:100%;border-radius:9px;transition:width .6s}
+.learn li{margin-bottom:6px;font-size:14px}
+
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .rail{display:none}
+  .bnav{left:0;padding:12px 16px}
+  .stage{padding:24px 16px 110px}
+  .g2,.g3,.g-wide,.stats,.choices{grid-template-columns:1fr}
+  .props{grid-template-columns:1fr 1fr}
+  .pbar,.modtitle{display:none}
+  .rhead{flex-direction:column;align-items:flex-start}
+  .rb{grid-template-columns:130px 1fr 36px}
+  .sec>h1{font-size:28px}
+}
+.vurl,#vnote{display:none!important}
+@media(max-width:560px){.bk-l{display:none}.brand small{display:none}.top{gap:10px;padding:0 14px}}
+
+.vempty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#cfdad8;padding:30px}
+.vempty b{display:block;color:#fff;font-size:18px;margin-bottom:6px}
+.bignum.o{color:var(--org)}
+.terms{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.term{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;text-align:left;transition:.2s;min-height:120px}
+.term:hover,.term.open{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-l)}
+.term .ix{font-size:11px;font-weight:800;color:var(--org)}
+.term b{display:block;font-size:15.5px;margin:5px 0 4px}
+.term .hook{font-size:13.5px;color:var(--muted)}
+.term .more{display:none;font-size:13px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.term.open .more{display:block}
+.budget{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:8px 12px;border-radius:10px;background:var(--warn-l);color:var(--warn);margin-bottom:12px}
+.optsm{display:grid;gap:8px;margin-top:10px}
+.optsm .opt{padding:10px 13px;font-size:13.5px}
+.optsm .opt:disabled{opacity:.4;cursor:not-allowed}
+.mapitem{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.8px}
+.mapitem:last-child{border:0}
+.mapitem i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;background:var(--good);margin-top:1px}
+.mapitem.miss i{background:var(--warn)}
+.mapitem b{display:block}
+.ev{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.ev .q{font-size:15px;font-weight:600;margin-bottom:4px}
+.ev .q small{display:block;font-weight:700;color:var(--org);font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.ev .lab{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin:10px 0 6px}
+.tr{display:grid;gap:8px}
+.tr button{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:14px}
+.tr button:hover{border-color:var(--teal)}
+.tr button.right{border-color:var(--good);background:var(--good-l)}
+.tr button.wrong{border-color:var(--bad);background:var(--bad-l)}
+.tr button .tag{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;margin-top:5px;text-transform:uppercase}
+.tr button.right .tag{color:var(--good)}.tr button.wrong .tag{color:var(--bad)}
+.ev .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:#f5f7f4;font-size:13.5px}
+.ev.done .fb{display:block}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.mt .lbl{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:5px}
+.mt .tb{height:12px;border-radius:8px;background:#eef0ed;overflow:hidden}
+.mt .tb i{display:block;height:100%;border-radius:8px;transition:width .5s}
+.hist{display:grid;gap:8px;margin:6px 0 4px}
+.hrow{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center;font-size:12.5px}
+.hrow .bars{display:grid;gap:3px}
+.hrow .bars i{display:block;height:8px;border-radius:5px}
+.outs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.out{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
+.out .big{font-family:Fraunces,serif;font-size:26px;font-weight:700;margin:2px 0 6px}
+.out .big.g{color:var(--good)}.out .big.b{color:var(--bad)}.out .big.w{color:var(--warn)}
+.out p{margin:0;font-size:13.5px;color:var(--muted)}
+@media(max-width:980px){.terms,.outs,.meters{grid-template-columns:1fr}.hrow{grid-template-columns:90px 1fr}}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;text-align:left}
+.tabs button small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.tabs button.on{border-color:var(--teal);background:var(--teal-l)}
+.tabs button.done::after{content:" ✓";color:var(--good)}
+.chks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 16px}
+.chk{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font-size:13.5px}
+.chk b{display:block;font-size:13.5px}
+.chk .fd{display:none;margin-top:6px;font-size:13px;color:var(--ink)}
+.chk.seen{cursor:default}.chk.seen .fd{display:block}
+.chk.seen.ok{border-color:var(--good);background:var(--good-l)}
+.chk.seen.issue{border-color:var(--bad);background:var(--bad-l)}
+.chk .tg{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-left:6px}
+.chk.ok .tg{color:var(--good)}.chk.issue .tg{color:var(--bad)}
+.decs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.dec{text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600}
+.dec:hover:not(:disabled){border-color:var(--teal-m)}
+.dec:disabled{opacity:.5;cursor:not-allowed}
+.dec.right{border-color:var(--good);background:var(--good-l);opacity:1}
+.dec.wrong{border-color:var(--bad);background:var(--bad-l);opacity:1}
+.txn{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 4px}
+.txn td,.txn th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.txn th{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.txn td:last-child,.txn th:last-child{text-align:right}
+.txn .cr{color:var(--good);font-weight:700}.txn .dr{color:var(--bad);font-weight:700}
+.mx{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px}
+.mx th,.mx td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.mx th{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.out .big.sm{font-size:21px}
+.aud{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.8px}
+.aud:last-child{border:0}
+.aud i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;margin-top:1px}
+.aud.sev i{background:var(--bad)}.aud.obs i{background:var(--warn)}.aud.ok i{background:var(--good)}
+.aud b{display:block}
+@media(max-width:980px){.chks,.decs{grid-template-columns:1fr}.mx,.txn{font-size:12px}}
+.pipe{display:flex;align-items:stretch;gap:0;margin-bottom:14px;overflow-x:auto;padding:6px 2px 10px}
+.pipe .node{min-width:130px}
+.stagebox{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:6px}
+.stagebox>div{background:#f7f8f6;border-radius:12px;padding:12px 14px;font-size:13.5px}
+.stagebox b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--org);margin-bottom:4px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:10px}
+.cc{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font-size:12.8px;line-height:1.5}
+.cc .h{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+.cc.whole{border-color:var(--good);background:var(--good-l)}
+.cc.part{border-color:var(--warn);background:var(--warn-l)}
+.cc mark{background:#ffe08a;border-radius:3px;padding:0 1px}
+.cc .tg{font-weight:800}.cc.whole .tg{color:var(--good)}.cc.part .tg{color:var(--warn)}
+.rrow{display:grid;grid-template-columns:26px 1fr 90px;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.3px}
+.rrow.out{opacity:.4}
+.rrow .rk{width:24px;height:24px;border-radius:50%;background:#eef0ed;display:grid;place-items:center;font-size:11px;font-weight:800}
+.rrow.rel .rk{background:var(--good);color:#fff}
+.rrow b{display:block;font-size:13.5px}
+.rrow .chips{display:flex;gap:5px;margin:3px 0;flex-wrap:wrap}
+.rrow .sbar{height:8px;background:#eef0ed;border-radius:6px;overflow:hidden;margin-top:6px}
+.rrow .sbar i{display:block;height:100%;background:var(--teal);border-radius:6px}
+.cutline{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--org);text-transform:uppercase;padding:6px 0;border-bottom:2px dashed var(--org-l)}
+.trace{background:#0f1f1e;color:#cfdad8;border-radius:12px;padding:14px;font-size:13px;margin:8px 0 12px}
+.trace .tq{color:#fff;font-weight:700;margin-bottom:8px}
+.trace .tc{padding:6px 0;border-top:1px solid #243635}
+.trace .tc i{font-style:normal;color:#8fd3c9;font-weight:800;margin-right:6px}
+.trace .ta{margin-top:8px;padding:8px 10px;background:#1b3231;border-radius:8px;color:#fff}
+.stg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px}
+.stg button{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 8px;font-size:12.8px;font-weight:700}
+.stg button:hover:not(:disabled){border-color:var(--teal)}
+.stg button.right{border-color:var(--good);background:var(--good-l)}
+.stg button.wrong{border-color:var(--bad);background:var(--bad-l)}
+.dash{display:grid;gap:12px;margin:8px 0}
+.drow{display:grid;grid-template-columns:150px 1fr 90px;gap:12px;align-items:center;font-size:13.5px}
+.drow .bb{display:grid;gap:4px}
+.drow .bb i{display:block;height:10px;border-radius:6px}
+.drow strong{text-align:right;font-size:12.5px}
+@media(max-width:980px){.stagebox{grid-template-columns:1fr}.stg{grid-template-columns:1fr 1fr}.drow{grid-template-columns:100px 1fr 70px}.rrow{grid-template-columns:26px 1fr 60px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">SKILL<b>R</b><small>LENS</small></div>
+  <a class="ghost backhub" href="../index.html" style="text-decoration:none;white-space:nowrap">&larr;<span class="bk-l"> All simulations</span></a>
+  <div class="modtitle">Debug the Answer · Finding what went wrong in a RAG assistant</div>
+  <div class="topbar-spacer"></div>
+  <div class="pbar"><i id="pbar"></i></div>
+  <button class="ghost" id="resetBtn" title="Clear all answers">Reset demo</button>
+</header>
+
+<div class="layout">
+  <nav class="rail" id="rail"><h4>MODULE · 8 SECTIONS</h4></nav>
+  <main class="stage" id="stage">
+
+    <section class="sec" data-t="The pipeline" data-k="Explainer">
+      <span class="kicker">01 · Context</span>
+      <h1 class="display">"The AI got it wrong" is not a diagnosis.</h1>
+      <p class="lede">When a RAG assistant gives a wrong answer, the model is the last suspect, not the first. Most failures happen earlier, in how documents were prepared, split, found or ranked. A forward deployed engineer's first job is to say <i>where</i> it broke.</p>
+      <div class="card">
+        <h3>Six stages <span class="muted small" style="font-weight:500">· tap each one</span></h3>
+        <div class="pipe" id="pipe"></div>
+        <div class="stagebox" id="stageBox"></div>
+      </div>
+      <div class="callout" style="margin-top:18px"><b>This module follows one bank assistant.</b> Northfield Bank's home loan assistant answers customer questions from a policy FAQ. You will take its documents apart, try different retrieval settings, diagnose five bad answers, handle the escalation call, and measure the result.</div>
+      <p class="note">The bank, its documents, rates and charges are fictional and illustrative.</p>
+    </section>
+
+    <section class="sec" data-t="Watch" data-k="Video">
+      <span class="kicker">02 · Watch</span>
+      <h1 class="display">How a RAG assistant answers a question</h1>
+      <p class="lede">A short walkthrough of a retrieval-augmented assistant, from question to answer. Keep the three questions on the right in mind while you watch.</p>
+      <div class="g-wide">
+        <div>
+          <div class="video" id="videoBox"></div>
+          <div class="vurl"><input id="vurl" placeholder="Paste a YouTube link"><button class="btn s" id="vset">Load</button></div>
+        </div>
+        <div class="card">
+          <h3>Watch for</h3>
+          <ul class="watch-list">
+            <li><input type="checkbox"><span>What does the model actually see when it writes the answer?</span></li>
+            <li><input type="checkbox"><span>Which stage could hand it the wrong passage?</span></li>
+            <li><input type="checkbox"><span>How would you tell a retrieval failure from a model failure?</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" data-t="Chunking lab" data-k="Simulation">
+      <span class="kicker">03 · Simulation · How documents are split</span>
+      <h1 class="display">Where you cut decides what the bot can know</h1>
+      <p class="lede">The home loan FAQ has to be split into chunks before it can be searched. One customer question matters most: <b>"Do I pay a charge to prepay my home loan?"</b> The honest answer has two parts, one for floating-rate loans and one for fixed-rate loans. Change how the document is split and see what happens to that answer.</p>
+      <div class="g-wide">
+        <div>
+          <div class="card">
+            <div class="ctrl"><label>Split by<span id="cMode"></span></label><div class="seg" id="cModeSeg"><button data-v="words">Word count</button><button data-v="sec">Section headings</button></div></div>
+            <div class="ctrl" id="cSizeBox"><label>Chunk size<span id="cSize"></span></label><input type="range" id="cSizeR" min="0" max="4" step="1" value="0"></div>
+            <div class="ctrl" id="cOvBox"><label>Overlap<span id="cOv"></span></label><div class="seg" id="cOvSeg"><button data-v="0">None</button><button data-v="0.2">20%</button><button data-v="0.4">40%</button></div></div>
+            <div class="reco" id="cSum" style="margin-top:6px"></div>
+          </div>
+          <div class="card" style="margin-top:18px"><h3>Things to find</h3><div class="goals" id="cGoals"></div></div>
+        </div>
+        <div class="card">
+          <div class="bigrow"><div><div class="muted small">CHUNKS</div><div class="bignum" id="cN">—</div></div>
+            <div style="text-align:right"><div class="muted small">WHOLE ANSWER IN ONE CHUNK?</div><div class="bignum" id="cI">—</div></div></div>
+          <div class="cgrid" id="cGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" data-t="Retrieval lab" data-k="Simulation">
+      <span class="kicker">04 · Simulation · How passages are found</span>
+      <h1 class="display">Keyword, semantic or hybrid?</h1>
+      <p class="lede">Eight passages are indexed, including an archived policy and other products' FAQs. Pick a question, a search method and how many passages go to the model. The ✓ marks the passage that holds the answer.</p>
+      <div class="g-wide">
+        <div>
+          <div class="card">
+            <div class="ctrl"><label>Question</label><div class="tr" id="rQ"></div></div>
+            <div class="ctrl" style="margin-top:12px"><label>Search method</label><div class="seg" id="rM"><button data-v="kw">Keyword</button><button data-v="sem">Semantic</button><button data-v="hyb">Hybrid</button></div></div>
+            <div class="ctrl"><label>Passages sent to the model (top-k)<span id="rKv"></span></label><div class="seg" id="rK"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button></div></div>
+            <label class="tog"><input type="checkbox" id="rF1"><span>Filter by product <small>· metadata on each passage</small></span></label>
+            <label class="tog"><input type="checkbox" id="rF2"><span>Current versions only <small>· drops archived documents</small></span></label>
+          </div>
+          <div class="card" style="margin-top:18px"><h3>Things to find</h3><div class="goals" id="rGoals"></div></div>
+        </div>
+        <div class="card">
+          <div class="bigrow"><div><div class="muted small">RECALL AT K</div><div class="bignum" id="rRec">—</div></div>
+            <div style="text-align:right"><div class="muted small">PRECISION AT K</div><div class="bignum o" id="rPre">—</div></div></div>
+          <div id="rList"></div>
+          <div class="reco" id="rSum"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" data-t="Diagnose the answer" data-k="Simulation">
+      <span class="kicker">05 · Simulation · Reading the trace</span>
+      <h1 class="display">Five bad answers, five root causes</h1>
+      <p class="lede">For each failure you get the trace: what was retrieved, and what the model said. Name the stage that broke, then choose the fix that addresses the cause, not the symptom.</p>
+      <div id="tri"></div>
+    </section>
+
+    <section class="sec" data-t="The escalation call" data-k="Role-play">
+      <span class="kicker">06 · Role-play · You are the forward deployed engineer</span>
+      <h1 class="display">"Your AI lied to a customer"</h1>
+      <p class="lede">Ms Farah Qureshi, Head of Digital Operations at Northfield Bank, is on the phone. A customer with a fixed-rate loan was told there is no prepayment charge, and he has already posted about it. She wants answers.</p>
+      <div class="g-wide">
+        <div class="card">
+          <div class="persona"><div class="avatar">👩‍💼</div><div><b>Farah Qureshi</b><div class="small muted">Head of Digital Operations · Northfield Bank</div></div></div>
+          <div class="chat" id="chat"></div>
+        </div>
+        <div class="card">
+          <h3>Engagement tracker <span class="pill o" id="formStatus">Live</span></h3>
+          <div id="form"></div>
+          <p class="note">A forward deployed engineer is judged on the system and on the trust around it.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" data-t="Measure it" data-k="Consequence">
+      <span class="kicker">07 · Consequence</span>
+      <h1 class="display">Did your fixes move the number?</h1>
+      <p class="lede">A test set of 50 real customer questions, ten per failure type, was run before and after your fixes.</p>
+      <div id="dash"></div>
+    </section>
+
+    <section class="sec" data-t="Your report" data-k="Report">
+      <span class="kicker">08 · Report</span>
+      <h1 class="display">Your engineering judgement</h1>
+      <p class="lede">How well you diagnosed the pipeline, chose fixes and handled the client.</p>
+      <div class="card" style="margin-bottom:18px">
+        <div class="rhead">
+          <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#eef0ed" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="var(--teal)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1s"/><text id="ringTxt" x="60" y="66" text-anchor="middle" font-family="Fraunces,serif" font-size="30" font-weight="700" fill="var(--ink)">0</text></svg>
+          <div style="flex:1;width:100%">
+            <h3 id="rTitle" style="font-family:Fraunces,serif;font-size:24px"></h3>
+            <p class="muted" id="rSub" style="margin:4px 0 16px"></p>
+            <div class="rbars" id="rBars"></div>
+          </div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card"><h3>What you learned</h3><ul class="learn" id="rLearned"></ul></div>
+        <div class="card"><h3>Worth revisiting</h3><ul class="learn" id="rRevisit"></ul></div>
+      </div>
+      <p class="note">A learning simulation with fictional documents and illustrative figures. Real systems need evaluation on their own data.</p>
+    </section>
+
+  </main>
+</div>
+
+<div class="bnav">
+  <button class="btn s" id="back">← Back</button>
+  <span class="hint" id="navHint"></span>
+  <button class="btn p" id="next">Continue →</button>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const S={cur:0,visited:new Set([0]),pipe:null,
+  ch:{mode:"words",size:0,ov:0,goals:{}},
+  rt:{q:0,m:"kw",k:3,f1:false,f2:false,goals:{}},
+  tri:{},meet:{step:0}};
+
+/* navigation */
+const secs=$$(".sec"),rail=$("#rail");
+secs.forEach((s,i)=>{const b=document.createElement("button");
+  b.innerHTML=`<span class="n">${i+1}</span><span class="lbl">${s.dataset.t}<small>${s.dataset.k}</small></span>`;
+  b.onclick=()=>go(i);rail.appendChild(b)});
+const enter={};
+function go(i){
+  i=Math.max(0,Math.min(secs.length-1,i));S.cur=i;S.visited.add(i);
+  secs.forEach((s,j)=>s.classList.toggle("on",j===i));
+  $$(".rail button").forEach((b,j)=>{b.classList.toggle("on",j===i);b.classList.toggle("done",S.visited.has(j)&&j!==i)});
+  $("#pbar").style.width=((i+1)/secs.length*100)+"%";
+  $("#back").disabled=i===0;
+  $("#next").textContent=i===secs.length-1?"Start over ↺":"Continue →";
+  $("#navHint").textContent=`${i+1} / ${secs.length} · ${secs[i].dataset.t}`;
+  window.scrollTo({top:0});
+  if(enter[i])enter[i]();
+}
+$("#back").onclick=()=>go(S.cur-1);
+$("#next").onclick=()=>S.cur===secs.length-1?location.reload():go(S.cur+1);
+$("#resetBtn").onclick=()=>location.reload();
+document.addEventListener("keydown",e=>{
+  if(["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName))return;
+  if(e.key==="ArrowRight")go(S.cur+1);if(e.key==="ArrowLeft")go(S.cur-1)});
+
+/* 1 pipeline */
+const STAGES=[
+ {n:"Ingest",i:"📄",what:"Documents are loaded, cleaned and versioned.",fail:"Old versions, duplicate files, scanned pages with garbled text, tables that lose their structure.",sym:"The answer is fluent, specific and out of date."},
+ {n:"Chunk",i:"✂️",what:"Documents are cut into passages small enough to search.",fail:"A rule and its exception land in different chunks. A heading is separated from its content.",sym:"The answer is true but incomplete, and misses the exception."},
+ {n:"Index",i:"🗂️",what:"Passages are embedded and stored with metadata such as product, version and access level.",fail:"Missing metadata, wrong embedding model for the language, stale index after a policy change.",sym:"The assistant quotes the wrong product or the wrong customer's rules."},
+ {n:"Retrieve",i:"🔎",what:"The question is matched against the index and candidate passages are returned.",fail:"Keyword search misses a differently worded question. Semantic search blurs exact references like clause numbers.",sym:"The answer is about something nearby, or \"I don't know\" when the policy does say."},
+ {n:"Rerank",i:"📊",what:"Candidates are re-scored, trimmed and assembled into the model's context.",fail:"The right passage is found but ranked fifth, and only three are sent. Conflicting passages sit side by side.",sym:"The answer ignores a passage that was retrieved."},
+ {n:"Generate",i:"🧠",what:"The model writes an answer from the question and the passages.",fail:"No instruction to stay within the context, no way to say \"I don't know\", numbers invented to sound helpful.",sym:"The answer contains something that appears in no passage."}
+];
+function renderPipe(){
+  $("#pipe").innerHTML=STAGES.map((s,i)=>`<div class="node ${S.pipe===i?"on":""}" data-i="${i}" style="cursor:pointer"><div class="ic">${s.i}</div><b>${s.n}</b><small>${i<3?"before the question":"at question time"}</small></div>${i<STAGES.length-1?'<div class="arrow">→</div>':""}`).join("");
+  $$("#pipe .node").forEach(n=>n.onclick=()=>{S.pipe=+n.dataset.i;renderPipe()});
+  const s=STAGES[S.pipe??0];
+  $("#stageBox").innerHTML=S.pipe===null?`<div style="grid-column:1/-1">Tap a stage to see what it does, how it fails, and the symptom you will see in the answer.</div>`:
+   `<div><b>What it does</b>${s.what}</div><div><b>How it fails</b>${s.fail}</div><div><b>The symptom</b>${s.sym}</div>`;
+}
+renderPipe();
+
+/* 2 video */
+function ytId(u){if(!u)return null;const m=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(u.trim())?u.trim():null)}
+function loadVideo(u){const id=ytId(u);
+  $("#videoBox").innerHTML=id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1" title="Module video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`
+  :`<div class="vempty"><div><b>🎬 Walkthrough video</b>Walkthrough video coming soon.</div></div>`}
+loadVideo(new URLSearchParams(location.search).get("video")||store.get("lens_rag_video")||"https://www.youtube.com/watch?v=T-D1OfcDW1M");
+$("#vset").onclick=()=>{const u=$("#vurl").value.trim();if(!ytId(u)){$("#vurl").style.borderColor="var(--bad)";return}$("#vurl").style.borderColor="";store.set("lens_rag_video",u);loadVideo(u)};
+
+/* 3 chunking lab */
+const DOC="Eligibility. Salaried and self-employed applicants aged 21 to 65 can apply for a home loan. Applicants need a credit score of 700 or above to be considered, and loan amounts start at ₹5 lakh. Interest rates. Floating-rate loans are linked to an external benchmark and may change when the benchmark changes. Fixed-rate loans hold the same rate for the first three years. Processing fee. A one-time processing fee of 0.5% of the loan amount plus GST applies to all home loans. Prepayment. No prepayment charges apply on floating-rate home loans to individual borrowers. For fixed-rate home loans, a charge of 2% of the amount prepaid applies. Part-payments of at least ₹10,000 are accepted at any time. Foreclosure. To close the loan in full, request a foreclosure statement from your branch or the mobile app. The statement is valid for seven days. Documents. Salaried applicants must submit three months of salary slips and six months of bank statements. Self-employed applicants must submit two years of returns and audited accounts.";
+const W=DOC.split(/\s+/);
+const txt=W.join(" ");
+function wordIdx(ch){let cs=0;for(let i=0;i<W.length;i++){if(cs>=ch)return i;cs+=W[i].length+1}return W.length}
+const K0=wordIdx(txt.indexOf("No prepayment charges apply")),K1=wordIdx(txt.indexOf("the amount prepaid applies.")+"the amount prepaid applies.".length)-1;
+const FLOAT_END=K0+10; // end of the floating-rate sentence
+const SIZES=[20,30,40,60,90];
+function chunksFor(mode,size,ov){
+  const out=[];
+  if(mode==="sec"){
+    const parts=DOC.split(/(?=Interest rates\.|Processing fee\.|Prepayment\.|Foreclosure\.|Documents\.)/);
+    let a=0;parts.forEach(p=>{const n=p.trim().split(/\s+/).length;out.push([a,a+n]);a+=n});
+  }else{const step=Math.max(1,Math.round(size*(1-ov)));
+    for(let a=0;a<W.length;a+=step){const b=Math.min(W.length,a+size);out.push([a,b]);if(b>=W.length)break}}
+  return out;
+}
+function stat(c){const[a,b]=c;const keyIn=Math.max(0,Math.min(b-1,K1)-Math.max(a,K0)+1);
+  const whole=a<=K0&&b>K1;const hasF=a<=K0&&b>FLOAT_END,hasX=a<=K1&&b>K1&&a<=FLOAT_END+1?false:false;
+  return {keyIn,whole,floating:a<=K0&&b-1>=FLOAT_END,fixed:a<=K1-13&&b-1>=K1,size:b-a}}
+function renderChunk(){
+  const C=S.ch,size=SIZES[C.size],ov=C.mode==="words"?+C.ov:0;
+  $$("#cModeSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===C.mode));
+  $$("#cOvSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.v===+C.ov));
+  $("#cSizeBox").style.display=$("#cOvBox").style.display=C.mode==="words"?"block":"none";
+  $("#cMode").textContent=C.mode==="words"?"Fixed word count":"One chunk per section";
+  $("#cSize").textContent=size+" words";$("#cOv").textContent=ov?Math.round(ov*100)+"%":"None";
+  const cs=chunksFor(C.mode,size,ov),st=cs.map(stat);
+  const whole=st.filter(s=>s.whole).length,anyKey=st.filter(s=>s.keyIn>0).length;
+  $("#cN").textContent=cs.length;
+  const iEl=$("#cI");iEl.textContent=whole?"Yes":"No";iEl.style.color=whole?"var(--good)":"var(--bad)";
+  $("#cGrid").innerHTML=cs.map((c,i)=>{const s=st[i];const cls=s.whole?"whole":s.keyIn?"part":"";
+    const words=W.slice(c[0],c[1]).map((w,j)=>{const g=c[0]+j;return g>=K0&&g<=K1?`<mark>${w}</mark>`:w}).join(" ");
+    const tag=s.whole?"Whole answer":s.keyIn?(s.floating&&!s.fixed?"Floating half only":s.fixed&&!s.floating?"Fixed half only":"Part of the answer"):"";
+    return `<div class="cc ${cls}"><div class="h"><span>Chunk ${i+1} · ${s.size} words</span><span class="tg">${tag}</span></div>${words}</div>`}).join("");
+  let sum;
+  if(whole){const best=st.filter(s=>s.whole).map(s=>Math.round(s.keyIn/s.size*100));sum=`A chunk holds both rules, so retrieval can hand the model the full answer. The answer makes up about <b>${Math.max(...best)}%</b> of that chunk${Math.max(...best)<35?", so the rest is noise competing for attention":""}.`}
+  else{sum=`<b>No chunk holds both rules.</b> If the retriever returns only the floating-rate half, the assistant will tell a fixed-rate customer there is no charge. The answer is split across a boundary that has nothing to do with meaning.`}
+  $("#cSum").innerHTML=sum;
+  // goals
+  const noOv=chunksFor("words",size,0).map(stat).filter(s=>s.whole).length;
+  const G=S.ch.goals;
+  if(!whole&&anyKey)G.split=true;
+  if(C.mode==="words"&&ov>0&&whole&&!noOv)G.rescue=true;
+  if(whole&&Math.max(...st.filter(s=>s.whole).map(s=>s.keyIn/s.size))>=0.4)G.focus=true;
+  const defs=[["split","Split the answer across a boundary","Find a setting where no chunk holds both rules."],["rescue","Rescue it with overlap","Use overlap to bring a split answer back into one chunk."],["focus","Keep the answer whole and focused","Get the whole answer in one chunk that is at least 40% answer."]];
+  $("#cGoals").innerHTML=defs.map(([k,t,d])=>`<div class="goal ${G[k]?"done":""}"><span class="ck">${G[k]?"✓":""}</span><div><b>${t}</b><small style="${G[k]?"":"color:var(--muted);font-weight:500"}">${G[k]?"Done":d}</small></div></div>`).join("");
+}
+$$("#cModeSeg button").forEach(b=>b.onclick=()=>{S.ch.mode=b.dataset.v;renderChunk()});
+$$("#cOvSeg button").forEach(b=>b.onclick=()=>{S.ch.ov=b.dataset.v;renderChunk()});
+$("#cSizeR").oninput=e=>{S.ch.size=+e.target.value;renderChunk()};
+renderChunk();
+
+/* 4 retrieval lab */
+const CH=[
+ {id:"c1",t:"Home loan FAQ v3 · Prepayment",s:"No prepayment charges on floating-rate home loans to individuals. Fixed-rate home loans: 2% of the amount prepaid.",prod:"home",cur:true,ver:"current"},
+ {id:"c2",t:"Home loan FAQ v2 · Prepayment",s:"A charge of 2% applies on prepayment of any home loan.",prod:"home",cur:false,ver:"archived 2023"},
+ {id:"c3",t:"Personal loan FAQ · Prepayment",s:"Prepayment within 12 months attracts a charge of 4% of the outstanding principal.",prod:"personal",cur:true,ver:"current"},
+ {id:"c4",t:"Home loan FAQ v3 · Foreclosure",s:"To close the loan in full, request a foreclosure statement from your branch or the app. Valid for seven days.",prod:"home",cur:true,ver:"current"},
+ {id:"c5",t:"Home loan FAQ v3 · Processing fee",s:"A one-time fee of 0.5% of the loan amount plus GST applies to all home loans.",prod:"home",cur:true,ver:"current"},
+ {id:"c6",t:"Policy manual · Clause 7.2(b)",s:"Clause 7.2(b): prepayment charges are waived for part-payments up to 25% of outstanding principal in a financial year.",prod:"all",cur:true,ver:"current"},
+ {id:"c7",t:"Car loan FAQ · Prepayment",s:"Closing a car loan early attracts a charge of 3% of the outstanding amount.",prod:"car",cur:true,ver:"current"},
+ {id:"c8",t:"Home loan FAQ v3 · Documents",s:"Salaried applicants submit three months of salary slips and six months of bank statements.",prod:"home",cur:true,ver:"current"}
+];
+const RQ=[
+ {q:"Can I close my home loan early without paying anything?",prod:"home",rel:["c1","c4"],
+  kw:{c5:.32,c8:.31,c4:.30,c1:.26,c2:.25,c3:.10,c7:.10,c6:.05},sem:{c1:.88,c2:.84,c4:.80,c3:.62,c6:.60,c7:.58,c5:.30,c8:.15}},
+ {q:"What does clause 7.2(b) say?",prod:"all",rel:["c6"],
+  kw:{c6:.95,c1:.10,c2:.08,c3:.06,c4:.05,c5:.05,c7:.05,c8:.04},sem:{c1:.62,c2:.60,c3:.58,c6:.55,c7:.50,c4:.40,c5:.30,c8:.20}},
+ {q:"What's the prepayment charge on my car loan?",prod:"car",rel:["c7"],
+  kw:{c3:.62,c7:.60,c1:.55,c2:.55,c6:.50,c4:.20,c5:.10,c8:.05},sem:{c3:.83,c7:.80,c1:.70,c2:.69,c6:.52,c4:.40,c5:.20,c8:.10}}
+];
+function rank(){
+  const R=S.rt,Q=RQ[R.q];
+  let list=CH.map(c=>({c,score:R.m==="kw"?Q.kw[c.id]:R.m==="sem"?Q.sem[c.id]:(Q.kw[c.id]+Q.sem[c.id])/2}));
+  if(R.f1)list=list.filter(x=>x.c.prod===Q.prod||x.c.prod==="all"||Q.prod==="all");
+  if(R.f2)list=list.filter(x=>x.c.cur);
+  return list.sort((a,b)=>b.score-a.score);
+}
+function renderRet(){
+  const R=S.rt,Q=RQ[R.q],ranked=rank(),top=ranked.slice(0,R.k);
+  $("#rQ").innerHTML=RQ.map((x,i)=>`<button class="${i===R.q?"right":""}" data-i="${i}" style="${i===R.q?"":""}">${x.q}</button>`).join("");
+  $$("#rQ button").forEach(b=>b.onclick=()=>{R.q=+b.dataset.i;renderRet()});
+  $$("#rM button").forEach(b=>b.classList.toggle("on",b.dataset.v===R.m));
+  $$("#rK button").forEach(b=>b.classList.toggle("on",+b.dataset.v===R.k));
+  $("#rKv").textContent=R.k;$("#rF1").checked=R.f1;$("#rF2").checked=R.f2;
+  const relIn=top.filter(x=>Q.rel.includes(x.c.id)).length;
+  const rec=relIn/Q.rel.length,pre=top.length?relIn/top.length:0;
+  $("#rRec").textContent=Math.round(rec*100)+"%";$("#rPre").textContent=Math.round(pre*100)+"%";
+  $("#rList").innerHTML=ranked.map((x,i)=>{const rel=Q.rel.includes(x.c.id);const row=`<div class="rrow ${rel?"rel":""} ${i>=R.k?"out":""}"><span class="rk">${rel?"✓":i+1}</span><div><b>${x.c.t}</b><div class="chips"><span class="pill ${x.c.cur?"":"warn"}">${x.c.ver}</span><span class="pill">${x.c.prod==="all"?"all products":x.c.prod+" loan"}</span></div>${x.c.s}</div><div><b>${x.score.toFixed(2)}</b><div class="sbar"><i style="width:${x.score*100}%"></i></div></div></div>`;
+    return (i===R.k?`<div class="cutline">Not sent to the model ↓</div>`:"")+row}).join("");
+  const distract=top.filter(x=>!Q.rel.includes(x.c.id)&&(!x.c.cur||(x.c.prod!==Q.prod&&x.c.prod!=="all"))).length;
+  let sum;
+  if(relIn===Q.rel.length&&!distract)sum="The model gets everything it needs and nothing misleading.";
+  else if(relIn===Q.rel.length)sum="The model has the answer, but also stale or off-product passages. It can quote the wrong one confidently.";
+  else if(relIn>0)sum="Part of the answer is missing. The model may answer confidently from partial information.";
+  else sum="The answer is not in front of the model. Expect \"I don't know\" at best and an invented answer at worst.";
+  $("#rSum").innerHTML=sum;
+  const G=R.goals,kwTop=R.m==="kw";
+  if(R.q===1&&R.m==="kw"&&R.k===1&&rec===1)G.kw=true;
+  if(R.q===0&&R.m==="sem"&&R.k===2&&rec>0)G.sem=true;
+  if((R.f1||R.f2)&&rec===1&&!distract)G.filt=true;
+  const defs=[["kw","See keyword search win","Ask about clause 7.2(b) with keyword search and top-1."],["sem","See semantic search win","Ask about closing a home loan early with semantic search and top-2."],["filt","Fix a result with a metadata filter","Use a filter to get a complete answer with no stale or off-product passages."]];
+  $("#rGoals").innerHTML=defs.map(([k,t,d])=>`<div class="goal ${G[k]?"done":""}"><span class="ck">${G[k]?"✓":""}</span><div><b>${t}</b><small style="${G[k]?"":"color:var(--muted);font-weight:500"}">${G[k]?"Done":d}</small></div></div>`).join("");
+}
+$$("#rM button").forEach(b=>b.onclick=()=>{S.rt.m=b.dataset.v;renderRet()});
+$$("#rK button").forEach(b=>b.onclick=()=>{S.rt.k=+b.dataset.v;renderRet()});
+$("#rF1").onchange=e=>{S.rt.f1=e.target.checked;renderRet()};$("#rF2").onchange=e=>{S.rt.f2=e.target.checked;renderRet()};
+renderRet();
+
+/* 5 triage */
+const STG=["Ingest and index","Chunking","Retrieval","Reranking and context","Generation and prompt"];
+const TRI=[
+ {cat:0,q:"What is the processing fee on a home loan?",tr:["Processing fee: 1% of the loan amount plus GST. (Home loan FAQ v2, archived 2023)","Processing fee: 0.5% of the loan amount plus GST. (Home loan FAQ v3, current)"],a:"The processing fee is 1% of the loan amount plus GST.",
+  why:"Both versions were retrieved, and the model picked the first. The real fault is upstream: an archived policy is still indexed alongside the current one.",
+  fixes:[["Remove archived versions from the index, or tag every document with a version and filter to current","good"],["Switch to a larger model so it picks the right passage","bad"],["Send more passages to the model","bad"]]},
+ {cat:1,q:"Do I pay a charge to prepay my fixed-rate home loan?",tr:["…Prepayment. No prepayment charges apply on floating-rate home loans to individual borrowers.   [chunk ends]"],a:"No. There are no prepayment charges on home loans.",
+  why:"The chunk ends right after the floating-rate rule. The fixed-rate exception sits in the next chunk, so the model never saw it.",
+  fixes:[["Split by section so that a rule and its exception stay together, and add some overlap","good"],["Lower the model's temperature","bad"],["Add a disclaimer to every answer","bad"]]},
+ {cat:2,q:"I want to close my loan early. What do I do?",tr:["Documents: Salaried applicants submit three months of salary slips…","Processing fee: a one-time fee of 0.5%…","Eligibility: applicants aged 21 to 65…"],a:"Please submit three months of salary slips and six months of bank statements.",
+  why:"The foreclosure passage was never retrieved. The question says \"close early\"; the document says \"foreclosure\" and \"close the loan in full\". Keyword matching misses the paraphrase.",
+  fixes:[["Add semantic search alongside keyword search (hybrid retrieval)","good"],["Tell the model to be more careful","bad"],["Make the chunks smaller","bad"]]},
+ {cat:3,q:"What is the penalty under clause 7.2(b)?",tr:["[1] Home loan FAQ: Prepayment…","[2] Home loan FAQ (archived): Prepayment…","[3] Personal loan FAQ: Prepayment…","[4] Car loan FAQ: Prepayment…","[5] Policy manual: Clause 7.2(b)…   (not sent: only the top 3 are passed to the model)"],a:"I don't have information on that clause.",
+  why:"The right passage was retrieved, but ranked fifth, and the model only sees three. Semantic similarity blurs an exact reference like a clause number.",
+  fixes:[["Add a reranker or a keyword component so exact references rank first","good"],["Remove the \"I don't know\" instruction so the model guesses","bad"],["Make every chunk 2,000 words long","bad"]]},
+ {cat:4,q:"What is the maximum tenure for a home loan?",tr:["Eligibility: applicants aged 21 to 65 can apply; loan amounts start at ₹5 lakh.","Interest rates: floating-rate loans are linked to an external benchmark…"],a:"The maximum tenure is 30 years.",
+  why:"Nothing in the retrieved passages mentions tenure. The model produced a plausible number to be helpful. It had no instruction to stay within the context or to say it does not know.",
+  fixes:[["Instruct the model to answer only from the passages and say it doesn't know otherwise, then route to a human. Also add the missing tenure content.","good"],["Retrieve more passages for every question","bad"],["Fine-tune the model on the bank's tone of voice","bad"]]}
+];
+function renderTri(){
+  $("#tri").innerHTML=TRI.map((t,i)=>{const st=S.tri[i]||{};const stageDone=st.stage!==undefined,fixDone=st.fix!==undefined;
+   const sb=STG.map((s,j)=>{let c="";if(stageDone){if(j===t.cat)c="right";else if(j===st.stage)c="wrong"}return `<button class="${c}" data-i="${i}" data-s="${j}" ${stageDone?"disabled":""}>${s}</button>`}).join("");
+   const fx=t.fixes.map(([x,v],j)=>{let c="";if(fixDone){if(v==="good")c="right";else if(j===st.fix)c="wrong"}return `<button class="${c}" data-i="${i}" data-f="${j}" ${fixDone?"disabled":""}>${x}</button>`}).join("");
+   return `<div class="ev ${fixDone?"done":""}"><div class="q"><small>Failure ${i+1} of 5</small></div>
+    <div class="trace"><div class="tq">Customer: "${t.q}"</div>${t.tr.map((c,k)=>`<div class="tc"><i>${k+1}</i>${c}</div>`).join("")}<div class="ta"><b>Assistant:</b> ${t.a}</div></div>
+    <div class="lab">Which stage broke?</div><div class="stg">${sb}</div>
+    ${stageDone?`<div class="lab">Best fix</div><div class="tr">${fx}</div>`:""}
+    <div class="fb">${fixDone?`<b>${st.stage===t.cat?"Good diagnosis.":"The root cause was "+STG[t.cat].toLowerCase()+"."}</b> ${t.why}`:""}</div></div>`}).join("");
+  $$("#tri .stg button").forEach(b=>b.onclick=()=>{(S.tri[b.dataset.i]=S.tri[b.dataset.i]||{}).stage=+b.dataset.s;renderTri()});
+  $$("#tri .tr button").forEach(b=>b.onclick=()=>{S.tri[b.dataset.i].fix=+b.dataset.f;renderTri()});
+}
+renderTri();
+
+/* 6 role-play */
+const TURNS=[
+ {k:"triage",q:"Your assistant told a customer there's no prepayment charge on his fixed-rate loan. He's posted it online. What happened?",
+  o:[{v:"repro",s:100,t:"I'm sorry, that's serious. First I want to reproduce it. Can you send me his exact question and the time? I'll pull the trace: what the system retrieved, and what the model saw.",r:"I'll get it to you in ten minutes."},
+     {v:"retrain",s:20,t:"We'll retrain the model this week.",r:"Retrain? Will that fix it?",a:"The model was retrained for two weeks. The same wrong answer kept coming back, because the fault was in how the document was split."},
+     {v:"defend",s:10,t:"That's the nature of language models. They hallucinate sometimes.",r:"That's not an acceptable answer for a bank.",a:"The client lost confidence in the deployment and asked for a different vendor."}]},
+ {k:"guarantee",q:"Can you guarantee it will never happen again?",
+  o:[{v:"honest",s:100,t:"No honest engineer can promise zero errors. What I can promise: we'll measure accuracy on a test set that includes this kind of question, add a fallback to a human when the system is unsure, and monitor it live.",r:"That's more honest than I expected. Go on."},
+     {v:"guarantee",s:0,t:"Yes. Once this is fixed, it won't happen again.",r:"Good. I'll tell my CEO.",a:"A different question triggered a different failure three weeks later. The client had told its CEO it was guaranteed."},
+     {v:"vague",s:30,t:"We'll do our best.",r:"That's not a commitment.",a:"The client could not tell what had been agreed and kept asking for guarantees."}]},
+ {k:"fix",q:"Can't you just tell it never to say there's no prepayment charge?",
+  o:[{v:"root",s:100,t:"That would patch one sentence and break others. The cause was in how the document was split: the exception ended up in a separate chunk. I'll fix the chunking and add this question as a regression test.",r:"Fine. That makes sense."},
+     {v:"hardcode",s:10,t:"Sure, I'll hardcode that line into the prompt.",r:"Great, quick fix.",a:"The hardcoded line made the assistant say there IS a charge to floating-rate customers too, and a second complaint followed."},
+     {v:"later",s:20,t:"We'll look at it next quarter on the roadmap.",r:"Next quarter? He's on social media today.",a:"The social media post spread for a week before any fix reached production."}]},
+ {k:"evidence",q:"How will I know it's fixed?",
+  o:[{v:"evidence",s:100,t:"I'll send you a before-and-after on a test set of 50 real questions, broken down by category, including what is still failing. We'll agree a threshold for going live.",r:"Good. Send it as soon as you have it."},
+     {v:"claim",s:30,t:"I'll tell you when it's fixed.",r:"I'd like something I can show my CEO.",a:"Without evidence, the client could not decide whether to keep the deployment live."},
+     {v:"selective",s:0,t:"I'll send you the questions it now gets right.",r:"Perfect.",a:"The client later found failing questions the report had left out and stopped trusting the numbers."}]}
+];
+function trackerHTML(){
+  const m=S.meet,ok='<span class="pill good">Yes</span>',n='<span class="blank">not yet</span>',bad='<span class="pill bad">Problem</span>';
+  const rows=[["Reproduced before acting",m.triage==="repro"?ok:m.triage?bad:n],["Honest about guarantees",m.guarantee==="honest"?ok:m.guarantee?bad:n],["Fixed the root cause",m.fix==="root"?ok:m.fix?bad:n],["Regression test added",m.fix==="root"?ok:m.fix?bad:n],["Evidence on a test set",m.evidence==="evidence"?ok:m.evidence?bad:n]];
+  return rows.map(r=>`<div class="form-row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("");
+}
+function renderMeet(){
+  const chat=$("#chat");chat.innerHTML="";
+  const add=(c,w,t)=>{const d=document.createElement("div");d.className="bub "+c;d.innerHTML=`<span class="who">${w}</span>${t}`;chat.appendChild(d)};
+  for(let i=0;i<=Math.min(S.meet.step,TURNS.length-1);i++){
+    const T=TURNS[i];add("c","FARAH",T.q);const a=S.meet[T.k];
+    if(a){const o=T.o.find(x=>x.v===a);add("a","YOU",o.t);add("c","FARAH",o.r)}
+    else{const box=document.createElement("div");box.className="opts";
+      box.innerHTML=T.o.map(o=>`<button class="opt" data-v="${o.v}">${o.t}</button>`).join("");
+      box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{S.meet[T.k]=b.dataset.v;S.meet.step=i+1;renderMeet()});
+      chat.appendChild(box)}}
+  if(S.meet.step>=TURNS.length){const d=document.createElement("div");d.className="callout t";d.style.marginTop="6px";
+    d.innerHTML="Call over. Now see what your fixes did to the numbers.";chat.appendChild(d);
+    $("#formStatus").textContent="Closed";$("#formStatus").className="pill good"}
+  $("#form").innerHTML=trackerHTML();
+}
+renderMeet();
+const meetScores=()=>TURNS.filter(T=>S.meet[T.k]).map(T=>T.o.find(o=>o.v===S.meet[T.k]).s);
+
+/* 7 dashboard */
+const BASE=[6,6,6,7,6],CATS=["Data and indexing","Chunking","Retrieval","Reranking and context","Generation and prompt"];
+function triScore(i){const st=S.tri[i];if(!st||st.fix===undefined)return null;const t=TRI[i];return (st.stage===t.cat?50:0)+(t.fixes[st.fix][1]==="good"?50:0)}
+function afterVals(){return BASE.map((b,c)=>{const i=TRI.findIndex(t=>t.cat===c),st=S.tri[i];if(!st||st.fix===undefined)return b;const t=TRI[i];
+  const dOk=st.stage===t.cat,fOk=t.fixes[st.fix][1]==="good";return Math.min(10,b+(dOk&&fOk?3:dOk||fOk?1:0))})}
+function renderDash(){
+  const A=afterVals(),tot=BASE.reduce((a,b)=>a+b,0),ta=A.reduce((a,b)=>a+b,0);
+  const tried=Object.values(S.tri).filter(x=>x.fix!==undefined).length;
+  if(!tried){$("#dash").innerHTML=`<div class="callout">Diagnose at least one failure in section 5 first. This view is built from your fixes.</div>`;return}
+  const left=CATS.filter((c,i)=>A[i]<9);
+  $("#dash").innerHTML=`<div class="outs"><div class="out"><div class="muted small" style="font-weight:700">BEFORE</div><div class="big b">${Math.round(tot/50*100)}%</div><p>of 50 test questions answered correctly.</p></div>
+   <div class="out"><div class="muted small" style="font-weight:700">AFTER YOUR FIXES</div><div class="big ${ta/50>=.8?"g":"w"}">${Math.round(ta/50*100)}%</div><p>${ta-tot>=0?"+"+(ta-tot)+" questions fixed.":""}</p></div>
+   <div class="out"><div class="muted small" style="font-weight:700">STILL FAILING</div><div class="big sm ${left.length?"w":"g"}">${left.length?left.length+(left.length===1?" category":" categories"):"None"}</div><p>${left.length?left.join(", ")+".":"Every category is at 90% or above."}</p></div></div>
+   <div class="card"><h3>Accuracy by failure type <span class="muted small" style="font-weight:500">· 10 questions each</span></h3><div class="dash">${CATS.map((c,i)=>`<div class="drow"><span>${c}</span><div class="bb"><i style="width:${BASE[i]*10}%;background:#c7cfcc"></i><i style="width:${A[i]*10}%;background:${A[i]>BASE[i]?"var(--teal)":"var(--org)"}"></i></div><strong>${BASE[i]}/10 → ${A[i]}/10</strong></div>`).join("")}</div>
+   <p class="note"><span class="pill">grey</span> before · <span class="pill good">teal</span> after a correct diagnosis and fix · <span class="pill o">orange</span> unchanged</p></div>
+   <div class="reveal"><h3>A fix you cannot measure is a hope</h3><p>Each fix above moved one category. Fixing the wrong stage moves nothing, which is why the diagnosis comes first. A test set like this is also how you decide when the assistant is ready to go live, and how you catch a regression the day after.</p></div>`;
+}
+enter[6]=renderDash;
+
+/* 8 report */
+function renderReport(){
+  const r={},tk=Object.keys(S.tri).filter(i=>S.tri[i].fix!==undefined);
+  r.diag=tk.length?Math.round(tk.reduce((a,i)=>a+(S.tri[i].stage===TRI[i].cat?100:0),0)/tk.length):null;
+  r.fix=tk.length?Math.round(tk.reduce((a,i)=>a+(TRI[i].fixes[S.tri[i].fix][1]==="good"?100:0),0)/tk.length):null;
+  r.chunk=Math.round(Object.keys(S.ch.goals).length/3*100);
+  r.ret=Math.round(Object.keys(S.rt.goals).length/3*100);
+  const ms=meetScores();r.cust=ms.length?Math.round(ms.reduce((a,b)=>a+b,0)/ms.length):null;
+  const A=afterVals();r.meas=tk.length?Math.round(A.reduce((a,b)=>a+b,0)/50*100):null;
+  const rows=[["Diagnosing the stage","diag","Engineer"],["Choosing the fix","fix","Engineer"],["Chunking exploration","chunk","Learner"],["Retrieval exploration","ret","Learner"],["Client communication","cust","Engineer"],["Measured accuracy","meas","System"]];
+  const sc=rows.filter(x=>r[x[1]]!==null),total=sc.length?Math.round(sc.reduce((a,x)=>a+r[x[1]],0)/sc.length):0;
+  $("#ringArc").style.strokeDashoffset=314-314*total/100;
+  $("#ringArc").style.stroke=total>=80?"var(--teal)":total>=55?"var(--warn)":"var(--bad)";
+  $("#ringTxt").textContent=total;
+  const over=S.meet.guarantee==="guarantee"||S.meet.evidence==="selective";
+  $("#rTitle").textContent=over?"Good engineering, undone by what you told the client.":total>=85?"Ready to deploy.":total>=65?"Solid, with gaps to close.":"Run it again and try different choices.";
+  $("#rSub").textContent=over?"Promising perfection or reporting only the wins loses a client's trust the first time reality differs. Both are worse than a failure.":"Sections you skipped are not counted.";
+  const col=v=>v>=80?"var(--teal)":v>=50?"var(--warn)":"var(--bad)";
+  $("#rBars").innerHTML=rows.map(([n,k,role])=>`<div class="rb"><span>${n} <span class="small muted">· ${role}</span></span><div class="bar"><i style="width:${r[k]??0}%;background:${col(r[k]??0)}"></i></div><strong>${r[k]===null?"—":r[k]}</strong></div>`).join("");
+  $("#rLearned").innerHTML=["Most wrong answers are not the model's fault. Read the trace: what was retrieved, and what the model saw.","Chunk boundaries are arbitrary. Splitting by section keeps a rule and its exception together.","Keyword search wins on exact references, semantic search wins on paraphrase, and hybrid with a reranker covers both.","Metadata such as product and version filters out stale and off-product passages that similarity alone cannot.","A model needs an instruction to stay within its context and permission to say it doesn't know.","Measure on a test set by failure type, report the failures too, and never promise zero errors."].map(x=>`<li>${x}</li>`).join("");
+  const rev=[];
+  if(r.diag===null)rev.push("You skipped the diagnosis exercise, which is the core skill of this module.");
+  else{TRI.forEach((t,i)=>{const s=S.tri[i];if(s&&s.fix!==undefined&&s.stage!==t.cat)rev.push(`Failure ${i+1}: the root cause was ${STG[t.cat].toLowerCase()}, not ${STG[s.stage].toLowerCase()}.`)});
+    if(r.fix<100)rev.push("Fixes: pick the change that removes the cause, not the one that hides the symptom.")}
+  if(r.chunk<100)rev.push(`Chunking lab: you found ${Object.keys(S.ch.goals).length} of 3 challenges.`);
+  if(r.ret<100)rev.push(`Retrieval lab: you found ${Object.keys(S.rt.goals).length} of 3 challenges.`);
+  if(S.meet.triage&&S.meet.triage!=="repro")rev.push("Reproduce first: never choose a fix before you have seen the trace.");
+  if(S.meet.guarantee==="guarantee")rev.push("Never guarantee zero errors from a language model system.");
+  if(S.meet.fix&&S.meet.fix!=="root")rev.push("Patch the cause, not the sentence: hardcoding rules in the prompt breaks other answers.");
+  if(S.meet.evidence==="selective")rev.push("Report failures as well as wins. Cherry-picked evidence destroys trust.");
+  if(!rev.length)rev.push("Nothing major. Next up: guardrails and prompt injection.");
+  $("#rRevisit").innerHTML=rev.map(x=>`<li>${x}</li>`).join("");
+}
+enter[7]=renderReport;
+go(0);
+
+</script>
+</body>
+</html>

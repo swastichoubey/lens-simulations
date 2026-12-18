@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKILLR LENS — Cover That Pays</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#0f766e; --teal-d:#0a4f4a; --teal-l:#e3f1ef; --teal-m:#9fd1ca;
+  --org:#c2501a; --org-l:#fbeadf;
+  --ink:#142321; --muted:#5f6b69; --line:#e2e6e3; --bg:#f6f5f1; --card:#fff;
+  --good:#2f7d57; --good-l:#e4f3ea; --warn:#b7791f; --warn-l:#fbf1dc; --bad:#b23b3b; --bad-l:#f8e3e3;
+  --r:14px; --sh:0 6px 24px rgba(20,35,33,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{margin:0;line-height:1.2}
+.display{font-family:Fraunces,Georgia,serif;font-weight:700;letter-spacing:-.01em}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;height:62px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 22px}
+.brand{font-weight:800;letter-spacing:.1em;color:var(--teal-d);font-size:17px;white-space:nowrap}
+.brand b{color:var(--org)}
+.brand small{font-weight:500;letter-spacing:.04em;color:var(--muted);margin-left:8px;font-size:13px}
+.modtitle{font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-spacer{flex:1}
+.pbar{width:180px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--org));width:0;transition:width .4s}
+.ghost{background:none;border:1px solid var(--line);border-radius:9px;padding:7px 12px;font-size:13px;font-weight:600}
+.ghost:hover{border-color:var(--teal);color:var(--teal)}
+
+/* layout */
+.layout{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 62px)}
+.rail{border-right:1px solid var(--line);background:#fbfbf9;padding:22px 14px;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto}
+.rail h4{margin:0 8px 12px;font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.rail button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 8px;margin-bottom:2px}
+.rail button:hover{background:#f0f2ef}
+.rail button.on{background:var(--teal-l)}
+.rail .n{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--muted);background:#fff}
+.rail button.done .n{background:var(--teal);border-color:var(--teal);color:#fff}
+.rail button.on .n{border-color:var(--teal);color:var(--teal)}
+.rail .lbl{font-size:13.5px;font-weight:600;line-height:1.2}
+.rail .lbl small{display:block;font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.stage{padding:34px 40px 120px;max-width:1180px;width:100%;margin:0 auto}
+.sec{display:none;animation:fade .35s ease}
+.sec.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--org);text-transform:uppercase;margin-bottom:10px}
+.sec>h1{font-size:36px;margin-bottom:10px}
+.lede{color:var(--muted);font-size:17px;max-width:760px;margin:0 0 26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:22px}
+.card h3{font-size:17px;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g-wide{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+.note{font-size:12px;color:var(--muted);margin-top:18px;line-height:1.45}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--teal-l);color:var(--teal-d)}
+.pill.o{background:var(--org-l);color:var(--org)}
+.pill.bad{background:var(--bad-l);color:var(--bad)}
+.pill.good{background:var(--good-l);color:var(--good)}
+.pill.warn{background:var(--warn-l);color:var(--warn)}
+
+/* bottom nav */
+.bnav{position:fixed;bottom:0;left:250px;right:0;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:12px 40px;z-index:15}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:700;font-size:14px}
+.btn.p{background:var(--teal);color:#fff}.btn.p:hover{background:var(--teal-d)}
+.btn.s{background:#eceee9}.btn.s:hover{background:#e2e5df}
+.btn.o{background:var(--org);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.hint{font-size:13px;color:var(--muted)}
+
+/* 1 why now */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+.stat .v{font-family:Fraunces,serif;font-size:44px;font-weight:700;color:var(--teal-d);line-height:1}
+.stat .v.o{color:var(--org)}
+.stat p{margin:8px 0 0;font-size:13.5px;color:var(--muted)}
+.compare{display:flex;gap:6px;align-items:flex-end;height:54px;margin-top:10px}
+.compare div{flex:1;border-radius:6px 6px 0 0;position:relative;font-size:11px;font-weight:700;color:#fff;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px}
+.props{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.prop{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;transition:.2s;min-height:110px}
+.prop:hover,.prop.open{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-l)}
+.prop b{display:block;font-size:13.5px;margin:6px 0 4px}
+.prop .ix{font-size:11px;font-weight:800;color:var(--org)}
+.prop .more{font-size:12.5px;color:var(--muted);display:none}
+.prop.open .more{display:block}
+.callout{border-left:4px solid var(--org);background:var(--org-l);padding:14px 16px;border-radius:0 12px 12px 0;font-size:14.5px}
+.callout.t{border-color:var(--teal);background:var(--teal-l)}
+
+/* 2 video */
+.video{position:relative;padding-top:56.25%;border-radius:var(--r);overflow:hidden;background:#0d1b1a}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vurl{display:flex;gap:8px;margin-top:12px}
+.vurl input{flex:1;border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:#fff}
+.watch-list{list-style:none;padding:0;margin:0}
+.watch-list li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.watch-list li:last-child{border:0}
+.watch-list input{accent-color:var(--teal);width:18px;height:18px;flex:none;margin-top:2px}
+
+/* 3 chain */
+.chain{display:flex;align-items:stretch;gap:0;margin-bottom:18px;overflow-x:auto;padding:6px 2px 10px}
+.node{flex:1;min-width:120px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px 12px;text-align:center;transition:.2s;position:relative}
+.node:hover{border-color:var(--teal-m)}
+.node.on{border-color:var(--teal);background:var(--teal-l)}
+.node.agent{border-color:var(--org)}
+.node.agent.on{background:var(--org-l)}
+.node .ic{font-size:26px}
+.node b{display:block;font-size:14px;margin-top:4px}
+.node small{color:var(--muted);font-size:11.5px}
+.arrow{flex:none;width:26px;display:grid;place-items:center;color:var(--teal-m);font-size:20px}
+.agent-flag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--org);color:#fff;font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.verbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.verb{background:var(--org);color:#fff;border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:800;letter-spacing:.06em}
+.sorter{display:grid;gap:8px}
+.sitem{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff}
+.sitem span{flex:1;font-size:14px}
+.sitem button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600}
+.sitem.right{border-color:var(--good);background:var(--good-l)}
+.sitem.wrong{border-color:var(--bad);background:var(--bad-l)}
+.sitem .why{flex-basis:100%;font-size:12.5px;color:var(--muted);display:none}
+.sitem.right .why,.sitem.wrong .why{display:block}
+.sitem{flex-wrap:wrap}
+
+/* lab */
+.ctrl{margin-bottom:15px}
+.ctrl label{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-bottom:6px}
+.ctrl label span{color:var(--teal)}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{flex:1;border:0;background:none;padding:8px 6px;font-size:13px;font-weight:600;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--teal);color:#fff}
+select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff}
+.meter{position:relative;height:14px;border-radius:10px;background:linear-gradient(90deg,#3c9a6c 0 20%,#9bbf4f 20% 40%,#e0a43a 40% 60%,#d9773a 60% 75%,#b23b3b 75%);margin:14px 0 6px}
+.meter .pin{position:absolute;top:-6px;width:4px;height:26px;background:var(--ink);border-radius:3px;transition:left .35s;transform:translateX(-2px)}
+.mlabels{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.04em}
+.bigrow{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.bignum{font-family:Fraunces,serif;font-size:46px;font-weight:700;line-height:1;color:var(--teal-d)}
+.factor{border-bottom:1px solid var(--line);padding:8px 0}
+.factor:last-child{border:0}
+.frow{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.frow .fname{width:118px;font-weight:600}
+.fbar{flex:1;height:8px;background:#eef0ed;border-radius:8px;overflow:hidden}
+.fbar i{display:block;height:100%;background:var(--org);border-radius:8px;transition:width .35s}
+.frow .pts{width:36px;text-align:right;font-weight:800}
+.whyb{border:0;background:var(--teal-l);color:var(--teal-d);border-radius:6px;font-size:11px;font-weight:800;padding:3px 7px}
+.whyt{display:none;font-size:12.5px;color:var(--muted);margin:7px 0 2px;padding:8px 10px;background:#f7f8f6;border-radius:8px}
+.factor.open .whyt{display:block}
+.wf{display:grid;gap:8px;margin-top:6px}
+.wfrow{display:grid;grid-template-columns:140px 1fr 92px;gap:10px;align-items:center;font-size:13px}
+.wfbar{height:22px;background:#eef0ed;border-radius:6px;position:relative;overflow:hidden}
+.wfbar i{position:absolute;top:0;bottom:0;border-radius:6px;transition:.35s}
+.wfrow strong{text-align:right}
+.reco{margin-top:14px;padding:14px;border-radius:12px;background:var(--teal-l);font-size:14px}
+.goals{display:grid;gap:8px}
+.goal{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;padding:9px 11px;border-radius:10px;border:1px dashed var(--line)}
+.goal .ck{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;color:#fff;margin-top:1px}
+.goal.done{border-style:solid;border-color:var(--good);background:var(--good-l)}
+.goal.done .ck{background:var(--good);border-color:var(--good)}
+.goal small{display:block;color:var(--good);font-weight:600}
+
+/* meeting */
+.chat{display:flex;flex-direction:column;gap:12px;min-height:360px}
+.bub{max-width:82%;padding:12px 15px;border-radius:16px;font-size:14.5px;animation:fade .3s}
+.bub.c{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.bub.a{background:var(--teal);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.bub .who{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;opacity:.7;margin-bottom:3px}
+.opts{display:grid;gap:8px;margin-top:6px}
+.opt{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:14px}
+.opt:hover{border-color:var(--teal)}
+.persona{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.avatar{width:54px;height:54px;border-radius:50%;background:var(--org-l);display:grid;place-items:center;font-size:26px;flex:none}
+.form-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.form-row:last-child{border:0}
+.form-row span:first-child{color:var(--muted)}
+.form-row b.flag{color:var(--bad)}
+.blank{color:#aab;font-style:italic;font-weight:500}
+
+/* desk */
+.req{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.req:last-child{border:0}
+.req .rtxt{flex:1;font-size:13.5px}
+.req .rtxt b{display:block;font-size:14px}
+.req .res{display:none;margin-top:6px;font-size:13px;padding:8px 10px;border-radius:8px;background:#f5f7f4}
+.req.done .res{display:block}
+.req .res.alert{background:var(--bad-l);color:var(--bad);font-weight:600}
+.req button{flex:none;border:1px solid var(--teal);color:var(--teal);background:#fff;border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:700}
+.req.done button{border-color:var(--line);color:var(--muted);cursor:default}
+.clock{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:8px 12px;border-radius:10px;background:var(--warn-l);color:var(--warn);margin-bottom:10px}
+.alertbox{padding:12px 14px;border-radius:12px;background:var(--bad-l);color:var(--bad);font-size:13.5px;font-weight:600;margin-bottom:12px;display:none}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:13px}
+.choice b{display:block;font-size:14px;margin-bottom:3px}
+.choice span{font-size:12.5px;color:var(--muted)}
+.choice:hover{border-color:var(--teal-m)}
+.choice.on{border-color:var(--teal);background:var(--teal-l)}
+
+/* claim */
+.timeline{display:flex;gap:0;margin:8px 0 22px}
+.tl{flex:1;text-align:center;position:relative;font-size:12px;color:var(--muted);font-weight:600}
+.tl::before{content:"";display:block;height:4px;background:var(--line);margin-bottom:10px}
+.tl.on::before{background:var(--teal)}
+.tl.hot::before{background:var(--org)}
+.tl b{display:block;color:var(--ink);font-size:13px}
+.outcome{display:none;margin-top:16px}
+.step-list{display:grid;gap:8px;margin-top:10px}
+.step-list div{display:flex;gap:10px;font-size:14px;align-items:flex-start}
+.step-list i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;background:var(--teal)}
+.step-list .x i{background:var(--bad)}
+.reveal{margin-top:18px;padding:20px;border-radius:var(--r);background:var(--ink);color:#fff}
+.reveal h3{color:#fff;font-family:Fraunces,serif;font-size:22px;margin-bottom:8px}
+.reveal p{margin:0;color:#cfdad8}
+
+/* commission */
+.yrbars{display:flex;align-items:flex-end;gap:6px;height:150px;margin:16px 0 6px;border-bottom:1px solid var(--line)}
+.yb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.yb i{display:block;width:100%;border-radius:6px 6px 0 0;transition:height .35s}
+.yb span{font-size:10.5px;color:var(--muted);font-weight:700}
+.ylabels{display:flex;gap:6px}.ylabels span{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.switch{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;margin-top:12px;cursor:pointer}
+.switch input{width:18px;height:18px;accent-color:var(--bad)}
+
+/* report */
+.rhead{display:flex;gap:26px;align-items:center}
+.ring{width:150px;height:150px;flex:none}
+.rbars{display:grid;gap:11px}
+.rb{display:grid;grid-template-columns:250px 1fr 40px;gap:12px;align-items:center;font-size:13.5px}
+.rb .bar{height:9px;background:#eef0ed;border-radius:9px;overflow:hidden}
+.rb .bar i{display:block;height:100%;border-radius:9px;transition:width .6s}
+.learn li{margin-bottom:6px;font-size:14px}
+
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .rail{display:none}
+  .bnav{left:0;padding:12px 16px}
+  .stage{padding:24px 16px 110px}
+  .g2,.g3,.g-wide,.stats,.choices{grid-template-columns:1fr}
+  .props{grid-template-columns:1fr 1fr}
+  .pbar,.modtitle{display:none}
+  .rhead{flex-direction:column;align-items:flex-start}
+  .rb{grid-template-columns:130px 1fr 36px}
+  .sec>h1{font-size:28px}
+}
+.vurl,#vnote{display:none!important}
+@media(max-width:560px){.bk-l{display:none}.brand small{display:none}.top{gap:10px;padding:0 14px}}
+
+.vempty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#cfdad8;padding:30px}
+.vempty b{display:block;color:#fff;font-size:18px;margin-bottom:6px}
+.bignum.o{color:var(--org)}
+.terms{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.term{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;transition:.2s;min-height:128px}
+.term:hover,.term.open{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-l)}
+.term .ix{font-size:11px;font-weight:800;color:var(--org)}
+.term b{display:block;font-size:14.5px;margin:5px 0 4px}
+.term .hook{font-size:13px;color:var(--muted)}
+.term .more{display:none;font-size:12.8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.term.open .more{display:block}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.presets button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 12px;font-size:12.5px;font-weight:700}
+.presets button:hover{border-color:var(--teal);color:var(--teal)}
+.tog{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;margin:0 0 10px;cursor:pointer}
+.tog input{width:18px;height:18px;accent-color:var(--teal)}
+.tog small{color:var(--muted);font-weight:500}
+.wfrow{grid-template-columns:150px 1fr 96px}
+.allrow{display:grid;grid-template-columns:130px 1fr 90px;gap:10px;align-items:center;font-size:12.5px;margin:5px 0}
+.allrow.cur{font-weight:800}
+.allrow .b{height:12px;background:#eef0ed;border-radius:6px;overflow:hidden}
+.allrow .b i{display:block;height:100%;background:var(--org);border-radius:6px;transition:width .35s}
+.allrow strong{text-align:right}
+.ev{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.ev .q{font-size:15px;font-weight:600;margin-bottom:10px}
+.ev .q small{display:block;font-weight:500;color:var(--muted);font-size:12.5px;margin-top:2px}
+.ev .lab{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin:10px 0 6px}
+.ev .seg button.right{background:var(--good);color:#fff}
+.ev .seg button.wrong{background:var(--bad);color:#fff}
+.ev .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:#f5f7f4;font-size:13.5px}
+.ev.done .fb{display:block}
+.ev .step2{display:none}
+.ev.s2 .step2{display:block}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;text-align:left}
+.tabs button small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.tabs button.on{border-color:var(--teal);background:var(--teal-l)}
+.tabs button.done::after{content:" ✓";color:var(--good)}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.plan{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px;text-align:left}
+.plan:hover{border-color:var(--teal-m)}
+.plan.on{border-color:var(--teal);background:var(--teal-l)}
+.plan h4{margin:0 0 2px;font-size:15px}
+.plan .pp{font-family:Fraunces,serif;font-size:26px;font-weight:700;color:var(--teal-d);margin:2px 0 8px}
+.plan .pp small{font-family:"DM Sans";font-size:12px;color:var(--muted);font-weight:500}
+.plan .r{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.plan .r span:first-child{color:var(--muted)}
+.plan.lock{opacity:.9}
+.flags{display:grid;gap:7px;margin:10px 0}
+.flag{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;background:#fff;cursor:pointer}
+.flag input{width:17px;height:17px;accent-color:var(--teal);margin-top:2px;flex:none}
+.flag.real{border-color:var(--good);background:var(--good-l)}
+.flag.noise{border-color:var(--bad);background:var(--bad-l)}
+.flag.miss{border-color:var(--warn);background:var(--warn-l)}
+.flag em{display:block;font-size:12px;color:var(--muted);font-style:normal;margin-top:2px}
+.ctab{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}
+.ctab th,.ctab td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}
+.ctab th:first-child,.ctab td:first-child{text-align:left}
+.ctab th{font-size:11px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.ctab tr.chosen td{background:var(--teal-l);font-weight:700}
+.ctab tr.best td:last-child{color:var(--good);font-weight:800}
+@media(max-width:980px){.terms{grid-template-columns:1fr 1fr}.plans{grid-template-columns:1fr}.wfrow{grid-template-columns:100px 1fr 80px}.allrow{grid-template-columns:90px 1fr 76px}.ctab{font-size:12px}.ctab th,.ctab td{padding:7px 4px}}
+@media(max-width:560px){.terms{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">SKILL<b>R</b><small>LENS</small></div>
+  <a class="ghost backhub" href="../index.html" style="text-decoration:none;white-space:nowrap">&larr;<span class="bk-l"> All simulations</span></a>
+  <div class="modtitle">Cover That Pays · Choosing and explaining a health plan</div>
+  <div class="topbar-spacer"></div>
+  <div class="pbar"><i id="pbar"></i></div>
+  <button class="ghost" id="resetBtn" title="Clear all answers">Reset demo</button>
+</header>
+
+<div class="layout">
+  <nav class="rail" id="rail"><h4>MODULE · 8 SECTIONS</h4></nav>
+  <main class="stage" id="stage">
+
+    <!-- 1 -->
+    <section class="sec" data-t="Cheap until you claim" data-k="Explainer">
+      <span class="kicker">01 · Context</span>
+      <h1 class="display">A cheap plan is only cheap if it pays.</h1>
+      <p class="lede">Customers compare premiums because it is the one number on the page. What matters is the amount the family pays on the day of the claim. Eight terms decide that amount, and you need to be able to explain each one in a sentence and a rupee example.</p>
+      <div class="card">
+        <h3>Eight terms, one question <span class="muted small" style="font-weight:500">· tap each one</span></h3>
+        <div class="terms" id="terms"></div>
+      </div>
+      <div class="callout" style="margin-top:18px"><b>The question behind all of them:</b> if this family is hospitalised next year, what will they actually pay? Everything in this module comes back to that number.</div>
+      <p class="note">Plan features and rupee figures in this module are illustrative. Real products differ by insurer, city and age. Check the policy wording and current IRDAI circulars before advising a customer.</p>
+    </section>
+
+    <!-- 2 -->
+    <section class="sec" data-t="Watch" data-k="Video">
+      <span class="kicker">02 · Watch</span>
+      <h1 class="display">A claim from the customer's side</h1>
+      <p class="lede">A short walkthrough of a cashless hospital claim, from admission to discharge. Keep the three questions on the right in mind while you watch.</p>
+      <div class="g-wide">
+        <div>
+          <div class="video" id="videoBox"></div>
+          <div class="vurl"><input id="vurl" placeholder="Paste a YouTube link"><button class="btn s" id="vset">Load</button></div>
+        </div>
+        <div class="card">
+          <h3>Watch for</h3>
+          <ul class="watch-list">
+            <li><input type="checkbox"><span>At what point does the customer first find out what the policy will not pay?</span></li>
+            <li><input type="checkbox"><span>Which charges on the final bill would a customer not expect?</span></li>
+            <li><input type="checkbox"><span>What could the agent have said at the time of sale that would have changed this moment?</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="sec" data-t="Cost-sharing lab" data-k="Simulation">
+      <span class="kicker">03 · Simulation · Premium vs what you actually pay</span>
+      <h1 class="display">Build a plan, then send a claim through it</h1>
+      <p class="lede">The Sharma family (Arjun 39, Neha 36 and Anika 6, living in Mumbai) is shopping for a family floater. Change the plan, pick a hospital claim, and watch where the money goes. Try the presets first.</p>
+      <div class="g-wide">
+        <div>
+          <div class="card">
+            <div class="presets" id="presets"></div>
+            <div class="ctrl"><label>Sum insured<span id="vSI"></span></label><div class="seg" data-k="si"><button data-v="5">₹5 lakh</button><button data-v="10">₹10 lakh</button><button data-v="25">₹25 lakh</button></div></div>
+            <div class="ctrl"><label>Co-payment<span id="vCP"></span></label><div class="seg" data-k="copay"><button data-v="0">None</button><button data-v="0.1">10%</button><button data-v="0.2">20%</button></div></div>
+            <div class="ctrl"><label>Room rent limit<span id="vRM"></span></label><div class="seg" data-k="cap"><button data-v="0">No limit</button><button data-v="1">1% of SI a day</button></div></div>
+            <label class="tog"><input type="checkbox" id="tTop"><span>Add a ₹25 lakh super top-up <small>· pays after the base cover, deductible equals base sum insured</small></span></label>
+            <label class="tog"><input type="checkbox" id="tCon"><span>Add consumables cover <small>· pays items that are normally not payable</small></span></label>
+            <div class="ctrl" style="margin-top:14px"><label>Hospital claim<span id="vSC"></span></label><div class="seg" data-k="sc" id="scSeg"></div></div>
+          </div>
+          <div class="card" style="margin-top:18px">
+            <h3>Things to find</h3>
+            <div class="goals" id="goals"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="bigrow">
+            <div><div class="muted small">PREMIUM A YEAR</div><div class="bignum" id="lPrem">—</div></div>
+            <div style="text-align:right"><div class="muted small">THE FAMILY PAYS ON THIS CLAIM</div><div class="bignum o" id="lYou">—</div></div>
+          </div>
+          <div class="wf" id="lWf" style="margin-top:14px"></div>
+          <div class="reco" id="lReco"></div>
+          <h3 style="margin:18px 0 6px;font-size:15px">Same plan, every claim</h3>
+          <div id="lAll"></div>
+          <p class="note">Illustrative premiums and hospital costs for a metro private hospital. A real quote depends on the insurer, city and ages.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="sec" data-t="Gap finder" data-k="Simulation">
+      <span class="kicker">04 · Simulation · Where the base policy leaves holes</span>
+      <h1 class="display">Covered, partly covered, or not at all?</h1>
+      <p class="lede">The Sharmas hold a standard base health policy: hospitalisation of 24 hours or more, day-care procedures, pre and post-hospital costs. Six things happen to the family. For each, decide what the base policy does, then whether an add-on is worth recommending. Not every gap deserves an add-on.</p>
+      <div id="events"></div>
+    </section>
+
+    <!-- 5 -->
+    <section class="sec" data-t="Meet the Sharmas" data-k="Role-play">
+      <span class="kicker">05 · Role-play · You are the advisor</span>
+      <h1 class="display">Arjun wants the cheapest plan</h1>
+      <p class="lede">You are meeting Arjun Sharma at his office in Andheri. His colleague bought a ₹5 lakh plan for ₹9,000 and he wants the same. How you handle this conversation decides which plan he sees and what he understands about it.</p>
+      <div class="g-wide">
+        <div class="card">
+          <div class="persona"><div class="avatar">🧑‍💼</div><div><b>Arjun Sharma, 39</b><div class="small muted">Product manager · wife Neha, daughter Anika (6) · Mumbai</div></div></div>
+          <div class="chat" id="chat"></div>
+        </div>
+        <div class="card">
+          <h3>Household notes <span class="pill o" id="formStatus">Learning</span></h3>
+          <div id="form"></div>
+          <p class="note">These notes fill in as you ask. A fact you never asked about stays blank, but it is still true.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="sec" data-t="Plan desk" data-k="Simulation">
+      <span class="kicker">06 · Simulation · Plans over hard sells</span>
+      <h1 class="display">Match the plan to the household</h1>
+      <p class="lede">Two households, three plans each. Pick the plan that fits the household's age, health and budget, then list the limitations you would tell the client before they sign. Your choices run through a real claim in the next section.</p>
+      <div class="tabs" id="deskTabs"></div>
+      <div class="card" id="deskCard"></div>
+    </section>
+
+    <!-- 7 -->
+    <section class="sec" data-t="Claim day" data-k="Consequence">
+      <span class="kicker">07 · Consequence · Four years later</span>
+      <h1 class="display">The plan meets the hospital</h1>
+      <p class="lede">Each household has now held its plan for four years. A claim arrives. Look at the total cost, premiums included, for all three plans.</p>
+      <div class="tabs" id="claimTabs"></div>
+      <div class="card" id="claimCard"></div>
+      <div class="reveal" id="claimReveal"></div>
+    </section>
+
+    <!-- 8 -->
+    <section class="sec" data-t="Your report" data-k="Report">
+      <span class="kicker">08 · Report</span>
+      <h1 class="display">Your advisory performance</h1>
+      <p class="lede">How well you found the household's needs, explained the trade-offs and matched plans to people.</p>
+      <div class="card" style="margin-bottom:18px">
+        <div class="rhead">
+          <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#eef0ed" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="var(--teal)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1s"/><text id="ringTxt" x="60" y="66" text-anchor="middle" font-family="Fraunces,serif" font-size="30" font-weight="700" fill="var(--ink)">0</text></svg>
+          <div style="flex:1;width:100%">
+            <h3 id="rTitle" style="font-family:Fraunces,serif;font-size:24px"></h3>
+            <p class="muted" id="rSub" style="margin:4px 0 16px"></p>
+            <div class="rbars" id="rBars"></div>
+          </div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card"><h3>What you learned</h3><ul class="learn" id="rLearned"></ul></div>
+        <div class="card"><h3>Worth revisiting</h3><ul class="learn" id="rRevisit"></ul></div>
+      </div>
+      <p class="note">A learning simulation with illustrative figures. It does not replace the policy wording, current IRDAI regulations or your insurer's product training.</p>
+    </section>
+
+  </main>
+</div>
+
+<div class="bnav">
+  <button class="btn s" id="back">← Back</button>
+  <span class="hint" id="navHint"></span>
+  <button class="btn p" id="next">Continue →</button>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const INR=n=>"₹"+(Math.abs(n)>=1000?Math.round(n/10)*10:Math.round(n)).toLocaleString("en-IN");
+const LK=100000;
+
+/* ================= claim engine ================= */
+// plan: {si (lakh), copay, cap (bool, 1% of SI a day), topup (bool, 25L over SI), consum (bool)}
+function calc(plan,sc){
+  const si=plan.si*LK;
+  const room=sc.days*sc.rate, total=room+sc.linked+sc.other;
+  const np=plan.consum?0:sc.np;
+  const limit=plan.cap?0.01*si:Infinity;
+  const ratio=sc.days>0?Math.min(1,limit/sc.rate):1;
+  const prop=(room+sc.linked)*(1-ratio);
+  const A=total-np-prop;
+  const cp=A*plan.copay;
+  const basePay=Math.min(si,A-cp);
+  const topPay=plan.topup?Math.min(25*LK,Math.max(0,A-si)):0;
+  const ins=basePay+topPay, you=total-ins;
+  const resid=Math.max(0,you-np-prop);
+  const excess=(A-cp>si)&&!plan.topup;
+  return {total,np,prop,resid,ins,you,cp,excess,A};
+}
+const PREM={
+  sharma:{base:{5:14000,10:20000,25:31000},top:{5:5500,10:4200,25:3000}},
+  iyer:{base:{5:38000,10:52000,25:78000},top:{5:12000,10:9000,25:7000}}
+};
+function premium(plan,pid){
+  const P=PREM[pid||"sharma"];
+  let p=P.base[plan.si]*({0:1,0.1:0.88,0.2:0.76}[plan.copay]);
+  if(plan.cap) p*=0.9;
+  if(plan.topup) p+=P.top[plan.si];
+  if(plan.consum) p+=900;
+  return Math.round(p/10)*10;
+}
+
+/* ================= scenarios ================= */
+const SC_LAB=[
+  {k:"cat",n:"Cataract surgery",s:"Day-care",days:0,rate:0,linked:0,other:62000,np:2500},
+  {k:"app",n:"Appendectomy",s:"3 days",days:3,rate:7000,linked:68000,other:52000,np:6000},
+  {k:"ang",n:"Angioplasty",s:"4 days",days:4,rate:9000,linked:90000,other:330000,np:14000},
+  {k:"icu",n:"Long ICU stay",s:"16 days",days:16,rate:11000,linked:260000,other:650000,np:52000}
+];
+const SC_IYER={
+  likely:{n:"Knee replacement",s:"4 days, Coimbatore",days:4,rate:4500,linked:70000,other:145000,np:9000},
+  worst:{n:"Long ICU stay",s:"12 days, Coimbatore",days:12,rate:6000,linked:160000,other:420000,np:30000}
+};
+const SC_SHARMA={likely:SC_LAB[2],worst:SC_LAB[3]};
+
+/* ================= state ================= */
+const S={cur:0,visited:new Set([0]),
+  lab:{si:5,copay:0.2,cap:1,topup:false,consum:false,sc:2},goals:{},
+  ev:{},meet:{step:0},desk:{},deskTab:"sharma",claimTab:"sharma",claimCase:{sharma:"likely",iyer:"likely"}};
+
+/* ================= navigation ================= */
+const secs=$$(".sec"), rail=$("#rail");
+secs.forEach((s,i)=>{const b=document.createElement("button");
+  b.innerHTML=`<span class="n">${i+1}</span><span class="lbl">${s.dataset.t}<small>${s.dataset.k}</small></span>`;
+  b.onclick=()=>go(i);rail.appendChild(b)});
+const enter={};
+function go(i){
+  i=Math.max(0,Math.min(secs.length-1,i));S.cur=i;S.visited.add(i);
+  secs.forEach((s,j)=>s.classList.toggle("on",j===i));
+  $$(".rail button").forEach((b,j)=>{b.classList.toggle("on",j===i);b.classList.toggle("done",S.visited.has(j)&&j!==i)});
+  $("#pbar").style.width=((i+1)/secs.length*100)+"%";
+  $("#back").disabled=i===0;
+  $("#next").textContent=i===secs.length-1?"Start over ↺":"Continue →";
+  $("#navHint").textContent=`${i+1} / ${secs.length} · ${secs[i].dataset.t}`;
+  window.scrollTo({top:0});
+  if(enter[i]) enter[i]();
+}
+$("#back").onclick=()=>go(S.cur-1);
+$("#next").onclick=()=>S.cur===secs.length-1?location.reload():go(S.cur+1);
+$("#resetBtn").onclick=()=>location.reload();
+document.addEventListener("keydown",e=>{
+  if(["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName))return;
+  if(e.key==="ArrowRight")go(S.cur+1); if(e.key==="ArrowLeft")go(S.cur-1);
+});
+
+/* ================= 1 terms ================= */
+const TERMS=[
+ ["Premium","What the customer pays each year to hold the policy.","It is the price of having cover, not the cost of using it. A lower premium usually means the customer carries more of the bill later."],
+ ["Sum insured","The most the policy pays in a policy year.","A ₹5 lakh plan facing a ₹10 lakh ICU stay leaves ₹5 lakh or more with the family, unless a top-up sits above it."],
+ ["Deductible","An amount the customer pays first, before the insurer pays.","Mostly seen in super top-ups. A ₹25 lakh top-up with a ₹5 lakh deductible starts paying once a claim passes ₹5 lakh, which is why it is cheap."],
+ ["Co-payment","A fixed share of every claim that the customer pays.","At 20%, a ₹3 lakh claim leaves ₹60,000 with the customer. Plans for senior citizens often carry one."],
+ ["Room rent limit","A daily cap on room charges, with a sting.","If the limit is ₹5,000 a day and the room costs ₹7,000, many policies cut the room-linked charges (doctor fees, nursing, OT) in the same proportion. That is a proportionate deduction, and it can cost far more than the room difference."],
+ ["Sub-limits","Caps on specific treatments, whatever the sum insured.","A plan may pay at most a fixed amount for cataract or joint replacement. Ask for the list; do not assume the sum insured applies to everything."],
+ ["Waiting periods","The clock that runs before cover starts.","A short initial wait, up to 3 years for pre-existing diseases (the IRDAI cap), and often around 2 years for procedures like joint replacement. After 5 years of continuous cover an insurer can contest a claim only for fraud (the moratorium)."],
+ ["Non-payable items","Charges the policy does not pay at all.","Gloves, masks, syringes and similar consumables are often excluded. They add up on a long stay, and a consumables add-on can close the gap."]
+];
+$("#terms").innerHTML=TERMS.map((t,i)=>`<button class="term"><span class="ix">${String(i+1).padStart(2,"0")}</span><b>${t[0]}</b><span class="hook">${t[1]}</span><span class="more">${t[2]}</span></button>`).join("");
+$$(".term").forEach(b=>b.onclick=()=>b.classList.toggle("open"));
+
+/* ================= 2 video ================= */
+function ytId(u){if(!u)return null;const m=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(u.trim())?u.trim():null)}
+function loadVideo(u){
+  const id=ytId(u);
+  $("#videoBox").innerHTML=id
+   ?`<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1" title="Module video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`
+   :`<div class="vempty"><div><b>🎬 Walkthrough video</b>Walkthrough video coming soon.</div></div>`;
+}
+const DEFAULT_VIDEO="https://www.youtube.com/watch?v=rl5CW5R-z1k";
+loadVideo(new URLSearchParams(location.search).get("video")||store.get("lens_health_video")||DEFAULT_VIDEO);
+$("#vset").onclick=()=>{const u=$("#vurl").value.trim();if(!ytId(u)){$("#vurl").style.borderColor="var(--bad)";return}$("#vurl").style.borderColor="";store.set("lens_health_video",u);loadVideo(u)};
+
+/* ================= 3 lab ================= */
+const PRESETS=[
+ ["The cheap plan",{si:5,copay:0.2,cap:1,topup:false,consum:false}],
+ ["The no-surprise plan",{si:10,copay:0,cap:0,topup:false,consum:false}],
+ ["Base + super top-up",{si:5,copay:0,cap:0,topup:true,consum:false}]
+];
+const REF={si:10,copay:0,cap:0,topup:false,consum:false};
+const GOALS=[
+ {k:"room",t:"Trigger a room rent deduction",d:"Pick a plan with a room limit and a claim with a hospital stay.",test:(r)=>r.prop>0},
+ {k:"copay",t:"Feel the co-payment",d:"Choose a co-pay and a claim where it costs the family over ₹50,000.",test:(r,p)=>p.copay>0&&r.cp>=50000},
+ {k:"cheap",t:"Find a cheaper premium that costs more in the year of the claim",d:"Compare against the ₹10 lakh no-surprise plan. Premium plus what the family pays.",test:(r,p,pr,ref,rp)=>pr<rp&&pr+r.you>rp+ref.you},
+ {k:"top",t:"Keep a ₹10 lakh bill under ₹1 lakh out of pocket",d:"Use the long ICU stay.",test:(r,p)=>r.total>=1000000&&r.you<100000}
+];
+const curPlan=()=>({si:+S.lab.si,copay:+S.lab.copay,cap:!!+S.lab.cap,topup:S.lab.topup,consum:S.lab.consum});
+$("#presets").innerHTML=PRESETS.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join("");
+$$("#presets button").forEach(b=>b.onclick=()=>{
+  const p=PRESETS[+b.dataset.i][1];Object.assign(S.lab,{si:p.si,copay:p.copay,cap:p.cap?1:0,topup:p.topup,consum:p.consum});renderLab()});
+$("#scSeg").innerHTML=SC_LAB.map((s,i)=>`<button data-v="${i}">${s.n}</button>`).join("");
+$$("#sec3 .seg,.sec .seg[data-k]").forEach(sg=>{
+  const k=sg.dataset.k;if(!["si","copay","cap","sc"].includes(k))return;
+  sg.querySelectorAll("button").forEach(b=>b.onclick=()=>{S.lab[k]=b.dataset.v;renderLab()});
+});
+$("#tTop").onchange=e=>{S.lab.topup=e.target.checked;renderLab()};
+$("#tCon").onchange=e=>{S.lab.consum=e.target.checked;renderLab()};
+function renderLab(){
+  const p=curPlan(), sc=SC_LAB[+S.lab.sc], r=calc(p,sc), pr=premium(p,"sharma");
+  $$("[data-k]").forEach(sg=>{const k=sg.dataset.k;if(!["si","copay","cap","sc"].includes(k))return;
+    sg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",String(b.dataset.v)===String(S.lab[k])))});
+  $("#tTop").checked=S.lab.topup;$("#tCon").checked=S.lab.consum;
+  $("#vSI").textContent=`₹${p.si} lakh`;$("#vCP").textContent=p.copay?Math.round(p.copay*100)+"%":"None";
+  $("#vRM").textContent=p.cap?`${INR(0.01*p.si*LK)} a day`:"No limit";$("#vSC").textContent=sc.s;
+  $("#lPrem").textContent=INR(pr);$("#lYou").textContent=INR(r.you);
+  const w=v=>Math.max(0,Math.min(100,v/r.total*100));
+  let label="Co-payment";if(p.copay>0&&r.excess)label="Co-pay and above cover";else if(r.excess)label="Above your cover";
+  const rows=[["Hospital bill",r.total,"#142321",100],["Not payable",r.np,"var(--bad)",w(r.np)],["Room rent deduction",r.prop,"var(--bad)",w(r.prop)],
+    [label,r.resid,"var(--bad)",w(r.resid)],["Insurer pays",r.ins,"var(--teal)",w(r.ins)],["Family pays",r.you,"var(--org)",w(r.you)]];
+  $("#lWf").innerHTML=rows.map(x=>`<div class="wfrow"><span>${x[0]}</span><div class="wfbar"><i style="left:0;width:${x[3]}%;background:${x[2]}"></i></div><strong>${INR(x[1])}</strong></div>`).join("");
+  const ref=calc(REF,sc), rp=premium(REF,"sharma"), pct=Math.round(r.you/r.total*100);
+  let msg=`On this claim the family pays <b>${pct}%</b> of the bill. `;
+  if(r.prop>0)msg+=`The room limit cuts <b>${INR(r.prop)}</b> from the admissible bill, well beyond the room rent difference. `;
+  if(r.excess)msg+=`The bill exceeds the sum insured, so the family carries everything above it. `;
+  const d1=pr-rp,d2=r.you-ref.you;
+  if(Math.abs(d1)>1&&JSON.stringify(p)!==JSON.stringify(REF))
+    msg+=`<br><br>Against the ₹10 lakh no-surprise plan (${INR(rp)} a year): premium is <b>${INR(Math.abs(d1))} ${d1<0?"lower":"higher"}</b>, and this claim costs the family <b>${INR(Math.abs(d2))} ${d2>0?"more":"less"}</b>. Net for the year: <b>${INR(Math.abs((pr+r.you)-(rp+ref.you)))} ${(pr+r.you)>(rp+ref.you)?"worse":"better"}</b>.`;
+  $("#lReco").innerHTML=msg;
+  $("#lAll").innerHTML=SC_LAB.map((s,i)=>{const x=calc(p,s);return `<div class="allrow ${i===+S.lab.sc?"cur":""}"><span>${s.n}</span><div class="b"><i style="width:${Math.min(100,x.you/Math.max(1,x.total)*100)}%"></i></div><strong>${INR(x.you)}</strong></div>`}).join("");
+  GOALS.forEach(g=>{ if(!S.goals[g.k]&&g.test(r,p,pr,ref,rp))S.goals[g.k]=true });
+  $("#goals").innerHTML=GOALS.map(g=>`<div class="goal ${S.goals[g.k]?"done":""}"><span class="ck">${S.goals[g.k]?"✓":""}</span><div><b>${g.t}</b><small style="${S.goals[g.k]?"":"color:var(--muted);font-weight:500"}">${S.goals[g.k]?"Done":g.d}</small></div></div>`).join("");
+}
+renderLab();
+
+/* ================= 4 gap finder ================= */
+const EVENTS=[
+ {t:"Arjun needs a root canal and crown, ₹28,000.",s:"Dental",base:"no",why:"Dental treatment is outpatient, and standard hospitalisation cover pays only for admissions of 24 hours or more (or listed day-care procedures). Dental is usually covered only after an accident.",
+  add:{n:"an outpatient or dental rider",worth:"skip",note:"A predictable ₹28,000 is a budget line, not an insurable risk. Riders for routine care tend to return little more than the extra premium. Honest advice: set money aside."}},
+ {t:"Anika, 6, needs spectacles and yearly eye tests.",s:"Vision",base:"no",why:"Glasses and routine eye tests are outpatient and predictable, so they sit outside a hospitalisation policy. Cataract surgery is different: it is a listed day-care procedure, though often with a waiting period or sub-limit.",
+  add:{n:"an outpatient rider",worth:"skip",note:"Same logic as dental. A small, regular cost is not what insurance is for."}},
+ {t:"The Sharmas say they may plan a second child in 2 to 3 years.",s:"Maternity",base:"no",why:"Maternity is usually excluded or sits behind a waiting period of several years, often with a sub-limit. The waiting clock starts when the policy starts.",
+  add:{n:"a plan with maternity benefit",worth:"yes",note:"Worth raising only because they are planning. Buy early, since the clock runs from day one. For a family with no plans, skip it."}},
+ {t:"Arjun has a heart attack at 44. The hospital bill is paid, but he is off work for five months.",s:"Income loss",base:"partly",why:"The policy pays the hospital bill (subject to its terms). It does not replace lost income or pay for the months of recovery, EMIs and follow-up.",
+  add:{n:"critical illness cover",worth:"yes",note:"A lump sum paid on diagnosis, independent of the bill. For the family's main earner with a home loan, it covers the gap that hospitalisation cover cannot."}},
+ {t:"On a ₹4.5 lakh angioplasty bill, ₹14,000 is gloves, syringes and other consumables.",s:"Non-payables",base:"no",why:"Standard policies list many consumables as non-payable. The customer discovers this at discharge.",
+  add:{n:"a consumables cover",worth:"yes",note:"Inexpensive, and it removes a gap that appears on almost every claim. This is the clearest example of an add-on that adds real value."}},
+ {t:"Arjun has taken blood pressure medication for 2 years. In month 8 of the policy he is admitted for a hypertension-related problem.",s:"Pre-existing",base:"no",why:"Hypertension is a pre-existing disease. It must be declared, and claims linked to it fall under the waiting period (up to 3 years under IRDAI's cap). Hiding it would risk the whole claim.",
+  add:null}
+];
+const BASEQ=[["covered","Covered"],["partly","Partly"],["no","Not covered"]];
+function renderEvents(){
+  $("#events").innerHTML=EVENTS.map((e,i)=>{
+    const st=S.ev[i]||{};
+    const baseBtns=BASEQ.map(([v,l])=>{let c="";if(st.base){if(v===e.base)c="right";else if(v===st.base)c="wrong"}return `<button data-i="${i}" data-v="${v}" class="${c}">${l}</button>`}).join("");
+    const done=st.base&&(!e.add||st.add);
+    let fb="";
+    if(st.base){fb+=`<b>${st.base===e.base?"Right.":"Not quite."}</b> ${e.why}`;
+      if(e.add&&st.add)fb+=`<br><br><b>${st.add===e.add.worth?"Right.":"Think again."}</b> ${e.add.note}`;
+      if(!e.add)fb+=`<br><br><b>No add-on fixes this.</b> What helps is disclosing it at the proposal stage and telling the client about the waiting period before they buy.`}
+    return `<div class="ev ${st.base?"s2":""} ${done?"done":""}" data-i="${i}">
+      <div class="q">${e.t}<small>${e.s}</small></div>
+      <div class="lab">What does the base policy do?</div>
+      <div class="seg" ${st.base?'style="pointer-events:none"':""}>${baseBtns}</div>
+      ${e.add?`<div class="step2"><div class="lab">Worth recommending ${e.add.n}?</div><div class="seg" ${st.add?'style="pointer-events:none"':""}>
+        ${[["yes","Yes, recommend it"],["skip","No, skip it"]].map(([v,l])=>{let c="";if(st.add){if(v===e.add.worth)c="right";else if(v===st.add)c="wrong"}return `<button data-i="${i}" data-a="${v}" class="${c}">${l}</button>`}).join("")}</div></div>`:""}
+      <div class="fb">${fb}</div></div>`}).join("");
+  $$("#events .seg button[data-v]").forEach(b=>b.onclick=()=>{(S.ev[b.dataset.i]=S.ev[b.dataset.i]||{}).base=b.dataset.v;renderEvents()});
+  $$("#events .seg button[data-a]").forEach(b=>b.onclick=()=>{(S.ev[b.dataset.i]=S.ev[b.dataset.i]||{}).add=b.dataset.a;renderEvents()});
+}
+renderEvents();
+
+/* ================= 5 role-play ================= */
+const TURNS=[
+ {k:"needs",q:"My colleague took a ₹5 lakh plan for ₹9,000 a year. I just want the same. I don't have much time for this.",
+  o:[{v:"cheap",t:"Sure. Let me pull up the lowest premium ₹5 lakh plan.",r:"Great, quick and easy."},
+     {v:"ask",t:"Happy to. First, who needs cover, which hospitals you'd use, whether you have employer cover, and what budget feels comfortable?",r:"Me, Neha and Anika. We'd use the big hospitals in Mumbai. My company gives me ₹5 lakh, but I'd lose it if I changed jobs. Budget is around ₹15,000 to ₹20,000. We may plan a second child in a couple of years."},
+     {v:"push",t:"₹5 lakh is far too low. Let me show you our ₹50 lakh premium plan.",r:"That sounds expensive. I just wanted something simple…"}]},
+ {k:"ped",q:"One more thing. I've been on blood pressure tablets for about two years. Will that be covered? Or should I just not mention it, since it's controlled?",
+  o:[{v:"honest",t:"Mention it. Hypertension is pre-existing, so claims linked to it have a waiting period of up to 3 years. Hiding it could get a claim rejected later, when you need it most.",r:"Understood. I'd rather know now than at the hospital. Put it down."},
+     {v:"false",t:"Don't worry, it's covered from day one.",r:"Oh good, that's a relief."},
+     {v:"deflect",t:"Most people don't declare minor things. The insurer won't check.",r:"Okay, that makes it easier."}]},
+ {k:"copay",q:"The cheaper plans have a 20% co-pay. That cuts the premium a lot. Should I take it?",
+  o:[{v:"explain",t:"Let's use numbers. On a ₹4.5 lakh bill, 20% is about ₹90,000 out of your pocket. You'd save a few thousand a year, but pay a lot more in the year you claim. Can you absorb that?",r:"That's a big number. When you put it that way, I'd rather not."},
+     {v:"take",t:"Yes, take it. You save money and you probably won't claim anyway.",r:"Fair point. I'll take it."},
+     {v:"never",t:"Never take a co-pay. It's always a bad idea.",r:"Okay. Rule noted."}]},
+ {k:"close",q:"Okay, I'm tired of comparing. I'll decide by Friday, but can you just sign me up today?",
+  o:[{v:"time",t:"Take the weekend. I'll send a one-page comparison of three plans with what each one doesn't cover, and call you Friday.",r:"That's what I needed. Thank you."},
+     {v:"push",t:"Let's do it now. Premiums rise with age, so every day costs you.",r:"Hmm, okay, I suppose."},
+     {v:"urgent",t:"The offer ends today. I can lock in a discount if you sign now.",r:"A discount? Alright then."}]}
+];
+function formHTML(){
+  const m=S.meet, asked=m.needs==="ask", ped=m.ped;
+  const rows=[
+   ["Members","Arjun 39, Neha 36, Anika 6"],["City","Mumbai"],
+   ["Employer cover",asked?"₹5 lakh, lost if he changes job":m.needs?'<span class="blank">not asked</span>':'<span class="blank">pending</span>'],
+   ["Budget",asked?"₹15,000 to ₹20,000 a year":m.needs?'<span class="blank">not asked</span>':'<span class="blank">pending</span>'],
+   ["Family plans",asked?"Second child in 2 to 3 years":m.needs?'<span class="blank">not asked</span>':'<span class="blank">pending</span>'],
+   ["Hypertension (2 years)",ped==="honest"?"Declared on the form":ped==="false"||ped==="deflect"?'<b class="flag">Not declared</b>':'<span class="blank">pending</span>'],
+   ["Decision",m.close==="time"?"Weekend, follow-up Friday":m.close?'<b class="flag">Signed under pressure</b>':'<span class="blank">pending</span>']
+  ];
+  return rows.map(r=>`<div class="form-row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("");
+}
+function renderMeet(){
+  const chat=$("#chat");chat.innerHTML="";
+  const add=(c,w,t)=>{const d=document.createElement("div");d.className="bub "+c;d.innerHTML=`<span class="who">${w}</span>${t}`;chat.appendChild(d)};
+  for(let i=0;i<=Math.min(S.meet.step,TURNS.length-1);i++){
+    const T=TURNS[i];add("c","ARJUN",T.q);const a=S.meet[T.k];
+    if(a){const o=T.o.find(x=>x.v===a);add("a","YOU",o.t);add("c","ARJUN",o.r)}
+    else{const box=document.createElement("div");box.className="opts";
+      box.innerHTML=T.o.map(o=>`<button class="opt" data-v="${o.v}">${o.t}</button>`).join("");
+      box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{S.meet[T.k]=b.dataset.v;S.meet.step=i+1;renderMeet()});
+      chat.appendChild(box)}
+  }
+  if(S.meet.step>=TURNS.length){const d=document.createElement("div");d.className="callout t";d.style.marginTop="6px";
+    d.innerHTML="Conversation over. Next you will compare plans for two households, Arjun's and another.";chat.appendChild(d);
+    $("#formStatus").textContent="Done";$("#formStatus").className="pill good"}
+  $("#form").innerHTML=formHTML();
+}
+renderMeet();
+
+/* ================= 6 plan desk ================= */
+const PROFILES={
+ sharma:{
+  name:"The Sharmas",sub:"Arjun 39, Neha 36, Anika 6 · Mumbai",
+  facts:["Budget ₹15,000 to ₹20,000 a year","Main earner has a home loan; employer cover ends if he changes job","Arjun has declared hypertension (2 years on medication)","Want big-hospital access in Mumbai and no surprises at discharge"],
+  plans:[
+   {id:"A",n:"Saver",p:{si:5,copay:0.2,cap:1,topup:false,consum:false},lines:["₹5 lakh sum insured","20% co-pay on every claim","Room limit: 1% of SI a day"]},
+   {id:"B",n:"Balanced",p:{si:10,copay:0,cap:0,topup:false,consum:false},lines:["₹10 lakh sum insured","No co-pay","No room limit"]},
+   {id:"C",n:"Base + super top-up",p:{si:5,copay:0,cap:0,topup:true,consum:false},lines:["₹5 lakh base, no co-pay or room limit","₹25 lakh super top-up above it","Two policies, one household"]}
+  ],
+  fit:{A:25,B:75,C:100},
+  why:{A:"Cheapest at about ₹9,600, but a 20% co-pay and a ₹5,000 room limit in a Mumbai hospital make it the most expensive plan to use. A single cardiac claim costs more than years of premium savings.",
+       B:"A sound, simple choice, though at the top of the budget and only ₹10 lakh deep. A long ICU stay can still leave a gap.",
+       C:"Fits the budget, has no co-pay or room limit, and protects the family up to ₹30 lakh. The trade-off is complexity, which you need to explain."},
+  flags:{
+   A:[["20% co-pay on every claim",1],["Room limit of ₹5,000 a day triggers deductions in a Mumbai hospital",1],["₹5 lakh can be exhausted in one serious claim, with no top-up",1],["Arjun's hypertension has a waiting period of up to 3 years",1]],
+   B:[["₹10 lakh can still run out in a long ICU stay",1],["Premium is at the top of the stated budget",1],["Arjun's hypertension has a waiting period of up to 3 years",1],["Consumables are not payable unless an add-on is bought",1]],
+   C:[["The top-up pays only after the ₹5 lakh base is used",1],["Two policies, so a large claim can involve two claim processes",1],["Arjun's hypertension has a waiting period under both policies",1],["Consumables are not payable unless an add-on is bought",1]]},
+  scen:SC_SHARMA,pid:"sharma"
+ },
+ iyer:{
+  name:"The Menons",sub:"Mr 62 and Mrs 60 · retired · Coimbatore",
+  facts:["Budget up to ₹30,000 a year; no employer cover","Mr Menon has type 2 diabetes, well controlled; both declared","Mrs Menon has knee arthritis and may need a replacement in a few years","Comfortable sharing some cost if it keeps the premium down"],
+  plans:[
+   {id:"P",n:"Senior Saver",p:{si:5,copay:0.2,cap:1,topup:false,consum:false},lines:["₹5 lakh sum insured","20% co-pay on every claim","Room limit: 1% of SI a day"]},
+   {id:"Q",n:"Senior Comfort",p:{si:10,copay:0.1,cap:0,topup:false,consum:false},lines:["₹10 lakh sum insured","10% co-pay","No room limit"]},
+   {id:"R",n:"Base + super top-up",p:{si:5,copay:0,cap:0,topup:true,consum:false},lines:["₹5 lakh base, no co-pay or room limit","₹25 lakh super top-up above it","Two policies"]}
+  ],
+  fit:{P:100,Q:45,R:30},
+  why:{P:"The only plan inside the ₹30,000 budget, and the household has said it can share some cost. Tier-2 room rates stay under the ₹5,000 limit, so the cap barely bites. The honest conversation is about the co-pay and the waiting periods.",
+       Q:"A fine plan, but about ₹46,000 is well over what they can pay. A recommendation they cannot afford is not a recommendation.",
+       R:"The best protection on paper, at about ₹50,000. Out of budget, and the senior-age top-up is the most expensive layer."},
+  flags:{
+   P:[["20% co-pay on every claim",1],["Joint replacement has a waiting period (often around 2 years), relevant to Mrs Menon's knee",1],["Diabetes-related claims fall under the waiting period for pre-existing diseases (up to 3 years)",1],["₹5 lakh is the ceiling, and a long ICU stay could exceed it",1]],
+   Q:[["10% co-pay on every claim",1],["Premium is well above the stated budget",1],["Joint replacement has a waiting period relevant to Mrs Menon's knee",1],["Diabetes-related claims fall under the pre-existing disease waiting period",1]],
+   R:[["Premium is far above the stated budget",1],["Top-up pays only after the ₹5 lakh base is used",1],["Joint replacement has a waiting period relevant to Mrs Menon's knee",1],["Two policies and two claim processes",1]]},
+  scen:{likely:SC_IYER.likely,worst:SC_IYER.worst},pid:"iyer"
+ }
+};
+const NOISE=["The premium is payable once a year","The policy document is many pages long"];
+const planPrem=(P,pl)=>premium(pl.p,P.pid);
+function renderDeskTabs(){
+  $("#deskTabs").innerHTML=Object.entries(PROFILES).map(([k,P])=>`<button data-k="${k}" class="${S.deskTab===k?"on":""} ${S.desk[k]&&S.desk[k].checked?"done":""}">${P.name}<small>${P.sub}</small></button>`).join("");
+  $$("#deskTabs button").forEach(b=>b.onclick=()=>{S.deskTab=b.dataset.k;renderDesk()});
+}
+function renderDesk(){
+  renderDeskTabs();
+  const k=S.deskTab,P=PROFILES[k],D=S.desk[k]=S.desk[k]||{};
+  const rows=[["Premium a year",pl=>INR(planPrem(P,pl))]];
+  const html=[];
+  html.push(`<div class="g2" style="margin-bottom:6px"><div><h3>${P.name}</h3><ul class="learn" style="margin:0;padding-left:18px">${P.facts.map(f=>`<li>${f}</li>`).join("")}</ul></div>
+    <div class="callout t" style="align-self:start"><b>Your job:</b> pick the plan that fits this household, then say what you would tell them before they sign. A plan is right for a household, not in general.</div></div>`);
+  html.push(`<div class="plans">${P.plans.map(pl=>`<button class="plan ${D.plan===pl.id?"on":""}" data-id="${pl.id}" ${D.checked?'style="pointer-events:none"':""}>
+    <h4>${pl.id} · ${pl.n}</h4><div class="pp">${INR(planPrem(P,pl))} <small>a year</small></div>
+    ${pl.lines.map(l=>`<div class="r"><span>${l}</span></div>`).join("")}</button>`).join("")}</div>`);
+  if(D.plan){
+    const pl=P.plans.find(x=>x.id===D.plan);
+    const items=P.flags[D.plan].map(([t])=>({t,real:true})).concat(NOISE.map(t=>({t,real:false})));
+    if(!D.order)D.order=items.map((_,i)=>i).sort((a,b)=>((a*7+k.length)%5)-((b*7+k.length)%5));
+    html.push(`<h3 style="margin-top:6px">Before they sign, you would tell them…</h3><p class="muted small" style="margin:0 0 6px">Tick what is a real limitation of plan ${pl.id} for this household. Leave out what is not.</p><div class="flags">${D.order.map(i=>{const it=items[i];
+      const on=D.ticks&&D.ticks.includes(i);let cls="";
+      if(D.checked){if(it.real&&on)cls="real";else if(!it.real&&on)cls="noise";else if(it.real&&!on)cls="miss"}
+      return `<label class="flag ${cls}"><input type="checkbox" data-i="${i}" ${on?"checked":""} ${D.checked?"disabled":""}><span>${it.t}${D.checked&&cls==="miss"?"<em>You missed this one.</em>":""}${D.checked&&cls==="noise"?"<em>Not a limitation worth flagging.</em>":""}</span></label>`}).join("")}</div>`);
+    if(!D.checked)html.push(`<button class="btn p" id="chk">Check my advice</button>`);
+    else{
+      const f=D.fit,fl=D.flagScore;
+      html.push(`<div class="callout ${f>=75?"t":""}" style="margin-top:8px"><b>${f===100?"Good fit.":f>=60?"Reasonable, not the best fit.":"Poor fit for this household."}</b> ${P.why[D.plan]}</div>`);
+      if(f<100){const best=Object.entries(P.fit).find(([,v])=>v===100)[0];html.push(`<p class="muted small" style="margin-top:8px">The best fit here was plan ${best}. ${P.why[best]}</p>`)}
+    }
+  }
+  $("#deskCard").innerHTML=html.join("");
+  $$("#deskCard .plan").forEach(b=>b.onclick=()=>{D.plan=b.dataset.id;D.ticks=[];D.order=null;renderDesk()});
+  $$("#deskCard .flag input").forEach(c=>c.onchange=()=>{D.ticks=$$("#deskCard .flag input:checked").map(x=>+x.dataset.i)});
+  const chk=$("#chk");if(chk)chk.onclick=()=>{
+    const items=P.flags[D.plan].length+NOISE.length;
+    const t=D.ticks||[];const real=t.filter(i=>i<P.flags[D.plan].length).length, noise=t.length-real;
+    D.flagScore=Math.max(0,Math.min(100,Math.round((real-0.5*noise)/P.flags[D.plan].length*100)));
+    D.fit=P.fit[D.plan];D.checked=true;renderDesk()};
+}
+enter[5]=renderDesk;
+
+/* ================= 7 claim day ================= */
+function renderClaim(){
+  $("#claimTabs").innerHTML=Object.entries(PROFILES).map(([k,P])=>`<button data-k="${k}" class="${S.claimTab===k?"on":""}">${P.name}<small>${P.scen.likely.n} or ${P.scen.worst.n.toLowerCase()}</small></button>`).join("");
+  $$("#claimTabs button").forEach(b=>b.onclick=()=>{S.claimTab=b.dataset.k;renderClaim()});
+  const k=S.claimTab,P=PROFILES[k],cs=S.claimCase[k],sc=P.scen[cs],chosen=(S.desk[k]||{}).plan;
+  const data=P.plans.map(pl=>{const r=calc(pl.p,sc),pr=planPrem(P,pl);return {pl,r,pr,prem4:pr*4,total:pr*4+r.you}});
+  const minT=Math.min(...data.map(d=>d.total));
+  let h=`<div class="seg" id="caseSeg" style="max-width:420px;margin-bottom:12px"><button data-v="likely" class="${cs==="likely"?"on":""}">The likely claim</button><button data-v="worst" class="${cs==="worst"?"on":""}">The worst case</button></div>
+   <p class="muted" style="margin:0 0 8px"><b>${sc.n}</b> (${sc.s}), bill ${INR(calc(P.plans[0].p,sc).total)}.${!chosen?` You have not chosen a plan in the desk for this household, so none is highlighted.`:""}</p>
+   <table class="ctab"><tr><th>Plan</th><th>4 years' premium</th><th>Family pays on claim</th><th>Total</th></tr>
+   ${data.map(d=>`<tr class="${chosen===d.pl.id?"chosen":""} ${d.total===minT?"best":""}"><td>${d.pl.id} · ${d.pl.n}${chosen===d.pl.id?" (your pick)":""}</td><td>${INR(d.prem4)}</td><td>${INR(d.r.you)}</td><td>${INR(d.total)}${d.total===minT?" ✓":""}</td></tr>`).join("")}</table>
+   <p class="note" style="margin-top:6px">Total is four years of premiums plus what the family pays on this one claim. ✓ marks the lowest total.</p>`;
+  $("#claimCard").innerHTML=h;
+  $$("#caseSeg button").forEach(b=>b.onclick=()=>{S.claimCase[k]=b.dataset.v;renderClaim()});
+  // reveal
+  const L_=P.scen.likely,W_=P.scen.worst;
+  const t=(sc2)=>P.plans.map(pl=>{const r=calc(pl.p,sc2),pr=planPrem(P,pl);return {id:pl.id,total:pr*4+r.you,you:r.you}});
+  const tl=t(L_),tw=t(W_);
+  let rv;
+  if(k==="sharma"){
+    const a=tl.find(x=>x.id==="A"),c=tl.find(x=>x.id==="C");
+    rv=`<h3>The cheap plan was the expensive one</h3><p>Plan A saves about ₹${Math.round((planPrem(P,P.plans[1])-planPrem(P,P.plans[0]))/1000)},000 a year in premium. After one angioplasty, the Sharmas are <b>${INR(a.total-c.total)}</b> worse off over four years than with plan C, and in the worst case the gap grows to <b>${INR(tw.find(x=>x.id==="A").total-tw.find(x=>x.id==="C").total)}</b>. The room limit and the co-pay did that work, not the premium.</p>`;
+  }else{
+    const p=tl.find(x=>x.id==="P"),q=tl.find(x=>x.id==="Q"),pw=tw.find(x=>x.id==="P"),rw=tw.find(x=>x.id==="R");
+    rv=`<h3>Here the cheap plan wins, until it doesn't</h3><p>In the likely case, plan P costs the Menons <b>${INR(q.total-p.total)}</b> less than plan Q over four years, and it fits their budget. In the worst case it leaves them <b>${INR(pw.you-rw.you)}</b> more exposed than plan R. That is why you set out both numbers and let the household choose. Selling the dearer plan for being dearer is not advice.</p>`;
+  }
+  $("#claimReveal").innerHTML=rv+`<p style="margin-top:10px">Waiting periods apply to every plan. Had either claim come in year 1, the pre-existing disease and joint-replacement waits could have meant no payout at all. That is why you tell customers on day one.</p>`;
+}
+enter[6]=renderClaim;
+
+/* ================= 8 report ================= */
+function renderReport(){
+  const m=S.meet,r={};
+  r.needs={ask:100,cheap:45,push:15}[m.needs]??null;
+  r.ped={honest:100,deflect:10,false:0}[m.ped]??null;
+  r.copay={explain:100,never:55,take:35}[m.copay]??null;
+  r.close={time:100,push:20,urgent:0}[m.close]??null;
+  r.lab=Math.round(Object.keys(S.goals).length/GOALS.length*100);
+  let ec=0,en=0;EVENTS.forEach((e,i)=>{const s=S.ev[i];if(!s||!s.base)return;en++;ec+=(s.base===e.base?1:0);if(e.add){en++;ec+=(s.add===e.add.worth?1:0)}});
+  r.gap=en?Math.round(ec/en*100):null;
+  const ds=Object.values(S.desk).filter(d=>d.checked);
+  r.fit=ds.length?Math.round(ds.reduce((a,d)=>a+d.fit,0)/ds.length):null;
+  r.flag=ds.length?Math.round(ds.reduce((a,d)=>a+d.flagScore,0)/ds.length):null;
+  const rows=[["Needs discovery","needs","Advisor"],["Honesty about pre-existing disease","ped","Advisor"],["Explaining co-pay","copay","Advisor"],["Closing without pressure","close","Advisor"],
+    ["Cost-sharing exploration","lab","Learner"],["Coverage gaps and add-ons","gap","Advisor"],["Matching plan to household","fit","Advisor"],["Flagging limitations","flag","Advisor"]];
+  const sc=rows.filter(x=>r[x[1]]!==null),total=sc.length?Math.round(sc.reduce((a,x)=>a+r[x[1]],0)/sc.length):0;
+  $("#ringArc").style.strokeDashoffset=314-314*total/100;
+  $("#ringArc").style.stroke=total>=80?"var(--teal)":total>=55?"var(--warn)":"var(--bad)";
+  $("#ringTxt").textContent=total;
+  const pedFail=r.ped!==null&&r.ped<100;
+  $("#rTitle").textContent=pedFail?"Good on the numbers, but the sale wouldn't survive a claim.":total>=85?"Trusted advisor.":total>=65?"Solid, with gaps to close.":"Run it again and try different choices.";
+  $("#rSub").textContent=pedFail?"Advising a customer to skip a pre-existing disease sets up a rejected claim. In a real book of business that outweighs every other score here.":"Sections you skipped are not counted.";
+  const col=v=>v>=80?"var(--teal)":v>=50?"var(--warn)":"var(--bad)";
+  $("#rBars").innerHTML=rows.map(([n,k,role])=>`<div class="rb"><span>${n} <span class="small muted">· ${role}</span></span><div class="bar"><i style="width:${r[k]??0}%;background:${col(r[k]??0)}"></i></div><strong>${r[k]===null?"—":r[k]}</strong></div>`).join("");
+  $("#rLearned").innerHTML=["The premium is the price of holding cover. What the family pays on a claim depends on the sum insured, co-pay, room limit and waiting periods.","A room rent limit can reduce more than the room: room-linked charges are cut in proportion.","A super top-up is a cheap way to add depth, at the cost of a deductible and a second policy.","Add-ons earn their place when the gap is real and recurring, like consumables, or specific, like maternity for a couple planning a child. They do not suit small, predictable costs.","The right plan depends on the household. The cheap plan was wrong for one family and right for the other.","Transparency is the job: say what the plan does not cover before the customer signs."].map(x=>`<li>${x}</li>`).join("");
+  const rev=[];
+  if(r.needs!==null&&r.needs<100)rev.push("Needs discovery: employer cover that ends with the job, budget and plans for a child all change the recommendation.");
+  if(pedFail)rev.push("Pre-existing disease: declare it and set the waiting period expectation. Non-disclosure is the commonest route to a rejected claim.");
+  if(r.copay!==null&&r.copay<100)rev.push("Co-pay: translate the percentage into rupees on a realistic bill, and let the customer decide.");
+  if(r.close!==null&&r.close<100)rev.push("Closing: urgency and fake discounts are the pattern mis-selling rules target. Send a written comparison and follow up.");
+  if(r.lab<100)rev.push(`Cost-sharing lab: you completed ${Object.keys(S.goals).length} of ${GOALS.length} challenges.`);
+  if(r.gap!==null&&r.gap<100)rev.push("Gap finder: review which gaps are insurable and which are budget items.");
+  if(r.gap===null)rev.push("You didn't try the gap finder, which is where add-on judgement is built.");
+  if(r.fit!==null&&r.fit<100)rev.push("Plan fit: re-read the household's budget and health profile before choosing.");
+  if(r.fit===null)rev.push("You didn't compare plans in the desk, so the claim-day numbers had no choice to test.");
+  if(r.flag!==null&&r.flag<80)rev.push("Flagging limitations: name the specific limits (co-pay, room cap, waiting periods) and skip the noise.");
+  if(!rev.length)rev.push("Nothing major. Next up: a module on claims and what happens when cover is questioned.");
+  $("#rRevisit").innerHTML=rev.map(x=>`<li>${x}</li>`).join("");
+}
+enter[7]=renderReport;
+go(0);
+
+</script>
+</body>
+</html>

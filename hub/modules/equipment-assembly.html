@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKILLR LENS — Build It Right</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#0f766e; --teal-d:#0a4f4a; --teal-l:#e3f1ef; --teal-m:#9fd1ca;
+  --org:#c2501a; --org-l:#fbeadf;
+  --ink:#142321; --muted:#5f6b69; --line:#e2e6e3; --bg:#f6f5f1; --card:#fff;
+  --good:#2f7d57; --good-l:#e4f3ea; --warn:#b7791f; --warn-l:#fbf1dc; --bad:#b23b3b; --bad-l:#f8e3e3;
+  --r:14px; --sh:0 6px 24px rgba(20,35,33,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{margin:0;line-height:1.2}
+.display{font-family:Fraunces,Georgia,serif;font-weight:700;letter-spacing:-.01em}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+
+.top{position:sticky;top:0;z-index:20;height:62px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 22px}
+.brand{font-weight:800;letter-spacing:.1em;color:var(--teal-d);font-size:17px;white-space:nowrap}
+.brand b{color:var(--org)}
+.brand small{font-weight:500;letter-spacing:.04em;color:var(--muted);margin-left:8px;font-size:13px}
+.modtitle{font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp{flex:1}
+.pbar{width:180px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--org));width:0;transition:width .4s}
+.ghost{background:none;border:1px solid var(--line);border-radius:9px;padding:7px 12px;font-size:13px;font-weight:600}
+.ghost:hover{border-color:var(--teal);color:var(--teal)}
+
+.layout{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 62px)}
+.rail{border-right:1px solid var(--line);background:#fbfbf9;padding:22px 14px;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto}
+.rail h4{margin:0 8px 12px;font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.rail button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 8px;margin-bottom:2px}
+.rail button:hover{background:#f0f2ef}
+.rail button.on{background:var(--teal-l)}
+.rail .n{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--muted);background:#fff}
+.rail button.done .n{background:var(--teal);border-color:var(--teal);color:#fff}
+.rail button.on .n{border-color:var(--teal);color:var(--teal)}
+.rail .lbl{font-size:13.5px;font-weight:600;line-height:1.2}
+.rail .lbl small{display:block;font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.stage{padding:34px 40px 120px;max-width:1220px;width:100%;margin:0 auto}
+.sec{display:none;animation:fade .35s ease}
+.sec.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--org);text-transform:uppercase;margin-bottom:10px}
+.sec>h1{font-size:36px;margin-bottom:10px}
+.lede{color:var(--muted);font-size:17px;max-width:800px;margin:0 0 26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:22px}
+.card h3{font-size:17px;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g-wide{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;align-items:start}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+.note{font-size:12px;color:var(--muted);margin-top:18px;line-height:1.45}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--teal-l);color:var(--teal-d)}
+.pill.o{background:var(--org-l);color:var(--org)}
+.pill.bad{background:var(--bad-l);color:var(--bad)}
+.pill.good{background:var(--good-l);color:var(--good)}
+.pill.warn{background:var(--warn-l);color:var(--warn)}
+.callout{border-left:4px solid var(--org);background:var(--org-l);padding:14px 16px;border-radius:0 12px 12px 0;font-size:14.5px}
+.callout.t{border-color:var(--teal);background:var(--teal-l)}
+.callout.b{border-color:var(--bad);background:var(--bad-l)}
+.lbl-cap{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+
+.bnav{position:fixed;bottom:0;left:250px;right:0;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:12px 40px;z-index:15}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:700;font-size:14px}
+.btn.p{background:var(--teal);color:#fff}.btn.p:hover{background:var(--teal-d)}
+.btn.s{background:#eceee9}.btn.s:hover{background:#e2e5df}
+.btn.o{background:var(--org);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.hint{font-size:13px;color:var(--muted)}
+
+/* why */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.tcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.tcard b{display:block;font-size:15px;margin:6px 0 4px}
+.tcard p{margin:0;font-size:13.5px;color:var(--muted)}
+.tcard .ic{font-size:24px}
+
+/* video */
+.video{position:relative;padding-top:56.25%;border-radius:var(--r);overflow:hidden;background:#0d1b1a}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vempty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#cfdad8;padding:30px}
+.vempty b{display:block;color:#fff;font-size:18px;margin-bottom:6px}
+.vurl{display:flex;gap:8px;margin-top:12px}
+.vurl input{flex:1;border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:#fff}
+.watch-list{list-style:none;padding:0;margin:0}
+.watch-list li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.watch-list li:last-child{border:0}
+.watch-list input{accent-color:var(--teal);width:18px;height:18px;flex:none;margin-top:2px}
+
+/* drawing */
+.draw{width:100%;height:auto;display:block;background:#f3f5f2;border-radius:12px}
+.pt{cursor:pointer;transition:opacity .4s}
+.pt:hover .hl,.pt.on .hl{stroke:var(--org);stroke-width:3.5}
+.ghostpart{opacity:.12}
+.newpart{animation:pop .6s ease}
+@keyframes pop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.plist{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.plist button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 11px;font-size:12.5px;font-weight:600}
+.plist button.on{background:var(--org);border-color:var(--org);color:#fff}
+.plist button.seen{border-color:var(--teal-m)}
+
+/* build */
+.bstat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.bs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff}
+.bs small{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
+.bs b{font-family:"JetBrains Mono",monospace;font-size:20px}
+.steps{display:flex;gap:4px;margin:12px 0 0}
+.steps i{flex:1;height:6px;border-radius:4px;background:#e6e9e5}
+.steps i.done{background:var(--teal)}
+.steps i.cur{background:var(--org)}
+.sop{background:#fffdf6;border:1px solid #eadfb8;border-radius:12px;padding:14px 16px;font-size:13.5px;margin-bottom:14px}
+.sop .lbl-cap{color:#8a6d1a}
+.sop ul{margin:6px 0 0;padding-left:18px}
+.sop li{margin-bottom:3px}
+.q{margin-bottom:16px}
+.q>b{display:block;font-size:14px;margin-bottom:8px}
+.opts{display:grid;gap:7px}
+.opt{text-align:left;background:#fff;border:2px solid var(--line);border-radius:11px;padding:10px 12px;font-size:13.5px;display:flex;gap:10px;align-items:flex-start}
+.opt:hover{border-color:var(--teal-m)}
+.opt.on{border-color:var(--teal);background:var(--teal-l)}
+.opt .mk{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #c3cbc8;margin-top:1px}
+.opt.on .mk{border-color:var(--teal);background:radial-gradient(var(--teal) 45%,transparent 50%)}
+.opt.multi .mk{border-radius:5px}
+.opt.multi.on .mk{background:var(--teal)}
+.opt small{display:block;color:var(--muted);font-size:12px}
+.opt:disabled{opacity:.45;cursor:not-allowed}
+.slid{display:flex;gap:12px;align-items:center}
+.slid input{flex:1;accent-color:var(--teal)}
+.slid b{font-family:"JetBrains Mono",monospace;min-width:90px;text-align:right;font-size:16px}
+input[type=range]{accent-color:var(--teal)}
+.bolts{width:220px;height:220px;display:block;margin:0 auto}
+.bolt{cursor:pointer}
+.fb{padding:12px 14px;border-radius:12px;font-size:13.5px;margin-top:10px}
+.fb.ok{background:var(--good-l);color:#1d5c3e}
+.fb.err{background:var(--bad-l);color:var(--bad)}
+.fb.neu{background:#f0f2ef;color:var(--muted)}
+.log{display:grid;gap:0;max-height:260px;overflow:auto}
+.log div{display:flex;gap:10px;font-size:12.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.log span:first-child{flex:none;width:52px;color:var(--muted);font-weight:700}
+
+/* commissioning */
+.chk{display:flex;gap:10px;align-items:center;padding:9px 11px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer;font-size:13.5px;background:#fff}
+.chk input{width:17px;height:17px;accent-color:var(--teal)}
+.runbar{height:12px;border-radius:8px;background:#e6e9e5;overflow:hidden;margin:14px 0}
+.runbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--org));transition:width 2.6s linear}
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gg{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfbf9}
+.gg small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted)}
+.gg b{font-family:"JetBrains Mono",monospace;font-size:20px}
+.gg.bad{border-color:var(--bad);background:var(--bad-l)}.gg.bad b{color:var(--bad)}
+.gg.ok{border-color:var(--good);background:var(--good-l)}.gg.ok b{color:var(--good)}
+.verdict{font-family:Fraunces,serif;font-size:30px;font-weight:700}
+.find{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.find:last-child{border:0}
+.find .ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800}
+.find b{display:block}
+
+/* fix it */
+.ip{cursor:pointer}
+.ip circle{transition:.2s}
+.ip:hover circle{r:15}
+.insp{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;background:#fff}
+.insp.sel{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-l)}
+.insp .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.insp .row button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:700}
+.insp .row button.on{border-color:var(--teal);background:var(--teal);color:#fff}
+.insp .row button.on.d{border-color:var(--bad);background:var(--bad)}
+.insp select{margin-top:8px;width:100%;border:1px solid var(--line);border-radius:9px;padding:8px;background:#fff;font-size:13px}
+.insp.right{border-color:var(--good);background:var(--good-l)}
+.insp.wrong{border-color:var(--bad);background:var(--bad-l)}
+.insp .why{display:none;font-size:12.5px;margin-top:8px}
+.insp.right .why,.insp.wrong .why{display:block}
+
+/* report */
+.rhead{display:flex;gap:26px;align-items:center}
+.ring{width:150px;height:150px;flex:none}
+.rbars{display:grid;gap:11px}
+.rb{display:grid;grid-template-columns:240px 1fr 40px;gap:12px;align-items:center;font-size:13.5px}
+.rb .bar{height:9px;background:#eef0ed;border-radius:9px;overflow:hidden}
+.rb .bar i{display:block;height:100%;border-radius:9px;transition:width .6s}
+.learn li{margin-bottom:6px;font-size:14px}
+
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .rail{display:none}
+  .bnav{left:0;padding:12px 16px}
+  .stage{padding:24px 16px 110px}
+  .g2,.g-wide,.trio{grid-template-columns:1fr}
+  .gauges{grid-template-columns:1fr 1fr}
+  .pbar,.modtitle{display:none}
+  .rhead{flex-direction:column;align-items:flex-start}
+  .rb{grid-template-columns:130px 1fr 36px}
+  .sec>h1{font-size:28px}
+}
+.vurl,#vnote{display:none!important}
+@media(max-width:560px){.bk-l{display:none}.brand small{display:none}.top{gap:10px;padding:0 14px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">SKILL<b>R</b><small>LENS</small></div>
+  <a class="ghost backhub" href="../index.html" style="text-decoration:none;white-space:nowrap">&larr;<span class="bk-l"> All simulations</span></a>
+  <div class="modtitle">Build It Right · Industrial equipment assembly</div>
+  <div class="sp"></div>
+  <div class="pbar"><i id="pbar"></i></div>
+  <button class="ghost" id="resetBtn">Reset demo</button>
+</header>
+
+<div class="layout">
+  <nav class="rail" id="rail"><h4>MODULE · 7 SECTIONS</h4></nav>
+  <main class="stage" id="stage">
+
+    <!-- 1 WHY -->
+    <section class="sec" data-t="Why assembly matters" data-k="Context">
+      <span class="kicker">01 · Context</span>
+      <h1 class="display">A machine is only as reliable as the last person who built it.</h1>
+      <p class="lede">Reliability engineers have a name for failures that happen soon after a machine has been worked on: infant mortality. A bearing hammered into place, a seal lubricated with the wrong grease, a guard left off "just for the test run". None of these look wrong on the bench. All of them show up later, on the line, at the worst time.</p>
+      <div class="trio">
+        <div class="tcard"><span class="ic">🎯</span><b>Accuracy</b><p>The right part, the right way round, to the right specification. A torque value or a clearance that's slightly off can halve a component's life.</p></div>
+        <div class="tcard"><span class="ic">🦺</span><b>Safety</b><p>Heated bearings, stored energy, rotating couplings. Assembly is hands-on work close to things that burn, crush and catch.</p></div>
+        <div class="tcard"><span class="ic">⏱</span><b>Time</b><p>Shortcuts feel faster. Rework after a failed test run is always slower than doing it right the first time.</p></div>
+      </div>
+      <div class="callout"><b>What you'll do:</b> rebuild the cooling-water pump P-101 after its bearing failed. You'll choose parts, methods and settings at each step. Some mistakes show up immediately. Others stay hidden until the test run, just as they would on a real shop floor. Then you'll inspect a pump someone else built and find what they got wrong.</div>
+    </section>
+
+    <!-- 2 WATCH -->
+    <section class="sec" data-t="Watch" data-k="Video">
+      <span class="kicker">02 · Watch</span>
+      <h1 class="display">See a pump rebuild done properly</h1>
+      <p class="lede">Watch a technician rebuild a pump's rotating assembly. Keep the three questions on the right in mind.</p>
+      <div class="g-wide">
+        <div>
+          <div class="video" id="videoBox"></div>
+          <div class="vurl"><input id="vurl" placeholder="Paste a YouTube link"><button class="btn s" id="vset">Load</button></div>
+                  </div>
+        <div class="card">
+          <h3>Watch for</h3>
+          <ul class="watch-list">
+            <li><input type="checkbox"><span>How is the bearing fitted to the shaft, and what is never used to hit it?</span></li>
+            <li><input type="checkbox"><span>What does the technician measure, rather than judge by eye?</span></li>
+            <li><input type="checkbox"><span>What gets checked before the pump is allowed to run?</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 PARTS -->
+    <section class="sec" data-t="Know the parts" data-k="Explainer">
+      <span class="kicker">03 · Explainer</span>
+      <h1 class="display">Inside the pump you're about to build</h1>
+      <p class="lede">An end-suction centrifugal pump, shown in cross-section. Tap each part to see what it does and the assembly mistake that most often ruins it.</p>
+      <div class="g-wide">
+        <div class="card"><svg class="draw" id="xdraw" viewBox="0 0 760 300"></svg><div class="plist" id="plist"></div></div>
+        <div class="card" id="pinfo"></div>
+      </div>
+    </section>
+
+    <!-- 4 BUILD -->
+    <section class="sec" data-t="Assemble" data-k="Simulation">
+      <span class="kicker">04 · Simulation · You are the fitter</span>
+      <h1 class="display">Rebuild P-101</h1>
+      <p class="lede">Ten steps. Read the work instruction, choose parts, methods and settings, and confirm each step. Some mistakes are caught on the spot. Others won't show until the test run.</p>
+      <div class="g-wide">
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="bstat">
+              <div class="bs"><small>STEP</small><b id="bStep">1 / 10</b></div>
+              <div class="bs"><small>SHOP TIME</small><b id="bTime">0 min</b></div>
+              <div class="bs"><small>SCRAP COST</small><b id="bScrap">₹0</b></div>
+            </div>
+            <svg class="draw" id="bdraw" viewBox="0 0 760 300"></svg>
+            <div class="steps" id="bSteps"></div>
+          </div>
+          <div class="card"><h3>Job log</h3><div class="log" id="bLog"></div></div>
+        </div>
+        <div class="card" id="bPanel"></div>
+      </div>
+    </section>
+
+    <!-- 5 COMMISSION -->
+    <section class="sec" data-t="Test run" data-k="Consequence">
+      <span class="kicker">05 · Consequence · Commissioning</span>
+      <h1 class="display">Moment of truth: the test run</h1>
+      <p class="lede">Before you start the pump, work through the pre-start checks. Then run it and see how your build performs.</p>
+      <div class="g-wide">
+        <div class="card" id="runCard"></div>
+        <div class="card" id="preCard"></div>
+      </div>
+    </section>
+
+    <!-- 6 FIX IT -->
+    <section class="sec" data-t="Fix someone else's" data-k="Simulation">
+      <span class="kicker">06 · Simulation · You are the inspector</span>
+      <h1 class="display">The night shift rebuilt P-102. Would you sign it off?</h1>
+      <p class="lede">Inspect each of the eight points. Mark each one OK or defective, and choose the correct fix for each defect. Then submit your inspection.</p>
+      <div class="g-wide">
+        <div class="card"><svg class="draw" id="fdraw" viewBox="0 0 760 300"></svg><p class="small muted" style="margin:10px 0 0">Tap a numbered point, or pick from the list.</p></div>
+        <div>
+          <div id="fList"></div>
+          <button class="btn o" id="fSubmit" style="width:100%;margin-top:6px">Submit inspection</button>
+          <div id="fRes"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 REPORT -->
+    <section class="sec" data-t="Your report" data-k="Report">
+      <span class="kicker">07 · Report</span>
+      <h1 class="display">Your assembly performance</h1>
+      <p class="lede">Scored on accuracy, safety and time, plus how well you caught someone else's mistakes.</p>
+      <div class="card" style="margin-bottom:18px">
+        <div class="rhead">
+          <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#eef0ed" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="var(--teal)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1s"/><text id="ringTxt" x="60" y="66" text-anchor="middle" font-family="Fraunces,serif" font-size="30" font-weight="700" fill="var(--ink)">0</text></svg>
+          <div style="flex:1;width:100%">
+            <h3 id="rTitle" style="font-family:Fraunces,serif;font-size:24px"></h3>
+            <p class="muted" id="rSub" style="margin:4px 0 16px"></p>
+            <div class="rbars" id="rBars"></div>
+          </div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card"><h3>What you learned</h3><ul class="learn" id="rLearned"></ul></div>
+        <div class="card"><h3>Worth revisiting</h3><ul class="learn" id="rRevisit"></ul></div>
+      </div>
+      <p class="note">A learning simulation. Specifications (torques, clearances, temperatures) are representative values for teaching. Always follow the manufacturer's manual and your site's work instructions.</p>
+    </section>
+
+  </main>
+</div>
+
+<div class="bnav">
+  <button class="btn s" id="back">← Back</button>
+  <span class="hint" id="navHint"></span>
+  <button class="btn p" id="next">Continue →</button>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------------- nav ---------------- */
+const S={cur:0,visited:new Set([0]),seenParts:new Set(),
+  build:{step:0,ans:{},time:0,scrap:0,latent:[],safety:[],errors:[],devs:[],log:[],done:false},
+  pre:new Set(),run:null,fix:{sel:null,ans:{},done:false}};
+const secs=$$(".sec"),enter={};
+secs.forEach((s,i)=>{const b=document.createElement("button");b.innerHTML=`<span class="n">${i+1}</span><span class="lbl">${s.dataset.t}<small>${s.dataset.k}</small></span>`;b.onclick=()=>go(i);$("#rail").appendChild(b)});
+function go(i){
+  i=clamp(i,0,secs.length-1);S.cur=i;S.visited.add(i);
+  secs.forEach((s,j)=>s.classList.toggle("on",j===i));
+  $$(".rail button").forEach((b,j)=>{b.classList.toggle("on",j===i);b.classList.toggle("done",S.visited.has(j)&&j!==i)});
+  $("#pbar").style.width=((i+1)/secs.length*100)+"%";
+  $("#back").disabled=i===0;
+  $("#next").textContent=i===secs.length-1?"Start over ↺":"Continue →";
+  $("#navHint").textContent=`${i+1} / ${secs.length} · ${secs[i].dataset.t}`;
+  window.scrollTo({top:0}); if(enter[i]) enter[i]();
+}
+$("#back").onclick=()=>go(S.cur-1);
+$("#next").onclick=()=>S.cur===secs.length-1?location.reload():go(S.cur+1);
+$("#resetBtn").onclick=()=>location.reload();
+document.addEventListener("keydown",e=>{if(["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName))return;if(e.key==="ArrowRight")go(S.cur+1);if(e.key==="ArrowLeft")go(S.cur-1)});
+
+/* ---------------- video ---------------- */
+function ytId(u){if(!u)return null;const m=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(u.trim())?u.trim():null)}
+function loadVideo(u){const id=ytId(u);$("#videoBox").innerHTML=id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1" title="Module video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`:`<div class="vempty"><div><b>🎬 Walkthrough video</b>Walkthrough video coming soon.</div></div>`}
+loadVideo(new URLSearchParams(location.search).get("video")||store.get("lens_asm_video")||"https://www.youtube.com/watch?v=Ui9r7C7QG2U");
+$("#vset").onclick=()=>{const u=$("#vurl").value.trim();if(!ytId(u)){$("#vurl").style.borderColor="var(--bad)";return}$("#vurl").style.borderColor="";store.set("lens_asm_video",u);loadVideo(u)};
+
+/* ---------------- drawing ---------------- */
+const PARTS={
+  shaft:{n:"Shaft",d:"Carries the impeller and transmits torque from the motor. Bearing seats are ground to a precise diameter for an interference fit.",m:"Polishing bearing seats with emery cloth. It removes metal, loosens the fit and lets the bearing creep."},
+  brgT:{n:"Thrust bearings (pair)",d:"A matched pair of angular-contact bearings carries the impeller's axial thrust as well as radial load.",m:"Fitting them the wrong way round, or swapping in a deep-groove bearing because it was on the shelf."},
+  brgR:{n:"Radial bearing",d:"Supports the shaft at the coupling end and carries radial load only.",m:"Driving it on with a hammer. The shock dents the raceways (brinelling) before the pump ever runs."},
+  frame:{n:"Bearing frame",d:"Houses the bearings and the lubricant. The vent and the sight glass sit on the frame.",m:"Wrong oil level, or leaving the shipping cap on the vent."},
+  cover:{n:"Bearing covers & lip seals",d:"Keep lubricant in and dirt out. The sealing lip must face the lubricant it holds back.",m:"Fitting a lip seal backwards, or reusing an old one."},
+  mseal:{n:"Mechanical seal",d:"Stops the pumped liquid escaping along the shaft. Two lapped faces run against each other on a film of liquid only microns thick.",m:"Touching or greasing the faces, or forgetting to remove the setting clips before start-up."},
+  imp:{n:"Impeller",d:"Spins the liquid outward to create flow and pressure. Held by a key and an impeller nut torqued to specification.",m:"Under- or over-torquing the nut, or setting the axial clearance by eye."},
+  casing:{n:"Casing & gasket",d:"Contains the pressure. The joint relies on a new gasket and evenly torqued bolts.",m:"Reusing the gasket, or tightening bolts round the circle instead of in a star pattern."},
+  coup:{n:"Coupling & guard",d:"Connects motor to pump and must be aligned precisely. The guard covers the rotating coupling.",m:"Aligning with a straightedge, or running the test without the guard."},
+  motor:{n:"Motor",d:"Drives the pump. Its shaft must line up with the pump shaft within hundredths of a millimetre.",m:"Assuming that bolting it down puts it in line."}
+};
+function drawPump(o={}){ // o.show: set of parts; o.sel: highlighted; o.flag: {part:true}; o.click: class
+  const sh=k=>!o.show||o.show.has(k);
+  const cls=k=>`class="pt ${o.sel===k?"on":""} ${sh(k)?"":"ghostpart"} ${o.fresh===k?"newpart":""}" data-k="${k}"`;
+  const fl=k=>o.flag&&o.flag[k]?`<circle cx="${o.flag[k][0]}" cy="${o.flag[k][1]}" r="12" fill="#b23b3b"/><text x="${o.flag[k][0]}" y="${o.flag[k][1]+4}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">!</text>`:"";
+  return `
+  <rect x="0" y="252" width="760" height="48" fill="#dfe3dd"/><rect x="20" y="236" width="720" height="16" fill="#a7b2ae"/>
+  <g ${cls("motor")}><rect class="hl" x="20" y="92" width="150" height="132" rx="14" fill="#5b7a76" stroke="#3d4f4c" stroke-width="2"/>${[0,1,2,3,4].map(i=>`<line x1="${40+i*26}" y1="98" x2="${40+i*26}" y2="218" stroke="#4a6662" stroke-width="5"/>`).join("")}<text x="95" y="164" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">MOTOR</text></g>
+  <g ${cls("frame")}><path class="hl" d="M240,100 h232 v110 h-232 z" fill="#c9d1ce" fill-opacity=".55" stroke="#6f7f7b" stroke-width="2"/><rect x="330" y="88" width="16" height="14" fill="#6f7f7b"/><circle cx="400" cy="214" r="7" fill="#9fd1ca" stroke="#3d4f4c"/><text x="356" y="232" text-anchor="middle" font-size="10" font-weight="700" fill="#5f6b69">BEARING FRAME</text></g>
+  <g ${cls("shaft")}><rect class="hl" x="172" y="147" width="440" height="16" rx="3" fill="#8d9895" stroke="#5f6b69"/></g>
+  <g ${cls("brgR")}><rect class="hl" x="262" y="124" width="26" height="62" rx="4" fill="#e9edeb" stroke="#3d4f4c" stroke-width="2"/><circle cx="275" cy="135" r="5" fill="#3d4f4c"/><circle cx="275" cy="175" r="5" fill="#3d4f4c"/></g>
+  <g ${cls("brgT")}><rect class="hl" x="412" y="124" width="22" height="62" rx="4" fill="#e9edeb" stroke="#3d4f4c" stroke-width="2"/><rect class="hl" x="436" y="124" width="22" height="62" rx="4" fill="#e9edeb" stroke="#3d4f4c" stroke-width="2"/><circle cx="423" cy="135" r="5" fill="#3d4f4c"/><circle cx="447" cy="135" r="5" fill="#3d4f4c"/><circle cx="423" cy="175" r="5" fill="#3d4f4c"/><circle cx="447" cy="175" r="5" fill="#3d4f4c"/></g>
+  <g ${cls("cover")}><rect class="hl" x="244" y="128" width="12" height="54" fill="#e9c46a" stroke="#8a6d1a"/><rect class="hl" x="460" y="128" width="12" height="54" fill="#e9c46a" stroke="#8a6d1a"/></g>
+  <g ${cls("mseal")}><rect class="hl" x="494" y="122" width="38" height="66" rx="5" fill="#a9c1d0" stroke="#2f4f63" stroke-width="2"/><rect x="510" y="122" width="5" height="66" fill="#2f4f63"/></g>
+  <g ${cls("imp")}><path class="hl" d="M566,155 L566,82 Q590,95 600,155 Q590,215 566,228 Z" fill="#8fb3c9" stroke="#2f4f63" stroke-width="2"/><rect x="600" y="147" width="16" height="16" rx="3" fill="#2f4f63"/></g>
+  <g ${cls("casing")}><path class="hl" d="M540,62 Q690,40 700,155 Q690,270 540,248 L540,212 L552,212 L552,98 L540,98 Z" fill="#b9c3c0" fill-opacity=".7" stroke="#3d4f4c" stroke-width="2.5"/><rect x="700" y="138" width="50" height="34" fill="#9aa9a6" stroke="#3d4f4c"/><text x="722" y="128" text-anchor="middle" font-size="10" font-weight="800" fill="#3d4f4c">SUCTION</text>${[70,110,200,240].map(y=>`<circle cx="546" cy="${y}" r="4.5" fill="#3d4f4c"/>`).join("")}</g>
+  <g ${cls("coup")}><rect class="hl" x="176" y="126" width="46" height="58" rx="7" fill="#e9c46a" stroke="#8a6d1a" stroke-width="2"/><line x1="199" y1="126" x2="199" y2="184" stroke="#8a6d1a" stroke-dasharray="4 3"/>${o.guard===false?"":`<rect x="170" y="112" width="58" height="86" rx="6" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="7 4"/>`}</g>
+  ${Object.keys(PARTS).map(fl).join("")}
+  ${o.extra||""}`;
+}
+
+/* ---------------- 3 parts explainer ---------------- */
+let pSel="brgT";
+function renderParts(){
+  $("#xdraw").innerHTML=drawPump({sel:pSel});
+  $$("#xdraw .pt").forEach(g=>g.onclick=()=>{pSel=g.dataset.k;renderParts()});
+  S.seenParts.add(pSel);
+  $("#plist").innerHTML=Object.entries(PARTS).map(([k,v])=>`<button data-k="${k}" class="${k===pSel?"on":""} ${S.seenParts.has(k)?"seen":""}">${v.n}</button>`).join("");
+  $$("#plist button").forEach(b=>b.onclick=()=>{pSel=b.dataset.k;renderParts()});
+  const p=PARTS[pSel];
+  $("#pinfo").innerHTML=`<span class="pill o">Component</span><h3 style="margin-top:10px">${p.n}</h3><p style="margin:0 0 14px;font-size:14.5px">${p.d}</p><div class="callout b" style="font-size:13.5px"><b>Most common assembly mistake:</b> ${p.m}</div><p class="small muted" style="margin:12px 0 0">${S.seenParts.size} of ${Object.keys(PARTS).length} parts explored</p>`;
+}
+renderParts();
+
+/* ---------------- 4 build ---------------- */
+// result codes: ok | dev (procedure deviation, hidden) | latent (hidden quality defect) | imm (caught now, redo) | safety (immediate safety) | lsafety (hidden safety)
+const STEPS=[
+ {t:"Prepare the job",parts:[],sop:["Pump is on the workshop bench after removal from the line.","Motor will be reconnected at step 10.","Workbench must be clean: bearings fail from dirt."],
+  qs:[{id:"prep",type:"multi",label:"Before you start, which of these do you do? (Select all that apply.)",opts:[
+   {v:"loto",t:"Confirm the motor isolator for P-101 is still locked out with your personal lock",min:5,need:"lsafety",key:"noLoto",fb:"Motor isolation not confirmed"},
+   {v:"drain",t:"Confirm the casing is drained and depressurised",min:5,need:"lsafety",key:"noDrain"},
+   {v:"ppe",t:"Safety shoes, safety glasses and cut-resistant gloves",min:2,need:"lsafety",key:"noPPE"},
+   {v:"bench",t:"Clean the bench and lay out parts on a lint-free cloth",min:8,need:"dev",key:"noBench"},
+   {v:"air",t:"Blow the dust off the parts and your overalls with compressed air",min:3,bad:"lsafety",key:"air"}]}]},
+ {t:"Inspect the shaft",parts:["shaft","frame"],sop:["Shaft runout must not exceed 0.05 mm.","Bearing seats: check diameter and condition. Do not dress with abrasives."],
+  qs:[{id:"shaft",type:"pick",label:"How do you check the shaft?",opts:[
+   {v:"dial",t:"Mount between centres and measure runout with a dial indicator",s:"Reading: 0.02 mm. Within limit.",min:15,r:"ok"},
+   {v:"eye",t:"Visual check. It looks straight.",min:2,r:"dev",key:"eyeShaft"},
+   {v:"emery",t:"Polish the bearing seats with emery cloth so the new bearings slide on easily",min:10,r:"latent",key:"emery"}]}]},
+ {t:"Select the bearings",parts:["shaft","frame"],sop:["Parts list: pump end, matched pair of angular-contact bearings (7309 BECBP). Coupling end, deep-groove bearing (6309 C3).","Use new bearings only."],
+  qs:[{id:"brgsel",type:"pick",label:"Which bearings do you take from stores for the pump end?",opts:[
+   {v:"pair",t:"Matched pair of angular-contact bearings, 7309 BECBP",s:"As per the parts list",min:5,r:"ok"},
+   {v:"dg",t:"Two 6309 deep-groove bearings. Same size, already on the shelf.",min:3,r:"latent",key:"wrongBrg"},
+   {v:"reuse",t:"Reuse the old pump-end pair. They spin smoothly by hand.",min:0,r:"latent",key:"reuseBrg"}]}]},
+ {t:"Fit the bearings",parts:["shaft","frame","brgR","brgT"],sop:["Heat bearings with an induction heater to 110 °C maximum.","Slide onto the shaft and hold against the shoulder until cool.","Pump-end pair: back-to-back (O arrangement)."],
+  qs:[{id:"fitm",type:"pick",label:"How do you fit the bearings onto the shaft?",opts:[
+     {v:"ind",t:"Induction heater set to 110 °C",min:20,r:"ok"},
+     {v:"hammer",t:"Tap them on with a hammer and a drift on the outer ring",min:8,r:"imm",key:"hammer",cost:18000,redo:30,fb:"You drove the bearing on through its outer ring. The force went through the rolling elements and dented the raceways (brinelling). The bearing is scrap. Choose again."},
+     {v:"torch",t:"Heat them with a gas torch",min:6,r:"safety",key:"torch",cost:18000,redo:25,fb:"An open flame overheats the bearing unevenly, ruins its hardness and melts the cage. It's also a fire hazard next to the solvent. Supervisor stops the job. The bearing is scrap. Choose again."},
+     {v:"oven",t:"Heat them in the workshop oven at 200 °C to be sure they slide on",min:25,r:"latent",key:"oven"}]},
+   {id:"orient",type:"pick",label:"How do you arrange the pump-end pair?",opts:[
+     {v:"btb",t:"Back-to-back (O arrangement)",min:0,r:"ok"},
+     {v:"ftf",t:"Face-to-face (X arrangement)",min:0,r:"latent",key:"orient"},
+     {v:"tan",t:"Tandem (both facing the same way)",min:0,r:"latent",key:"orient"}]},
+   {id:"glove",type:"pick",label:"How do you handle the heated bearing?",opts:[
+     {v:"heat",t:"Heat-resistant gloves",min:0,r:"ok"},
+     {v:"bare",t:"Bare hands, quickly",min:0,r:"safety",key:"burn",redo:10,fb:"At 110 °C, that's a burn in under a second. First aid, incident report, and someone else finishes the step. Choose again."},
+     {v:"rag",t:"A shop rag",min:0,r:"lsafety",key:"rag"}]}]},
+ {t:"Fit bearing covers and lip seals",parts:["shaft","frame","brgR","brgT","cover"],sop:["Fit new lip seals to both bearing covers.","Lightly oil the seal lip before fitting."],
+  qs:[{id:"lipnew",type:"pick",label:"Which lip seals?",opts:[
+     {v:"new",t:"New lip seals from the rebuild kit",min:6,r:"ok"},
+     {v:"old",t:"The old ones. They're not torn.",min:2,r:"latent",key:"oldLip"}]},
+   {id:"lipdir",type:"pick",label:"Which way does the sealing lip face?",opts:[
+     {v:"in",t:"Towards the bearing, facing the oil it holds back",min:0,r:"ok"},
+     {v:"out",t:"Away from the bearing, facing outward",min:0,r:"latent",key:"lipOut"}]}]},
+ {t:"Install the mechanical seal",parts:["shaft","frame","brgR","brgT","cover","mseal"],sop:["Cartridge seal is supplied with setting clips fitted. Keep them in until the seal is secured.","Do not touch the seal faces.","Lubricate O-rings only with the lubricant supplied in the seal kit."],
+  qs:[{id:"face",type:"pick",label:"How do you prepare the seal?",opts:[
+     {v:"right",t:"Clean the sleeve with isopropyl, lubricate the O-rings with the kit lubricant and keep fingers off the faces",min:15,r:"ok"},
+     {v:"grease",t:"Grease the seal faces so they bed in smoothly",min:10,r:"latent",key:"greaseFaces"},
+     {v:"rag",t:"Wipe the faces with a shop rag to remove fingerprints",min:8,r:"latent",key:"ragFaces"}]},
+   {id:"setlen",type:"pick",label:"How do you position it on the shaft?",opts:[
+     {v:"clips",t:"Slide it on with the setting clips in place, then tighten the set screws",min:5,r:"ok"},
+     {v:"push",t:"Remove the clips first and push it fully home against the frame",min:5,r:"latent",key:"sealLen"}]}]},
+ {t:"Fit and torque the impeller",parts:["shaft","frame","brgR","brgT","cover","mseal","imp"],sop:["Fit the key and impeller.","Impeller nut torque: 90 N·m.","Use a calibrated torque wrench."],
+  qs:[{id:"torque",type:"slider",label:"Set the torque wrench for the impeller nut",min:30,max:180,step:5,unit:"N·m",init:60,
+     eval:v=>v<81?{r:"latent",key:"impUnder"}:v>99?{r:"latent",key:"impOver"}:{r:"ok"},minutes:10}]},
+ {t:"Set the impeller clearance",parts:["shaft","frame","brgR","brgT","cover","mseal","imp"],sop:["Axial clearance between impeller and casing: 0.40–0.50 mm.","Measure with a feeler gauge. Adjust using the bearing-frame jacking screws."],
+  qs:[{id:"clear",type:"slider",label:"Set the axial clearance",min:0.10,max:1.50,step:0.05,unit:"mm",init:1.0,dec:2,
+     eval:v=>v<0.39?{r:"latent",key:"clrSmall"}:v>0.51?{r:"latent",key:"clrLarge"}:{r:"ok"},minutes:15},
+   {id:"clrhow",type:"pick",label:"How do you confirm it?",opts:[
+     {v:"feeler",t:"Feeler gauge at four points round the impeller",min:8,r:"ok"},
+     {v:"eye",t:"Spin the shaft. If it doesn't rub, it's fine.",min:1,r:"dev",key:"eyeClear"}]}]},
+ {t:"Fit the casing",parts:["shaft","frame","brgR","brgT","cover","mseal","imp","casing"],sop:["Fit a new casing gasket.","Torque the 8 casing bolts to 90 N·m in a star (cross) pattern, in stages."],
+  qs:[{id:"gasket",type:"pick",label:"Gasket",opts:[
+     {v:"new",t:"New gasket from the kit",min:4,r:"ok"},
+     {v:"old",t:"The old gasket. It came off in one piece.",min:1,r:"latent",key:"oldGasket"}]},
+   {id:"bolts",type:"bolts",label:"Tighten the 8 casing bolts. Click them in the order you would tighten them.",minutes:12}]},
+ {t:"Couple, align and guard",parts:["shaft","frame","brgR","brgT","cover","mseal","imp","casing","motor","coup"],sop:["Align motor to pump: offset ≤ 0.05 mm, angularity ≤ 0.05 mm/100 mm.","Fit the coupling guard before any rotation."],
+  qs:[{id:"align",type:"pick",label:"How do you align the motor?",opts:[
+     {v:"laser",t:"Laser alignment tool, correct with shims until within tolerance",min:35,r:"ok"},
+     {v:"edge",t:"Straightedge across the coupling halves",min:10,r:"latent",key:"edge"},
+     {v:"none",t:"Bolt the motor to its old position. It was aligned before.",min:3,r:"latent",key:"edge"}]},
+   {id:"guard",type:"pick",label:"The coupling guard:",opts:[
+     {v:"on",t:"Fit it now, all four bolts",min:6,r:"ok"},
+     {v:"off",t:"Leave it off for the test run so you can watch the coupling",min:0,r:"lsafety",key:"guardOff"}]}]}
+];
+const STD_MIN=180; // reference time for a good build
+const LATENT={
+  emery:{n:"Bearing creep on the shaft",sym:"Coupling-end bearing at 88 °C after 20 minutes. The shaft seat was undersized by polishing.",vib:1.5,temp:26,rework:180,cost:22000},
+  wrongBrg:{n:"Wrong bearing type at the pump end",sym:"Pump-end bearing temperature climbing fast. Deep-groove bearings can't carry this axial thrust.",vib:1.8,temp:30,rework:200,cost:30000},
+  reuseBrg:{n:"Reused, damaged bearings",sym:"Bearing-defect peaks on the vibration spectrum from the first minute.",vib:2.2,temp:10,rework:200,cost:30000},
+  oven:{n:"Overheated bearings",sym:"Bearing noise and early defect peaks. At 200 °C the steel lost hardness.",vib:1.6,temp:12,rework:200,cost:30000},
+  orient:{n:"Pump-end bearings wrongly arranged",sym:"Axial play on the shaft and vibration at 5 mm/s.",vib:2.6,temp:14,rework:200,cost:8000},
+  oldLip:{n:"Reused lip seal",sym:"Oil weeping from the coupling-end bearing cover.",leak:"Oil leak at bearing cover",rework:90,cost:2000},
+  lipOut:{n:"Lip seal fitted backwards",sym:"Oil streaming from the bearing cover within minutes.",leak:"Oil leak at bearing cover",rework:90,cost:2000},
+  greaseFaces:{n:"Grease on the mechanical seal faces",sym:"The seal leaks steadily. Grease stopped the faces forming their fluid film.",leak:"Mechanical seal leaking",rework:150,cost:45000},
+  ragFaces:{n:"Contaminated seal faces",sym:"Lint and fingerprints on the faces. The seal leaks from start-up.",leak:"Mechanical seal leaking",rework:150,cost:45000},
+  sealLen:{n:"Seal compressed too far",sym:"Seal squealing and running hot. Without the setting clips, its working length was wrong.",leak:"Mechanical seal overheating",temp:8,rework:150,cost:45000},
+  impUnder:{n:"Impeller nut under-torqued",sym:"Knocking from the casing and vibration at running speed. The impeller is loose on its key.",vib:2.4,rework:120,cost:5000},
+  impOver:{n:"Impeller nut over-torqued",sym:"Thread damage found on teardown. The nut had stretched the shaft thread.",vib:0.6,rework:120,cost:25000},
+  clrSmall:{n:"Impeller clearance too small",sym:"Metallic scraping and high motor current. The impeller is rubbing the casing.",vib:1.4,amps:9,rework:120,cost:15000},
+  clrLarge:{n:"Impeller clearance too large",sym:"Flow 12% below the duty point. Liquid recirculates past the impeller.",flow:-12,rework:120,cost:0},
+  oldGasket:{n:"Reused casing gasket",sym:"Casing weeping at the gasket joint.",leak:"Casing joint leaking",rework:120,cost:3000},
+  pattern:{n:"Casing bolts tightened out of sequence",sym:"Casing joint leaking on one side. The flange pulled down unevenly.",leak:"Casing joint leaking",rework:120,cost:3000},
+  edge:{n:"Poor shaft alignment",sym:"High 2× and axial vibration with a warm coupling: the misalignment signature from P-204.",vib:2.3,rework:60,cost:0}
+};
+const LSAFE={
+  noLoto:"Motor isolation was not confirmed before work started.",
+  noDrain:"Casing drain and depressurisation were not confirmed.",
+  noPPE:"Work started without the required PPE.",
+  air:"Compressed air was used on clothing. It can drive particles into skin and eyes.",
+  rag:"A heated bearing was handled with a rag. Rags slip and don't insulate.",
+  guardOff:"No coupling guard. The supervisor halted the test run: rotating coupling exposed."
+};
+const B=S.build;
+function stepParts(i){return new Set(STEPS[Math.min(i,STEPS.length-1)].parts)}
+function boltOk(seq){ // star pattern: opposite pairs, next pair at 90°
+  if(seq.length<8) return false;
+  for(let k=0;k<8;k+=2){ if((seq[k]+4)%8!==seq[k+1]) return false }
+  const d=(seq[2]-seq[0]+8)%8; if(!(d===2||d===6)) return false;
+  return true;
+}
+let cur={};
+function renderBuild(){
+  const i=B.step, done=B.done;
+  $("#bStep").textContent=done?"Done":`${i+1} / ${STEPS.length}`;
+  $("#bTime").textContent=B.time+" min"; $("#bScrap").textContent=inr(B.scrap);
+  const show=done?new Set(Object.keys(PARTS)):stepParts(i);
+  if(!done&&i===0) show.add("shaft");
+  $("#bdraw").innerHTML=drawPump({show,guard:!(B.ans.guard==="off"),fresh:B.fresh});
+  B.fresh=null;
+  $("#bSteps").innerHTML=STEPS.map((_,k)=>`<i class="${k<i||done?"done":k===i?"cur":""}"></i>`).join("");
+  $("#bLog").innerHTML=B.log.slice().reverse().map(l=>`<div><span>${l[0]} min</span><span>${l[1]}</span></div>`).join("")||`<div><span>0 min</span><span>Job card opened: rebuild P-101 after drive-end bearing failure.</span></div>`;
+  if(done){
+    $("#bPanel").innerHTML=`<h3>Build complete</h3><p style="font-size:14.5px;margin-top:0">P-101 is assembled in <b>${B.time} minutes</b>${B.scrap?` with <b>${inr(B.scrap)}</b> of scrapped parts`:""}. On the bench, it looks finished.</p><div class="callout t">Whether it really is gets decided at the test run. Continue to commissioning.</div><button class="btn s" id="rebuild" style="margin-top:14px">Start the build again</button>`;
+    $("#rebuild").onclick=()=>{Object.assign(B,{step:0,ans:{},time:0,scrap:0,latent:[],safety:[],errors:[],devs:[],log:[],done:false});S.run=null;S.pre.clear();cur={};renderBuild()};
+    return;
+  }
+  const st=STEPS[i];
+  let h=`<span class="pill o">Step ${i+1}</span><h3 style="margin-top:8px">${st.t}</h3><div class="sop"><span class="lbl-cap">Work instruction</span><ul>${st.sop.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
+  st.qs.forEach(q=>{
+    h+=`<div class="q" data-q="${q.id}"><b>${q.label}</b>`;
+    if(q.type==="pick"||q.type==="multi"){
+      h+=`<div class="opts">${q.opts.map(o=>{const on=q.type==="multi"?(cur[q.id]||new Set()).has(o.v):cur[q.id]===o.v;const blocked=(B.blocked||[]).includes(q.id+":"+o.v);return `<button class="opt ${q.type==="multi"?"multi":""} ${on?"on":""}" data-q="${q.id}" data-v="${o.v}" ${blocked?"disabled":""}><span class="mk"></span><span>${o.t}${blocked?"<small>Already tried. Scrapped.</small>":""}</span></button>`}).join("")}</div>`;
+    } else if(q.type==="slider"){
+      const v=cur[q.id]??q.init;
+      h+=`<div class="slid"><input type="range" min="${q.min}" max="${q.max}" step="${q.step}" value="${v}" data-q="${q.id}"><b id="sv_${q.id}">${(+v).toFixed(q.dec||0)} ${q.unit}</b></div>`;
+    } else if(q.type==="bolts"){
+      const seq=cur[q.id]||[];
+      h+=`<svg class="bolts" viewBox="0 0 220 220" id="boltSvg"><circle cx="110" cy="110" r="92" fill="#dfe5e2" stroke="#8d9895" stroke-width="3"/><circle cx="110" cy="110" r="52" fill="#f3f5f2" stroke="#8d9895" stroke-width="2"/>${[0,1,2,3,4,5,6,7].map(b=>{const a=(b*45-90)*Math.PI/180,x=110+74*Math.cos(a),y=110+74*Math.sin(a),n=seq.indexOf(b);return `<g class="bolt" data-b="${b}"><circle cx="${x}" cy="${y}" r="15" fill="${n>=0?"#0f766e":"#fff"}" stroke="#3d4f4c" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="800" fill="${n>=0?"#fff":"#5f6b69"}">${n>=0?n+1:"·"}</text></g>`}).join("")}</svg><div style="text-align:center"><button class="ghost" id="boltReset">Clear order</button></div>`;
+    }
+    h+=`</div>`;
+  });
+  h+=`<button class="btn p" id="confirm" style="width:100%">Confirm step ${i+1} →</button><div id="bFb">${B.lastFb||""}</div>`;
+  B.lastFb="";
+  $("#bPanel").innerHTML=h;
+  $$("#bPanel .opt").forEach(b=>b.onclick=()=>{const q=st.qs.find(x=>x.id===b.dataset.q);
+    if(q.type==="multi"){const s=cur[q.id]||(cur[q.id]=new Set());s.has(b.dataset.v)?s.delete(b.dataset.v):s.add(b.dataset.v)} else cur[q.id]=b.dataset.v;
+    renderBuild()});
+  $$("#bPanel input[type=range]").forEach(r=>r.oninput=()=>{const q=st.qs.find(x=>x.id===r.dataset.q);cur[q.id]=+r.value;$("#sv_"+q.id).textContent=(+r.value).toFixed(q.dec||0)+" "+q.unit});
+  $$("#boltSvg .bolt").forEach(g=>g.onclick=()=>{const s=cur.bolts||(cur.bolts=[]);const b=+g.dataset.b;if(!s.includes(b)&&s.length<8)s.push(b);renderBuild()});
+  const br=$("#boltReset"); if(br) br.onclick=()=>{cur.bolts=[];renderBuild()};
+  $("#confirm").onclick=()=>confirmStep(st);
+}
+function confirmStep(st){
+  // completeness
+  for(const q of st.qs){
+    if(q.type==="pick"&&!cur[q.id]){B.lastFb=`<div class="fb err">Answer every question before confirming.</div>`;return renderBuild()}
+    if(q.type==="bolts"&&(cur.bolts||[]).length<8){B.lastFb=`<div class="fb err">Click all 8 bolts to set the tightening order.</div>`;return renderBuild()}
+    if(q.type==="slider"&&cur[q.id]===undefined) cur[q.id]=q.init;
+  }
+  // immediate problems first
+  for(const q of st.qs){ if(q.type!=="pick") continue;
+    const o=q.opts.find(x=>x.v===cur[q.id]);
+    if(o.r==="imm"||o.r==="safety"){
+      B.time+=o.min+(o.redo||0); B.scrap+=o.cost||0;
+      (o.r==="safety"?B.safety:B.errors).push({key:o.key,step:st.t,immediate:true});
+      B.log.push([B.time,`${o.r==="safety"?"⚠ Safety stop":"✗ Error"}: ${o.fb.split(".")[0]}.`]);
+      B.blocked=(B.blocked||[]).concat(q.id+":"+o.v);
+      B.lastFb=`<div class="fb err"><b>${o.r==="safety"?"Safety stop.":"Caught at the bench."}</b> ${o.fb}${o.cost?` Scrap: ${inr(o.cost)}.`:""} +${o.min+(o.redo||0)} min.</div>`;
+      cur[q.id]=null; return renderBuild();
+    }
+  }
+  // record
+  let mins=0; const notes=[];
+  st.qs.forEach(q=>{
+    B.ans[q.id]=q.type==="multi"?[...(cur[q.id]||[])]:q.type==="bolts"?[...cur.bolts]:cur[q.id];
+    if(q.type==="pick"){const o=q.opts.find(x=>x.v===cur[q.id]);mins+=o.min;
+      if(o.r==="latent")B.latent.push(o.key); if(o.r==="lsafety")B.safety.push({key:o.key,step:st.t}); if(o.r==="dev")B.devs.push(o.key);
+      notes.push(o.t.split(/[.,(]/)[0]);}
+    if(q.type==="multi"){const s=cur[q.id]||new Set();q.opts.forEach(o=>{
+        if(o.need&&!s.has(o.v)){ if(o.need==="lsafety")B.safety.push({key:o.key,step:st.t}); else B.devs.push(o.key)}
+        if(o.bad&&s.has(o.v)) B.safety.push({key:o.key,step:st.t});
+        if(s.has(o.v)) mins+=o.min;});
+      notes.push(`${s.size} prep item${s.size===1?"":"s"}`);}
+    if(q.type==="slider"){const e=q.eval(cur[q.id]);mins+=q.minutes;if(e.r==="latent")B.latent.push(e.key);notes.push(`${q.id==="torque"?"Torque":"Clearance"} set to ${(+cur[q.id]).toFixed(q.dec||0)} ${q.unit}`)}
+    if(q.type==="bolts"){mins+=q.minutes;if(!boltOk(cur.bolts))B.latent.push("pattern");notes.push("Casing bolts torqued")}
+  });
+  B.time+=mins; B.log.push([B.time,`✓ ${st.t}: ${notes.join("; ")}.`]);
+  B.lastFb=`<div class="fb neu">Step ${B.step+1} recorded.</div>`;
+  B.step++; cur={}; B.blocked=[];
+  const nextSt=STEPS[B.step]; if(nextSt){const prev=stepParts(B.step-1);B.fresh=[...nextSt.parts].find(p=>!prev.has(p))}
+  if(B.step>=STEPS.length) B.done=true;
+  renderBuild();
+}
+enter[3]=renderBuild;
+
+/* ---------------- 5 commissioning ---------------- */
+const PRE=[
+  {k:"rot",t:"Turn the shaft by hand: it rotates freely"},
+  {k:"guard",t:"Coupling guard fitted and secured"},
+  {k:"oil",t:"Bearing frame oil at the centre of the sight glass, vent cap removed"},
+  {k:"clips",t:"Mechanical seal setting clips removed"},
+  {k:"suction",t:"Suction valve fully open and casing primed"},
+  {k:"clear",t:"Area clear of people and tools; isolation removed by the lock owner"}
+];
+function computeRun(){
+  let vib=1.6,temp=58,amps=40,flow=100; const finds=[], leaks=[]; let rework=0,cost=0;
+  [...new Set(B.latent)].forEach(k=>{const L=LATENT[k];vib+=L.vib||0;temp+=L.temp||0;amps+=L.amps||0;flow+=L.flow||0;if(L.leak)leaks.push(L.leak);rework+=L.rework;cost+=L.cost;finds.push({n:L.n,s:L.sym,t:"q",rework:L.rework})});
+  const missed=PRE.filter(p=>!S.pre.has(p.k)).map(p=>p.k);
+  if(missed.includes("clips")){finds.push({n:"Seal setting clips left in place",s:"The clips locked the rotating and stationary halves together. The seal was destroyed in the first second.",t:"q",rework:150});rework+=150;cost+=45000;leaks.push("Mechanical seal destroyed")}
+  if(missed.includes("suction")){finds.push({n:"Pump ran dry",s:"The suction valve was closed. The seal faces ran dry for 40 seconds before the operator noticed.",t:"q",rework:150});rework+=150;cost+=45000;temp+=6}
+  if(missed.includes("oil")){finds.push({n:"Oil level not checked",s:"The frame was over-filled and the vent capped, so oil was forced out past the lip seals.",t:"q",rework:30});rework+=30;leaks.push("Oil leak at bearing cover")}
+  if(missed.includes("rot")) finds.push({n:"Didn't hand-turn before start",s:"No damage this time, but it's the cheapest way to catch a rub or a jam before the motor does.",t:"d",rework:0});
+  const guardOff=B.ans.guard==="off";
+  if(guardOff&&!S.pre.has("guard")){} // reported via safety
+  const safety=B.safety.filter(s=>!s.immediate).map(s=>LSAFE[s.key]).filter(Boolean);
+  if(missed.includes("clear")) safety.push("Start-up without confirming the area was clear and isolation properly removed.");
+  if(missed.includes("guard")&&!guardOff) finds.push({n:"Guard not checked",s:"It happened to be fitted, but you didn't check.",t:"d",rework:0});
+  const halted=guardOff;
+  const rw=finds.map(f=>f.rework).filter(x=>x>0).sort((a,b)=>b-a);
+  rework=rw.length?Math.round(rw[0]+rw.slice(1).reduce((a,b)=>a+b,0)*0.25):0; // one teardown fixes several faults
+  if(halted) rework+=15;
+  const pass=finds.filter(f=>f.t==="q").length===0;
+  return {vib:+Math.min(vib,11.2).toFixed(1),temp:Math.min(Math.round(temp),105),amps,flow,leaks:[...new Set(leaks)],finds,rework,cost,safety,halted,pass};
+}
+function renderCommission(){
+  if(!B.done){
+    $("#runCard").innerHTML=`<h3>Build not finished</h3><p class="muted">Complete all ten assembly steps in Section 04 first. The test run uses your build.</p>`;
+    $("#preCard").innerHTML=`<h3>Pre-start checks</h3><p class="muted small">Available once the build is complete.</p>`;return;
+  }
+  $("#preCard").innerHTML=`<h3>Pre-start checks</h3><p class="small muted" style="margin-top:-6px">Tick each check you carry out before pressing start.</p>${PRE.map(p=>`<label class="chk"><input type="checkbox" data-k="${p.k}" ${S.pre.has(p.k)?"checked":""} ${S.run?"disabled":""}>${p.t}</label>`).join("")}`;
+  $$("#preCard input").forEach(c=>c.onchange=()=>{c.checked?S.pre.add(c.dataset.k):S.pre.delete(c.dataset.k)});
+  if(!S.run){
+    $("#runCard").innerHTML=`<h3>Test run · P-101</h3><svg class="draw" viewBox="0 0 760 300">${drawPump({guard:!(B.ans.guard==="off")})}</svg><div class="runbar"><i id="runFill"></i></div><button class="btn o" id="startRun" style="width:100%">▶ Start the pump</button>`;
+    $("#startRun").onclick=()=>{$("#startRun").disabled=true;$("#startRun").textContent="Running…";requestAnimationFrame(()=>{$("#runFill").style.width="100%"});setTimeout(()=>{S.run=computeRun();renderCommission()},2700)};
+    return;
+  }
+  const R=S.run;
+  const G=(n,v,bad)=>`<div class="gg ${bad?"bad":"ok"}"><small>${n}</small><b>${v}</b></div>`;
+  const flags={};
+  if(R.vib>2.8)flags.brgT=[447,110]; if(R.leaks.some(l=>/seal/i.test(l)))flags.mseal=[513,108]; if(R.leaks.some(l=>/cover/i.test(l)))flags.cover=[250,114]; if(R.leaks.some(l=>/Casing/.test(l)))flags.casing=[620,60]; if(R.halted)flags.coup=[199,104];
+  $("#runCard").innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center"><div><div class="lbl-cap">Verdict</div><div class="verdict" style="color:${R.pass&&!R.safety.length?"var(--good)":"var(--bad)"}">${R.pass?(R.safety.length?"Passed, with safety breaches":"Passed first time"):"Failed: rework needed"}</div></div><span class="pill ${R.pass?"good":"bad"}">+${R.rework} min rework</span></div>
+    <svg class="draw" viewBox="0 0 760 300" style="margin:12px 0">${drawPump({guard:!(B.ans.guard==="off"),flag:flags})}</svg>
+    <div class="gauges">${G("Vibration",R.vib+" mm/s",R.vib>2.8)}${G("Bearing temp",R.temp>=105?"105+ °C (tripped)":R.temp+" °C",R.temp>80)}${G("Motor current",R.amps+" A",R.amps>44)}${G("Flow",R.flow+"% of duty",R.flow<95)}${G("Leaks",R.leaks.length?R.leaks.length+" found":"None",R.leaks.length>0)}${G("Rework cost",inr(R.cost),R.cost>0)}</div>
+    <h3 style="margin-top:18px">Findings</h3>
+    ${R.halted?`<div class="find"><span class="ic" style="background:var(--bad)">!</span><div><b>Start-up stopped by the supervisor</b>No coupling guard on a rotating coupling. Nothing runs until it's fitted. Guard fitted (+15 min), then the test went ahead.</div></div>`:""}
+    ${R.finds.length?R.finds.map(f=>`<div class="find"><span class="ic" style="background:${f.t==="q"?"var(--bad)":"var(--warn)"}">${f.t==="q"?"✗":"△"}</span><div><b>${f.n}</b>${f.s}${f.rework?` <span class="muted">Rework: ${f.rework} min.</span>`:""}</div></div>`).join(""):`<div class="find"><span class="ic" style="background:var(--good)">✓</span><div><b>No defects</b>Vibration, temperature, current and flow all within specification. No leaks.</div></div>`}
+    ${R.safety.length?`<h3 style="margin-top:16px;color:var(--bad)">Safety breaches</h3>${R.safety.map(s=>`<div class="find"><span class="ic" style="background:var(--bad)">⚠</span><div>${s}</div></div>`).join("")}`:""}
+    <div class="callout ${R.pass?"t":""}" style="margin-top:14px">${R.pass?`Built right the first time: <b>${B.time} minutes</b> in total.`:`Your build took <b>${B.time} minutes</b>. Rework adds <b>${R.rework}</b>, for a real total of <b>${B.time+R.rework} minutes</b>. Every shortcut you took to save time cost more on the way back.`}</div>
+    <button class="btn s" id="rerun" style="margin-top:12px">Change the pre-start checks and run again</button>`;
+  $("#rerun").onclick=()=>{S.run=null;renderCommission()};
+}
+enter[4]=renderCommission;
+
+/* ---------------- 6 fix it ---------------- */
+const FIX=[
+  {k:"clips",n:"Mechanical seal",xy:[513,104],find:"Two yellow setting clips are still fitted between the seal sleeve and the gland.",defect:1,fixes:["Remove the setting clips before start-up","Leave them in: they hold the seal in position","Tighten the gland nuts further"],why:"Setting clips position the seal during assembly. Left in, they lock the faces together and destroy the seal on start-up."},
+  {k:"guard",n:"Coupling guard",xy:[199,100],find:"The guard is fitted, but two of its four bolts are missing.",defect:1,fixes:["Fit all four guard bolts","It's fine for a test run","Secure it with cable ties"],why:"A guard held by two bolts can vibrate loose into the coupling. Every fastener goes back."},
+  {k:"casing",n:"Casing bolts",xy:[546,60],find:"Torque check (spec 90 N·m): 88, 90, 52, 89, 91, 47, 90, 88.",defect:1,fixes:["Re-torque all 8 bolts to 90 N·m in a star pattern","Tighten just the two low bolts","Accept it: the average is close to spec"],why:"Two low bolts means an unevenly loaded joint. Tightening only those two pulls it further out of true. Redo the full star sequence."},
+  {k:"oil",n:"Bearing frame oil",xy:[400,236],find:"Oil is at the top of the sight glass, well above the centre mark. The vent still has its shipping cap.",defect:1,fixes:["Drain to the centre mark and remove the vent shipping cap","Leave it: more oil is better","Remove the sight glass to let air in"],why:"Over-filling churns and overheats the oil. A capped vent pressurises the frame and pushes oil past the lip seals."},
+  {k:"align",n:"Shaft alignment",xy:[120,80],find:"Laser report: offset 0.03 mm, angularity 0.02 mm/100 mm.",defect:0,why:"Within the 0.05 tolerance. OK."},
+  {k:"clear",n:"Impeller clearance",xy:[600,240],find:"Feeler gauge: 0.45 mm at all four points (spec 0.40–0.50).",defect:0,why:"Within specification. OK."},
+  {k:"rot",n:"Free rotation",xy:[320,135],find:"The shaft turns freely by hand. No rubbing or tight spots.",defect:0,why:"Exactly what you want. OK."},
+  {k:"dir",n:"Direction of rotation",xy:[700,115],find:"Motor bump test (uncoupled): rotation matches the arrow on the casing.",defect:0,why:"Correct, and checked the right way, with the coupling disconnected. OK."}
+];
+const F=S.fix;
+function renderFix(){
+  const extra=FIX.map((p,i)=>`<g class="ip" data-k="${p.k}"><circle cx="${p.xy[0]}" cy="${p.xy[1]}" r="13" fill="${F.sel===p.k?"#c2501a":F.ans[p.k]?"#0f766e":"#fff"}" stroke="#c2501a" stroke-width="3"/><text x="${p.xy[0]}" y="${p.xy[1]+5}" text-anchor="middle" font-size="13" font-weight="800" fill="${F.sel===p.k||F.ans[p.k]?"#fff":"#c2501a"}">${i+1}</text></g>`).join("");
+  $("#fdraw").innerHTML=drawPump({extra});
+  $$("#fdraw .ip").forEach(g=>g.onclick=()=>{F.sel=g.dataset.k;renderFix()});
+  $("#fList").innerHTML=FIX.map((p,i)=>{const a=F.ans[p.k]||{};const res=F.done?((a.st==="def")===!!p.defect&&(!p.defect||a.fix===0)?"right":"wrong"):"";
+    return `<div class="insp ${F.sel===p.k?"sel":""} ${res}" data-k="${p.k}"><b style="font-size:14px">${i+1} · ${p.n}</b>${F.sel===p.k||F.done||a.st?`<div class="small" style="margin-top:4px">${p.find}</div>
+      <div class="row"><button data-st="ok" class="${a.st==="ok"?"on":""}" ${F.done?"disabled":""}>✓ OK</button><button data-st="def" class="d ${a.st==="def"?"on d":""}" ${F.done?"disabled":""}>✗ Defect</button></div>
+      ${a.st==="def"?`<select ${F.done?"disabled":""}><option value="">Choose the fix…</option>${(p.fixes||["Rework to specification","Accept as is","Replace the whole assembly"]).map((f,j)=>`<option value="${j}" ${a.fix===j?"selected":""}>${f}</option>`).join("")}</select>`:""}`:""}
+      <div class="why"><b>${p.defect?"Defect.":"OK."}</b> ${p.why}${p.defect&&F.done?` Correct fix: ${p.fixes[0].toLowerCase()}.`:""}</div></div>`}).join("");
+  $$("#fList .insp").forEach(d=>{
+    d.onclick=e=>{if(e.target.closest("button,select"))return;F.sel=d.dataset.k;renderFix()};
+    d.querySelectorAll("button[data-st]").forEach(b=>b.onclick=()=>{const a=F.ans[d.dataset.k]||(F.ans[d.dataset.k]={});a.st=b.dataset.st;if(a.st==="ok")delete a.fix;F.sel=d.dataset.k;renderFix()});
+    const s=d.querySelector("select"); if(s) s.onchange=()=>{F.ans[d.dataset.k].fix=s.value===""?undefined:+s.value};
+  });
+  $("#fSubmit").textContent=F.done?"Inspect again":"Submit inspection";
+  if(F.done){
+    const sc=fixScore();
+    $("#fRes").innerHTML=`<div class="callout ${sc.missedDef?"b":"t"}" style="margin-top:12px"><b>${sc.right} of ${FIX.length} points judged correctly.</b> ${sc.missedDef?`You'd have signed off a pump with ${sc.missedDef} defect${sc.missedDef>1?"s":""} still in it${FIX.find(p=>p.k==="clips"&&!(F.ans.clips&&F.ans.clips.st==="def"))?", including the seal clips, which would destroy the seal on start-up":""}.`:"Every defect caught."}${sc.falseDef?` ${sc.falseDef} good item${sc.falseDef>1?"s":""} flagged as defective; unnecessary rework costs time too.`:""}</div>`;
+  } else $("#fRes").innerHTML="";
+}
+function fixScore(){let right=0,missedDef=0,falseDef=0;FIX.forEach(p=>{const a=F.ans[p.k]||{};if(p.defect){if(a.st==="def"&&a.fix===0)right++;else if(a.st!=="def")missedDef++}else{if(a.st==="ok")right++;else if(a.st==="def")falseDef++}});return {right,missedDef,falseDef}}
+$("#fSubmit").onclick=()=>{
+  if(F.done){F.done=false;F.ans={};F.sel=null;return renderFix()}
+  const un=FIX.filter(p=>!(F.ans[p.k]&&F.ans[p.k].st));
+  if(un.length){$("#fRes").innerHTML=`<div class="callout b" style="margin-top:12px">Inspect all eight points before submitting. ${un.length} still open.</div>`;return}
+  F.done=true; renderFix();
+};
+renderFix();
+
+/* ---------------- 7 report ---------------- */
+function renderReport(){
+  const r={};
+  r.know=Math.round(S.seenParts.size/Object.keys(PARTS).length*100);
+  if(B.done){
+    const q=new Set(B.latent).size+B.errors.length;
+    r.acc=Math.max(0,100-q*12-B.devs.length*4);
+    r.safe=Math.max(0,100-B.safety.length*20-(S.run&&!S.pre.has("clear")?10:0));
+    const total=B.time+(S.run?S.run.rework:0);
+    r.time=clamp(Math.round(STD_MIN/total*100),0,100);
+  } else r.acc=r.safe=r.time=null;
+  r.pre=S.run?Math.round(S.pre.size/PRE.length*100):null;
+  r.fix=F.done?Math.round(fixScore().right/FIX.length*100):null;
+  const rows=[["Parts knowledge","know","Explainer"],["Assembly accuracy","acc","Build"],["Safety","safe","Build"],["Assembly time","time","Build + rework"],["Pre-start discipline","pre","Test run"],["Inspection (finding faults)","fix","Inspector"]];
+  const sc=rows.filter(x=>r[x[1]]!==null), total=sc.length?Math.round(sc.reduce((a,x)=>a+r[x[1]],0)/sc.length):0;
+  $("#ringArc").style.strokeDashoffset=314-314*total/100;
+  $("#ringArc").style.stroke=total>=80?"var(--teal)":total>=55?"var(--warn)":"var(--bad)";
+  $("#ringTxt").textContent=total;
+  const safetyFail=r.safe!==null&&r.safe<80;
+  $("#rTitle").textContent=!B.done?"Finish the build to get your full report.":safetyFail?"The pump may run, but the job wasn't safe.":total>=85?"Certified fitter standard.":total>=65?"Competent, with habits to fix.":"Rebuild it, slower and by the book.";
+  $("#rSub").textContent=B.done?`Build: ${B.time} min${S.run?` + ${S.run.rework} min rework`:""} against a ${STD_MIN}-minute standard. Sections you skipped aren't counted.`:"Sections you skipped aren't counted.";
+  const col=v=>v>=80?"var(--teal)":v>=50?"var(--warn)":"var(--bad)";
+  $("#rBars").innerHTML=rows.map(([n,k,role])=>`<div class="rb"><span>${n} <span class="small muted">· ${role}</span></span><div class="bar"><i style="width:${r[k]??0}%;background:${col(r[k]??0)}"></i></div><strong>${r[k]===null?"—":r[k]}</strong></div>`).join("");
+  $("#rLearned").innerHTML=["Many assembly defects are invisible on the bench and only appear at the test run, or weeks later in service.","Work instructions carry specifications for a reason: torque, clearance and alignment are measured, never judged by eye.","Shortcuts that save minutes on the bench usually cost hours of rework.","Safety steps (isolation, heat protection, guards) are part of the job, not extras."].map(x=>`<li>${x}</li>`).join("");
+  const rev=[];
+  [...new Set(B.latent)].forEach(k=>rev.push(`${LATENT[k].n}.`));
+  B.errors.forEach(e=>rev.push(e.key==="hammer"?"Never drive a bearing through its rolling elements. Heat it, or press on the ring being fitted.":"Bench error at: "+e.step+"."));
+  B.safety.forEach(s=>{if(s.key==="torch")rev.push("No open flames on bearings. Use an induction heater.");else if(s.key==="burn")rev.push("Heated bearings need heat-resistant gloves.");else if(LSAFE[s.key])rev.push(LSAFE[s.key])});
+  if(B.devs.includes("eyeShaft")||B.devs.includes("eyeClear")) rev.push("Measure, don't eyeball: runout with a dial indicator, clearance with feeler gauges.");
+  if(S.run) PRE.filter(p=>!S.pre.has(p.k)).forEach(p=>rev.push(`Pre-start check skipped: ${p.t.toLowerCase()}.`));
+  if(F.done) FIX.filter(p=>{const a=F.ans[p.k]||{};return p.defect?!(a.st==="def"&&a.fix===0):a.st!=="ok"}).forEach(p=>rev.push(`Inspection: ${p.n.toLowerCase()}. ${p.why}`));
+  if(!F.done) rev.push("You haven't completed the inspection in Section 06.");
+  if(!rev.length) rev.push("Nothing major. Next up: assembling a gearbox, with bearing preload and gear backlash.");
+  $("#rRevisit").innerHTML=[...new Set(rev)].map(x=>`<li>${x}</li>`).join("");
+}
+enter[6]=renderReport;
+
+go(0);
+</script>
+</body>
+</html>

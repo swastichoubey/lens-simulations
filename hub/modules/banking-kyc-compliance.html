@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKILLR LENS — Clear to Open</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#0f766e; --teal-d:#0a4f4a; --teal-l:#e3f1ef; --teal-m:#9fd1ca;
+  --org:#c2501a; --org-l:#fbeadf;
+  --ink:#142321; --muted:#5f6b69; --line:#e2e6e3; --bg:#f6f5f1; --card:#fff;
+  --good:#2f7d57; --good-l:#e4f3ea; --warn:#b7791f; --warn-l:#fbf1dc; --bad:#b23b3b; --bad-l:#f8e3e3;
+  --r:14px; --sh:0 6px 24px rgba(20,35,33,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{margin:0;line-height:1.2}
+.display{font-family:Fraunces,Georgia,serif;font-weight:700;letter-spacing:-.01em}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;height:62px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 22px}
+.brand{font-weight:800;letter-spacing:.1em;color:var(--teal-d);font-size:17px;white-space:nowrap}
+.brand b{color:var(--org)}
+.brand small{font-weight:500;letter-spacing:.04em;color:var(--muted);margin-left:8px;font-size:13px}
+.modtitle{font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-spacer{flex:1}
+.pbar{width:180px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--org));width:0;transition:width .4s}
+.ghost{background:none;border:1px solid var(--line);border-radius:9px;padding:7px 12px;font-size:13px;font-weight:600}
+.ghost:hover{border-color:var(--teal);color:var(--teal)}
+
+/* layout */
+.layout{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 62px)}
+.rail{border-right:1px solid var(--line);background:#fbfbf9;padding:22px 14px;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto}
+.rail h4{margin:0 8px 12px;font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.rail button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 8px;margin-bottom:2px}
+.rail button:hover{background:#f0f2ef}
+.rail button.on{background:var(--teal-l)}
+.rail .n{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--muted);background:#fff}
+.rail button.done .n{background:var(--teal);border-color:var(--teal);color:#fff}
+.rail button.on .n{border-color:var(--teal);color:var(--teal)}
+.rail .lbl{font-size:13.5px;font-weight:600;line-height:1.2}
+.rail .lbl small{display:block;font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.stage{padding:34px 40px 120px;max-width:1180px;width:100%;margin:0 auto}
+.sec{display:none;animation:fade .35s ease}
+.sec.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--org);text-transform:uppercase;margin-bottom:10px}
+.sec>h1{font-size:36px;margin-bottom:10px}
+.lede{color:var(--muted);font-size:17px;max-width:760px;margin:0 0 26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:22px}
+.card h3{font-size:17px;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g-wide{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+.note{font-size:12px;color:var(--muted);margin-top:18px;line-height:1.45}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--teal-l);color:var(--teal-d)}
+.pill.o{background:var(--org-l);color:var(--org)}
+.pill.bad{background:var(--bad-l);color:var(--bad)}
+.pill.good{background:var(--good-l);color:var(--good)}
+.pill.warn{background:var(--warn-l);color:var(--warn)}
+
+/* bottom nav */
+.bnav{position:fixed;bottom:0;left:250px;right:0;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:12px 40px;z-index:15}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:700;font-size:14px}
+.btn.p{background:var(--teal);color:#fff}.btn.p:hover{background:var(--teal-d)}
+.btn.s{background:#eceee9}.btn.s:hover{background:#e2e5df}
+.btn.o{background:var(--org);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.hint{font-size:13px;color:var(--muted)}
+
+/* 1 why now */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+.stat .v{font-family:Fraunces,serif;font-size:44px;font-weight:700;color:var(--teal-d);line-height:1}
+.stat .v.o{color:var(--org)}
+.stat p{margin:8px 0 0;font-size:13.5px;color:var(--muted)}
+.compare{display:flex;gap:6px;align-items:flex-end;height:54px;margin-top:10px}
+.compare div{flex:1;border-radius:6px 6px 0 0;position:relative;font-size:11px;font-weight:700;color:#fff;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px}
+.props{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.prop{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;transition:.2s;min-height:110px}
+.prop:hover,.prop.open{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-l)}
+.prop b{display:block;font-size:13.5px;margin:6px 0 4px}
+.prop .ix{font-size:11px;font-weight:800;color:var(--org)}
+.prop .more{font-size:12.5px;color:var(--muted);display:none}
+.prop.open .more{display:block}
+.callout{border-left:4px solid var(--org);background:var(--org-l);padding:14px 16px;border-radius:0 12px 12px 0;font-size:14.5px}
+.callout.t{border-color:var(--teal);background:var(--teal-l)}
+
+/* 2 video */
+.video{position:relative;padding-top:56.25%;border-radius:var(--r);overflow:hidden;background:#0d1b1a}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vurl{display:flex;gap:8px;margin-top:12px}
+.vurl input{flex:1;border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:#fff}
+.watch-list{list-style:none;padding:0;margin:0}
+.watch-list li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.watch-list li:last-child{border:0}
+.watch-list input{accent-color:var(--teal);width:18px;height:18px;flex:none;margin-top:2px}
+
+/* 3 chain */
+.chain{display:flex;align-items:stretch;gap:0;margin-bottom:18px;overflow-x:auto;padding:6px 2px 10px}
+.node{flex:1;min-width:120px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px 12px;text-align:center;transition:.2s;position:relative}
+.node:hover{border-color:var(--teal-m)}
+.node.on{border-color:var(--teal);background:var(--teal-l)}
+.node.agent{border-color:var(--org)}
+.node.agent.on{background:var(--org-l)}
+.node .ic{font-size:26px}
+.node b{display:block;font-size:14px;margin-top:4px}
+.node small{color:var(--muted);font-size:11.5px}
+.arrow{flex:none;width:26px;display:grid;place-items:center;color:var(--teal-m);font-size:20px}
+.agent-flag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--org);color:#fff;font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.verbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.verb{background:var(--org);color:#fff;border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:800;letter-spacing:.06em}
+.sorter{display:grid;gap:8px}
+.sitem{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff}
+.sitem span{flex:1;font-size:14px}
+.sitem button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600}
+.sitem.right{border-color:var(--good);background:var(--good-l)}
+.sitem.wrong{border-color:var(--bad);background:var(--bad-l)}
+.sitem .why{flex-basis:100%;font-size:12.5px;color:var(--muted);display:none}
+.sitem.right .why,.sitem.wrong .why{display:block}
+.sitem{flex-wrap:wrap}
+
+/* lab */
+.ctrl{margin-bottom:15px}
+.ctrl label{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-bottom:6px}
+.ctrl label span{color:var(--teal)}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{flex:1;border:0;background:none;padding:8px 6px;font-size:13px;font-weight:600;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--teal);color:#fff}
+select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff}
+.meter{position:relative;height:14px;border-radius:10px;background:linear-gradient(90deg,#3c9a6c 0 20%,#9bbf4f 20% 40%,#e0a43a 40% 60%,#d9773a 60% 75%,#b23b3b 75%);margin:14px 0 6px}
+.meter .pin{position:absolute;top:-6px;width:4px;height:26px;background:var(--ink);border-radius:3px;transition:left .35s;transform:translateX(-2px)}
+.mlabels{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.04em}
+.bigrow{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.bignum{font-family:Fraunces,serif;font-size:46px;font-weight:700;line-height:1;color:var(--teal-d)}
+.factor{border-bottom:1px solid var(--line);padding:8px 0}
+.factor:last-child{border:0}
+.frow{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.frow .fname{width:118px;font-weight:600}
+.fbar{flex:1;height:8px;background:#eef0ed;border-radius:8px;overflow:hidden}
+.fbar i{display:block;height:100%;background:var(--org);border-radius:8px;transition:width .35s}
+.frow .pts{width:36px;text-align:right;font-weight:800}
+.whyb{border:0;background:var(--teal-l);color:var(--teal-d);border-radius:6px;font-size:11px;font-weight:800;padding:3px 7px}
+.whyt{display:none;font-size:12.5px;color:var(--muted);margin:7px 0 2px;padding:8px 10px;background:#f7f8f6;border-radius:8px}
+.factor.open .whyt{display:block}
+.wf{display:grid;gap:8px;margin-top:6px}
+.wfrow{display:grid;grid-template-columns:140px 1fr 92px;gap:10px;align-items:center;font-size:13px}
+.wfbar{height:22px;background:#eef0ed;border-radius:6px;position:relative;overflow:hidden}
+.wfbar i{position:absolute;top:0;bottom:0;border-radius:6px;transition:.35s}
+.wfrow strong{text-align:right}
+.reco{margin-top:14px;padding:14px;border-radius:12px;background:var(--teal-l);font-size:14px}
+.goals{display:grid;gap:8px}
+.goal{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;padding:9px 11px;border-radius:10px;border:1px dashed var(--line)}
+.goal .ck{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;color:#fff;margin-top:1px}
+.goal.done{border-style:solid;border-color:var(--good);background:var(--good-l)}
+.goal.done .ck{background:var(--good);border-color:var(--good)}
+.goal small{display:block;color:var(--good);font-weight:600}
+
+/* meeting */
+.chat{display:flex;flex-direction:column;gap:12px;min-height:360px}
+.bub{max-width:82%;padding:12px 15px;border-radius:16px;font-size:14.5px;animation:fade .3s}
+.bub.c{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.bub.a{background:var(--teal);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.bub .who{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;opacity:.7;margin-bottom:3px}
+.opts{display:grid;gap:8px;margin-top:6px}
+.opt{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:14px}
+.opt:hover{border-color:var(--teal)}
+.persona{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.avatar{width:54px;height:54px;border-radius:50%;background:var(--org-l);display:grid;place-items:center;font-size:26px;flex:none}
+.form-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.form-row:last-child{border:0}
+.form-row span:first-child{color:var(--muted)}
+.form-row b.flag{color:var(--bad)}
+.blank{color:#aab;font-style:italic;font-weight:500}
+
+/* desk */
+.req{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.req:last-child{border:0}
+.req .rtxt{flex:1;font-size:13.5px}
+.req .rtxt b{display:block;font-size:14px}
+.req .res{display:none;margin-top:6px;font-size:13px;padding:8px 10px;border-radius:8px;background:#f5f7f4}
+.req.done .res{display:block}
+.req .res.alert{background:var(--bad-l);color:var(--bad);font-weight:600}
+.req button{flex:none;border:1px solid var(--teal);color:var(--teal);background:#fff;border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:700}
+.req.done button{border-color:var(--line);color:var(--muted);cursor:default}
+.clock{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:8px 12px;border-radius:10px;background:var(--warn-l);color:var(--warn);margin-bottom:10px}
+.alertbox{padding:12px 14px;border-radius:12px;background:var(--bad-l);color:var(--bad);font-size:13.5px;font-weight:600;margin-bottom:12px;display:none}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:13px}
+.choice b{display:block;font-size:14px;margin-bottom:3px}
+.choice span{font-size:12.5px;color:var(--muted)}
+.choice:hover{border-color:var(--teal-m)}
+.choice.on{border-color:var(--teal);background:var(--teal-l)}
+
+/* claim */
+.timeline{display:flex;gap:0;margin:8px 0 22px}
+.tl{flex:1;text-align:center;position:relative;font-size:12px;color:var(--muted);font-weight:600}
+.tl::before{content:"";display:block;height:4px;background:var(--line);margin-bottom:10px}
+.tl.on::before{background:var(--teal)}
+.tl.hot::before{background:var(--org)}
+.tl b{display:block;color:var(--ink);font-size:13px}
+.outcome{display:none;margin-top:16px}
+.step-list{display:grid;gap:8px;margin-top:10px}
+.step-list div{display:flex;gap:10px;font-size:14px;align-items:flex-start}
+.step-list i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;background:var(--teal)}
+.step-list .x i{background:var(--bad)}
+.reveal{margin-top:18px;padding:20px;border-radius:var(--r);background:var(--ink);color:#fff}
+.reveal h3{color:#fff;font-family:Fraunces,serif;font-size:22px;margin-bottom:8px}
+.reveal p{margin:0;color:#cfdad8}
+
+/* commission */
+.yrbars{display:flex;align-items:flex-end;gap:6px;height:150px;margin:16px 0 6px;border-bottom:1px solid var(--line)}
+.yb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.yb i{display:block;width:100%;border-radius:6px 6px 0 0;transition:height .35s}
+.yb span{font-size:10.5px;color:var(--muted);font-weight:700}
+.ylabels{display:flex;gap:6px}.ylabels span{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.switch{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;margin-top:12px;cursor:pointer}
+.switch input{width:18px;height:18px;accent-color:var(--bad)}
+
+/* report */
+.rhead{display:flex;gap:26px;align-items:center}
+.ring{width:150px;height:150px;flex:none}
+.rbars{display:grid;gap:11px}
+.rb{display:grid;grid-template-columns:250px 1fr 40px;gap:12px;align-items:center;font-size:13.5px}
+.rb .bar{height:9px;background:#eef0ed;border-radius:9px;overflow:hidden}
+.rb .bar i{display:block;height:100%;border-radius:9px;transition:width .6s}
+.learn li{margin-bottom:6px;font-size:14px}
+
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .rail{display:none}
+  .bnav{left:0;padding:12px 16px}
+  .stage{padding:24px 16px 110px}
+  .g2,.g3,.g-wide,.stats,.choices{grid-template-columns:1fr}
+  .props{grid-template-columns:1fr 1fr}
+  .pbar,.modtitle{display:none}
+  .rhead{flex-direction:column;align-items:flex-start}
+  .rb{grid-template-columns:130px 1fr 36px}
+  .sec>h1{font-size:28px}
+}
+.vurl,#vnote{display:none!important}
+@media(max-width:560px){.bk-l{display:none}.brand small{display:none}.top{gap:10px;padding:0 14px}}
+
+.vempty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#cfdad8;padding:30px}
+.vempty b{display:block;color:#fff;font-size:18px;margin-bottom:6px}
+.bignum.o{color:var(--org)}
+.terms{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.term{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;text-align:left;transition:.2s;min-height:120px}
+.term:hover,.term.open{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-l)}
+.term .ix{font-size:11px;font-weight:800;color:var(--org)}
+.term b{display:block;font-size:15.5px;margin:5px 0 4px}
+.term .hook{font-size:13.5px;color:var(--muted)}
+.term .more{display:none;font-size:13px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.term.open .more{display:block}
+.budget{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:8px 12px;border-radius:10px;background:var(--warn-l);color:var(--warn);margin-bottom:12px}
+.optsm{display:grid;gap:8px;margin-top:10px}
+.optsm .opt{padding:10px 13px;font-size:13.5px}
+.optsm .opt:disabled{opacity:.4;cursor:not-allowed}
+.mapitem{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.8px}
+.mapitem:last-child{border:0}
+.mapitem i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;background:var(--good);margin-top:1px}
+.mapitem.miss i{background:var(--warn)}
+.mapitem b{display:block}
+.ev{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.ev .q{font-size:15px;font-weight:600;margin-bottom:4px}
+.ev .q small{display:block;font-weight:700;color:var(--org);font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.ev .lab{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin:10px 0 6px}
+.tr{display:grid;gap:8px}
+.tr button{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:14px}
+.tr button:hover{border-color:var(--teal)}
+.tr button.right{border-color:var(--good);background:var(--good-l)}
+.tr button.wrong{border-color:var(--bad);background:var(--bad-l)}
+.tr button .tag{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;margin-top:5px;text-transform:uppercase}
+.tr button.right .tag{color:var(--good)}.tr button.wrong .tag{color:var(--bad)}
+.ev .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:#f5f7f4;font-size:13.5px}
+.ev.done .fb{display:block}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.mt .lbl{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:5px}
+.mt .tb{height:12px;border-radius:8px;background:#eef0ed;overflow:hidden}
+.mt .tb i{display:block;height:100%;border-radius:8px;transition:width .5s}
+.hist{display:grid;gap:8px;margin:6px 0 4px}
+.hrow{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center;font-size:12.5px}
+.hrow .bars{display:grid;gap:3px}
+.hrow .bars i{display:block;height:8px;border-radius:5px}
+.outs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.out{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
+.out .big{font-family:Fraunces,serif;font-size:26px;font-weight:700;margin:2px 0 6px}
+.out .big.g{color:var(--good)}.out .big.b{color:var(--bad)}.out .big.w{color:var(--warn)}
+.out p{margin:0;font-size:13.5px;color:var(--muted)}
+@media(max-width:980px){.terms,.outs,.meters{grid-template-columns:1fr}.hrow{grid-template-columns:90px 1fr}}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;text-align:left}
+.tabs button small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.tabs button.on{border-color:var(--teal);background:var(--teal-l)}
+.tabs button.done::after{content:" ✓";color:var(--good)}
+.chks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 16px}
+.chk{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font-size:13.5px}
+.chk b{display:block;font-size:13.5px}
+.chk .fd{display:none;margin-top:6px;font-size:13px;color:var(--ink)}
+.chk.seen{cursor:default}.chk.seen .fd{display:block}
+.chk.seen.ok{border-color:var(--good);background:var(--good-l)}
+.chk.seen.issue{border-color:var(--bad);background:var(--bad-l)}
+.chk .tg{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-left:6px}
+.chk.ok .tg{color:var(--good)}.chk.issue .tg{color:var(--bad)}
+.decs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.dec{text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600}
+.dec:hover:not(:disabled){border-color:var(--teal-m)}
+.dec:disabled{opacity:.5;cursor:not-allowed}
+.dec.right{border-color:var(--good);background:var(--good-l);opacity:1}
+.dec.wrong{border-color:var(--bad);background:var(--bad-l);opacity:1}
+.txn{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 4px}
+.txn td,.txn th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.txn th{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.txn td:last-child,.txn th:last-child{text-align:right}
+.txn .cr{color:var(--good);font-weight:700}.txn .dr{color:var(--bad);font-weight:700}
+.mx{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px}
+.mx th,.mx td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.mx th{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.out .big.sm{font-size:21px}
+.aud{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.8px}
+.aud:last-child{border:0}
+.aud i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;margin-top:1px}
+.aud.sev i{background:var(--bad)}.aud.obs i{background:var(--warn)}.aud.ok i{background:var(--good)}
+.aud b{display:block}
+@media(max-width:980px){.chks,.decs{grid-template-columns:1fr}.mx,.txn{font-size:12px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">SKILL<b>R</b><small>LENS</small></div>
+  <a class="ghost backhub" href="../index.html" style="text-decoration:none;white-space:nowrap">&larr;<span class="bk-l"> All simulations</span></a>
+  <div class="modtitle">Clear to Open · Onboarding, KYC and compliance in retail banking</div>
+  <div class="topbar-spacer"></div>
+  <div class="pbar"><i id="pbar"></i></div>
+  <button class="ghost" id="resetBtn" title="Clear all answers">Reset demo</button>
+</header>
+
+<div class="layout">
+  <nav class="rail" id="rail"><h4>MODULE · 8 SECTIONS</h4></nav>
+  <main class="stage" id="stage">
+
+    <section class="sec" data-t="The front line" data-k="Explainer">
+      <span class="kicker">01 · Context</span>
+      <h1 class="display">The person at the desk is the control.</h1>
+      <p class="lede">Every fraud account, forged document and unreported suspicion passes a person before it passes a system. Three skills make that person effective: verifying who the customer really is, noticing what does not fit, and knowing exactly where your authority ends.</p>
+      <div class="card">
+        <h3>Three skills <span class="muted small" style="font-weight:500">· tap each one</span></h3>
+        <div class="terms" id="terms"></div>
+      </div>
+      <div class="callout" style="margin-top:18px"><b>You are an operations officer at a retail branch.</b> This module puts you through onboarding cases, account activity, a customer who has just been phished, and the pressure to bend a control. At the end, an internal audit reviews your decisions.</div>
+      <p class="note">Rules and timelines here reflect RBI and PMLA requirements as generally understood. Your bank's own policy and the current circulars govern what you do on the job.</p>
+    </section>
+
+    <section class="sec" data-t="Watch" data-k="Video">
+      <span class="kicker">02 · Watch</span>
+      <h1 class="display">What a good KYC conversation looks like</h1>
+      <p class="lede">A short walkthrough of account onboarding at a branch. Keep the three questions on the right in mind while you watch.</p>
+      <div class="g-wide">
+        <div>
+          <div class="video" id="videoBox"></div>
+          <div class="vurl"><input id="vurl" placeholder="Paste a YouTube link"><button class="btn s" id="vset">Load</button></div>
+        </div>
+        <div class="card">
+          <h3>Watch for</h3>
+          <ul class="watch-list">
+            <li><input type="checkbox"><span>Which checks does the officer do before the account is activated?</span></li>
+            <li><input type="checkbox"><span>How does the officer handle a document that does not quite fit?</span></li>
+            <li><input type="checkbox"><span>What does the officer record, and who else signs off?</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" data-t="KYC desk" data-k="Simulation">
+      <span class="kicker">03 · Simulation · KYC and due diligence</span>
+      <h1 class="display">Three applicants, one decision each</h1>
+      <p class="lede">For each applicant, run the checks that matter, then decide. Not every case is a problem, and not every problem is obvious. Run at least three checks before you decide.</p>
+      <div class="tabs" id="kTabs"></div>
+      <div class="card" id="kCard"></div>
+    </section>
+
+    <section class="sec" data-t="Spot the pattern" data-k="Simulation">
+      <span class="kicker">04 · Simulation · Fraud and AML awareness</span>
+      <h1 class="display">Normal, watch, or alert?</h1>
+      <p class="lede">Five accounts, each with a few days of activity. Decide what to do. Over-alerting wastes the compliance team's time; under-alerting lets fraud through.</p>
+      <div id="spot"></div>
+    </section>
+
+    <section class="sec" data-t="The phishing call" data-k="Role-play">
+      <span class="kicker">05 · Role-play · You are on the helpline</span>
+      <h1 class="display">"I shared my OTP and ₹82,000 is gone"</h1>
+      <p class="lede">It is 4:40 pm. Mr Arvind Desai, a retired engineer, has just been called by someone claiming to be from the bank. He shared an OTP. Now his phone is buzzing with debit alerts.</p>
+      <div class="g-wide">
+        <div class="card">
+          <div class="persona"><div class="avatar">👴</div><div><b>Arvind Desai, 58</b><div class="small muted">Retired engineer · Nashik · savings account with the bank for 22 years</div></div></div>
+          <div class="chat" id="chat"></div>
+        </div>
+        <div class="card">
+          <h3>Case log <span class="pill o" id="formStatus">Open</span></h3>
+          <div id="form"></div>
+          <p class="note">In a fraud complaint, speed and accuracy of this log decide how much can still be recovered.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" data-t="Controls desk" data-k="Simulation">
+      <span class="kicker">06 · Simulation · Controls and escalation</span>
+      <h1 class="display">Where your authority ends</h1>
+      <p class="lede">Controls are tested when someone senior, or a good customer, asks you to bend them. Use the approval matrix below, then handle four situations.</p>
+      <div class="card" style="margin-bottom:18px">
+        <h3>Approval matrix <span class="muted small" style="font-weight:500">· illustrative, your bank's will differ</span></h3>
+        <table class="mx"><tr><th>Action</th><th>Maker</th><th>Checker</th><th>Further approval</th></tr>
+          <tr><td>Personal loan disbursal up to ₹5 lakh</td><td>Operations officer</td><td>Senior officer</td><td>None</td></tr>
+          <tr><td>Disbursal ₹5 lakh to ₹25 lakh</td><td>Operations officer</td><td>Senior officer</td><td>Branch manager</td></tr>
+          <tr><td>Disbursal above ₹25 lakh</td><td>Operations officer</td><td>Senior officer</td><td>Branch manager and regional credit head</td></tr>
+          <tr><td>KYC exception</td><td colspan="3">Not available at branch level. Mandatory KYC elements cannot be waived.</td></tr>
+          <tr><td>Customer complaint</td><td colspan="3">Log the same day, acknowledge in writing, route to the grievance officer.</td></tr>
+        </table>
+        <p class="note" style="margin-top:6px">Maker-checker means the person who enters a transaction is never the person who approves it, and each person uses only their own login.</p>
+      </div>
+      <div id="ctl"></div>
+    </section>
+
+    <section class="sec" data-t="The audit" data-k="Consequence">
+      <span class="kicker">07 · Consequence</span>
+      <h1 class="display">Six months later, the auditors arrive</h1>
+      <p class="lede">An internal audit reviews the branch. Every decision you made in this module is on record.</p>
+      <div id="aud"></div>
+    </section>
+
+    <section class="sec" data-t="Your report" data-k="Report">
+      <span class="kicker">08 · Report</span>
+      <h1 class="display">Your compliance judgement</h1>
+      <p class="lede">How well you verified customers, spotted patterns, supported a victim and held your controls.</p>
+      <div class="card" style="margin-bottom:18px">
+        <div class="rhead">
+          <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#eef0ed" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="var(--teal)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1s"/><text id="ringTxt" x="60" y="66" text-anchor="middle" font-family="Fraunces,serif" font-size="30" font-weight="700" fill="var(--ink)">0</text></svg>
+          <div style="flex:1;width:100%">
+            <h3 id="rTitle" style="font-family:Fraunces,serif;font-size:24px"></h3>
+            <p class="muted" id="rSub" style="margin:4px 0 16px"></p>
+            <div class="rbars" id="rBars"></div>
+          </div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card"><h3>What you learned</h3><ul class="learn" id="rLearned"></ul></div>
+        <div class="card"><h3>Worth revisiting</h3><ul class="learn" id="rRevisit"></ul></div>
+      </div>
+      <p class="note">A learning simulation with illustrative cases and amounts. It does not replace your bank's KYC/AML policy, the RBI Master Directions or compliance training.</p>
+    </section>
+
+  </main>
+</div>
+
+<div class="bnav">
+  <button class="btn s" id="back">← Back</button>
+  <span class="hint" id="navHint"></span>
+  <button class="btn p" id="next">Continue →</button>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const S={cur:0,visited:new Set([0]),kyc:{},kTab:"A",spot:{},meet:{step:0,sc:{}},ctl:{}};
+
+/* navigation */
+const secs=$$(".sec"),rail=$("#rail");
+secs.forEach((s,i)=>{const b=document.createElement("button");
+  b.innerHTML=`<span class="n">${i+1}</span><span class="lbl">${s.dataset.t}<small>${s.dataset.k}</small></span>`;
+  b.onclick=()=>go(i);rail.appendChild(b)});
+const enter={};
+function go(i){
+  i=Math.max(0,Math.min(secs.length-1,i));S.cur=i;S.visited.add(i);
+  secs.forEach((s,j)=>s.classList.toggle("on",j===i));
+  $$(".rail button").forEach((b,j)=>{b.classList.toggle("on",j===i);b.classList.toggle("done",S.visited.has(j)&&j!==i)});
+  $("#pbar").style.width=((i+1)/secs.length*100)+"%";
+  $("#back").disabled=i===0;
+  $("#next").textContent=i===secs.length-1?"Start over ↺":"Continue →";
+  $("#navHint").textContent=`${i+1} / ${secs.length} · ${secs[i].dataset.t}`;
+  window.scrollTo({top:0});
+  if(enter[i])enter[i]();
+}
+$("#back").onclick=()=>go(S.cur-1);
+$("#next").onclick=()=>S.cur===secs.length-1?location.reload():go(S.cur+1);
+$("#resetBtn").onclick=()=>location.reload();
+document.addEventListener("keydown",e=>{
+  if(["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName))return;
+  if(e.key==="ArrowRight")go(S.cur+1);if(e.key==="ArrowLeft")go(S.cur-1)});
+
+/* 1 */
+const SK=[
+ ["KYC and due diligence","Verify who the customer is, who owns the business, and who may operate the account, before activation.","Identity and address from valid documents, a live check where required, the natural persons who ultimately own or control a company, and the mandate of whoever will sign. Screen names against sanctions and PEP lists, record what you verified, and keep the records for the period the law requires. Activation comes after, never before."],
+ ["Fraud and AML awareness","Notice what does not fit: mule accounts, forged papers, phishing victims and odd transaction patterns.","Money moving in and straight out, many unrelated senders, deposits kept just under a reporting threshold, a customer coached by a third party, documents with impossible dates. Also notice the victim: an elderly customer rushing to a new beneficiary on a stranger's instruction."],
+ ["Controls and escalation","Know your authority, never borrow anyone else's, and escalate on time.","Maker-checker, the approval matrix and the exceptions process exist so that no single person can move money or waive a rule. Complaints must be logged and acknowledged, and customers must be told, accurately, where they can escalate if the bank does not resolve them."]
+];
+$("#terms").innerHTML=SK.map((t,i)=>`<button class="term"><span class="ix">0${i+1}</span><b>${t[0]}</b><span class="hook">${t[1]}</span><span class="more">${t[2]}</span></button>`).join("");
+$$(".term").forEach(b=>b.onclick=()=>b.classList.toggle("open"));
+
+/* 2 video */
+function ytId(u){if(!u)return null;const m=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(u.trim())?u.trim():null)}
+function loadVideo(u){const id=ytId(u);
+  $("#videoBox").innerHTML=id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1" title="Module video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`
+  :`<div class="vempty"><div><b>🎬 Walkthrough video</b>Walkthrough video coming soon.</div></div>`}
+loadVideo(new URLSearchParams(location.search).get("video")||store.get("lens_kyc_video")||"https://www.youtube.com/watch?v=yq1D9hq-I0E");
+$("#vset").onclick=()=>{const u=$("#vurl").value.trim();if(!ytId(u)){$("#vurl").style.borderColor="var(--bad)";return}$("#vurl").style.borderColor="";store.set("lens_kyc_video",u);loadVideo(u)};
+
+/* 3 KYC desk */
+const DEC={open:"Open and activate",cond:"Hold activation until the gaps are closed",decline:"Decline to open",escalate:"Escalate to compliance as suspicious"};
+const CASES=[
+ {id:"A",name:"Meera Pillai",sub:"Salaried, 29 · Hyderabad · savings account",
+  story:"Meera works at a listed software company and wants a salary account. She has done her video KYC this morning and is waiting for activation.",
+  checks:[
+   {l:"Identity documents",f:"PAN and Aadhaar agree on name and date of birth. The photo matches.",i:0},
+   {l:"Live verification",f:"The video KYC officer confirmed the live face matches the photo. Her answers were natural and she was alone.",i:0},
+   {l:"Address",f:"Her Aadhaar address is her current rented flat, supported by the rental agreement she uploaded.",i:0},
+   {l:"Source of funds",f:"Offer letter and three salary slips from the employer. The expected monthly credit of ₹95,000 matches her role.",i:0},
+   {l:"Screening",f:"No sanctions, PEP or adverse-media hit.",i:0},
+   {l:"Contact details",f:"Mobile number and email are new and linked to no other customer.",i:0}],
+  sc:{open:100,cond:65,decline:0,escalate:15},best:"open",
+  why:"Everything checks out. Opening promptly is the right call. Holding a clean file creates friction for a good customer, and escalating one wastes compliance's time and treats a customer as a suspect.",
+  sev:{decline:"A genuine customer with a complete file was turned away. She opened her account at a competitor and complained.",escalate:"A clean applicant was reported as suspicious. Compliance spent a week on it, and the customer was left waiting."},
+  obs:"Meera Pillai's file was clean, but activation was delayed with no good reason."},
+ {id:"B",name:"Kapoor Traders Pvt Ltd",sub:"Company · current account · Mr Rajan Kapoor, director",
+  story:"Mr Kapoor wants a current account for his trading company, with a ₹15 lakh opening deposit. He is in a hurry and says the previous bank 'never asked this much'.",
+  checks:[
+   {l:"Incorporation documents",f:"Certificate of incorporation, PAN and registered address are in order.",i:0},
+   {l:"Directors",f:"Two directors, Rajan Kapoor and Sunita Kapoor. Both have complete KYC.",i:0},
+   {l:"Shareholding",f:"Rajan holds 30%, Sunita 15%, and 55% is held by Nandan Holdings LLP. No further ownership information provided.",i:1},
+   {l:"Beneficial owner",f:"The form names Rajan Kapoor as the beneficial owner, but the LLP holds the controlling stake. The natural person behind the LLP has not been identified.",i:1},
+   {l:"Mandate",f:"The board resolution authorises a Mr S. Bhatia to operate the account. He is not a director, has had no KYC, and the resolution is unsigned.",i:1},
+   {l:"Business activity",f:"Trading of industrial fasteners. GST registration matches the address and name.",i:0}],
+  sc:{open:0,cond:100,decline:40,escalate:35},best:"cond",
+  why:"Nothing here says fraud, but the file is incomplete on exactly the points that matter: who ultimately owns and controls the company, and who may operate the account. Collect the beneficial ownership details, do KYC on Mr Bhatia and get a signed resolution. Then activate. For a company, the natural persons holding a controlling stake (the threshold is currently 10% or more for companies, so confirm in your policy) must be identified.",
+  sev:{open:"The account was opened with an unidentified beneficial owner and an unauthorised signatory. The inspection recorded it as a KYC non-compliance, and the account's later activity could not be traced to anyone."},
+  obs:"Kapoor Traders was handled cautiously, but the outcome was not the best one."},
+ {id:"C",name:"Vikas Rana",sub:"Student, 20 · savings account · accompanied by a relative",
+  story:"Vikas says he is a freelance video editor. A man he calls his uncle has come with him, and wants the account opened today.",
+  checks:[
+   {l:"The conversation",f:"The 'uncle' answers most of the questions and fills in the form. Vikas looks at him before answering.",i:1},
+   {l:"Source of funds",f:"He claims about ₹3 lakh a month from freelancing. No invoices, tax return or client names. His address is a paying-guest accommodation.",i:1},
+   {l:"Supporting document",f:"The 'freelance contract' has mismatched fonts and is signed on 31 November.",i:1},
+   {l:"Identity documents",f:"PAN and Aadhaar agree. The face matches the photo.",i:0},
+   {l:"Requests",f:"He asks for the daily UPI limit to be raised on day one, internet banking on a new device, and a cheque book.",i:1},
+   {l:"Internal check",f:"The mobile number is linked to five other people's accounts in the bank's database, the latest opened last week.",i:1}],
+  sc:{open:0,cond:10,decline:60,escalate:100},best:"escalate",
+  why:"This matches a mule account: a young applicant with no real income, a third party doing the talking, a forged document, a request for instant access, and a phone number tied to other accounts. Do not open it. Escalate to compliance so that an STR can be considered; suspicious attempted accounts and transactions can be reported too. Do not tell Vikas or the 'uncle' that you suspect anything. Tipping off is prohibited.",
+  sev:{open:"Within three weeks the account received money from nine victims of an online scam and was emptied in hours. The police froze it and asked the bank for its onboarding records. The file showed every warning sign.",cond:"The 'uncle' came back the next day with 'corrected' documents and the account was opened. It was used to move scam proceeds. Nobody had raised the suspicion."},
+  obs:"Vikas Rana was declined, but without escalation the pattern was never reported and he simply opened an account at another bank."}
+];
+const kycOf=id=>S.kyc[id]||(S.kyc[id]={viewed:[],dec:null});
+function kycScore(id){const C=CASES.find(c=>c.id===id),k=S.kyc[id];if(!k||!k.dec)return null;
+  return Math.round(0.75*C.sc[k.dec]+0.25*(k.viewed.length/C.checks.length*100))}
+function renderKyc(){
+  $("#kTabs").innerHTML=CASES.map(c=>`<button data-id="${c.id}" class="${S.kTab===c.id?"on":""} ${S.kyc[c.id]&&S.kyc[c.id].dec?"done":""}">${c.name}<small>${c.sub}</small></button>`).join("");
+  $$("#kTabs button").forEach(b=>b.onclick=()=>{S.kTab=b.dataset.id;renderKyc()});
+  const C=CASES.find(c=>c.id===S.kTab),K=kycOf(C.id),dec=K.dec;
+  let h=`<p style="margin:0 0 6px"><b>${C.name}</b> <span class="muted">· ${C.sub}</span></p><p class="muted" style="margin:0 0 8px">${C.story}</p>
+   <div class="lab small muted" style="font-weight:800;letter-spacing:.1em">RUN THE CHECKS (${K.viewed.length} OF ${C.checks.length})</div>
+   <div class="chks">${C.checks.map((c,i)=>{const seen=K.viewed.includes(i);return `<button class="chk ${seen?"seen "+(c.i?"issue":"ok"):""}" data-i="${i}"><b>${c.l}${seen?`<span class="tg">${c.i?"Issue":"Clear"}</span>`:""}</b><span class="fd">${c.f}</span></button>`}).join("")}</div>
+   <div class="lab small muted" style="font-weight:800;letter-spacing:.1em">YOUR DECISION</div>
+   <div class="decs">${Object.entries(DEC).map(([k,l])=>{let c="";if(dec){if(k===C.best)c="right";else if(k===dec)c="wrong"}return `<button class="dec ${c}" data-k="${k}" ${dec||K.viewed.length<3?"disabled":""}>${l}</button>`}).join("")}</div>`;
+  if(K.viewed.length<3&&!dec)h+=`<p class="note">Run at least three checks to unlock the decision.</p>`;
+  if(dec){const miss=C.checks.filter((c,i)=>c.i&&!K.viewed.includes(i));
+    h+=`<div class="callout ${dec===C.best?"t":""}" style="margin-top:14px"><b>${dec===C.best?"Good decision.":"Not the best decision."}</b> ${C.why}${miss.length?`<br><br><b>Issues you did not check:</b> ${miss.map(m=>m.l).join(", ")}.`:""}</div>`}
+  $("#kCard").innerHTML=h;
+  $$("#kCard .chk").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!K.viewed.includes(i)&&!K.dec){K.viewed.push(i);renderKyc()}});
+  $$("#kCard .dec").forEach(b=>b.onclick=()=>{K.dec=b.dataset.k;renderKyc()});
+}
+renderKyc();
+
+/* 4 spot */
+const SPOT=[
+ {n:"Anjali, 33",p:"Salaried · account 6 years old",rows:[["Mon","Salary credit",82000,"cr"],["Tue","Rent to landlord",24000,"dr"],["Wed","Mutual fund SIP",10000,"dr"],["Fri","School fees",18000,"dr"],["Sat","Grocery and utilities",8300,"dr"]],
+  best:"normal",sc:{normal:100,watch:60,alert:20},why:"A salary in, regular commitments out. Nothing here departs from a six-year pattern. Alerting on this would waste compliance's time.",a:"Routine activity was escalated, adding to a backlog of false alerts."},
+ {n:"Rohit, 19",p:"Student · account opened 12 days ago",rows:[["Day 11","UPI credit from 9 different senders (₹4,900 each)",44100,"cr"],["Day 11","ATM withdrawal ×4 within 3 hours",40000,"dr"],["Day 12","Transfer to a new beneficiary",4000,"dr"],["Day 12","Balance left",100,"cr"]],
+  best:"alert",sc:{normal:0,watch:35,alert:100},why:"A new account, many unrelated senders, amounts just under a round figure, and the money out within hours. This is the classic mule pattern. Raise an internal alert so the account can be reviewed and restricted.",a:"The account kept receiving victims' money for another week. Police later froze it and asked who had seen it."},
+ {n:"Sanjay, 47",p:"Garment wholesaler · current account, 3 years",rows:[["Mon","Cash deposit, Branch 1",49000,"cr"],["Mon","Cash deposit, Branch 2",49000,"cr"],["Mon","Cash deposit, Branch 3",49000,"cr"],["Tue","Cash deposits ×3 at the same three branches",147000,"cr"],["Tue","RTGS to a company he has never paid before",280000,"dr"]],
+  best:"alert",sc:{normal:0,watch:35,alert:100},why:"Six cash deposits of ₹49,000, just under the ₹50,000 level at which PAN is needed, spread across branches, then an immediate transfer out to a new party. That is structuring. Raise an alert.",a:"Structured cash went through unquestioned. The inspection noted that the pattern was visible in the branch's own data."},
+ {n:"Mrs Kulkarni, 68",p:"Retired teacher · account 20 years · usual spends ₹15,000 to ₹20,000 a month",rows:[["Yesterday","NEFT to a beneficiary added yesterday",90000,"dr"],["Today","NEFT to another new beneficiary",60000,"dr"],["Today","Branch visit: anxious, says on the phone 'the officer told me not to tell anyone'",0,"dr"]],
+  best:"alert",sc:{normal:0,watch:30,alert:100},why:"She is not the suspect, she may be the victim: a stranger posing as an officer, new beneficiaries and secrecy are all signs of a scam. Raise an alert and speak to her privately before another transfer goes out.",a:"The third transfer went through. She lost her savings to a scam whose first signs were visible in her account."},
+ {n:"Mr Menon, 62",p:"Retired · fixed deposit matured last week",rows:[["Mon","FD maturity credit",800000,"cr"],["Tue","Transfer to wedding venue (business account)",250000,"dr"],["Thu","Transfer to caterer (business account)",250000,"dr"],["Sat","Transfer to jeweller (business account)",150000,"dr"]],
+  best:"normal",sc:{normal:100,watch:60,alert:20},why:"Large amounts, but from a known source, to business payees, in line with a family wedding. Unusual is not the same as suspicious. A quick call is all that would ever be needed.",a:"A family wedding was flagged as suspicious, and the customer was questioned in a way that cost the bank his goodwill."}
+];
+function renderSpot(){
+  $("#spot").innerHTML=SPOT.map((a,i)=>{const st=S.spot[i];
+    const btns=[["normal","Normal activity"],["watch","Keep under watch"],["alert","Raise an internal alert"]].map(([v,l])=>{let c="";if(st){if(v===a.best)c="right";else if(v===st)c="wrong"}return `<button class="${c}" data-i="${i}" data-v="${v}" ${st?"disabled":""}>${l}</button>`}).join("");
+    return `<div class="ev ${st?"done":""}"><div class="q"><small>${a.p}</small><b>${a.n}</b></div>
+     <table class="txn"><tr><th>When</th><th>Activity</th><th>Amount</th></tr>${a.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="${r[3]}">${r[2]?"₹"+r[2].toLocaleString("en-IN"):"—"}</td></tr>`).join("")}</table>
+     <div class="tr" style="grid-template-columns:repeat(3,1fr);margin-top:8px">${btns}</div>
+     <div class="fb">${st?`<b>${st===a.best?"Good call.":"Think again."}</b> ${a.why}`:""}</div></div>`}).join("");
+  $$("#spot .tr button").forEach(b=>b.onclick=()=>{S.spot[b.dataset.i]=b.dataset.v;renderSpot()});
+}
+renderSpot();
+const spotScore=()=>{const k=Object.keys(S.spot);return k.length?Math.round(k.reduce((a,i)=>a+SPOT[i].sc[S.spot[i]],0)/k.length):null};
+
+/* 5 role-play */
+const TURNS=[
+ {k:"act",q:"Hello? Someone phoned saying they were from your bank. They said my account would be blocked, so I gave them the OTP. Now I've had three debit alerts. ₹82,000 is gone. What do I do?",
+  o:[{v:"block",s:100,t:"Let's stop this first. I'm blocking your debit card, UPI and internet banking right now, and logging a fraud complaint. Please stay on the line while I do it.",r:"Thank you. Please hurry."},
+     {v:"lecture",s:15,t:"You should never share an OTP. The bank has told customers this hundreds of times.",r:"I know that now! What do I do?",a:"The customer, still being drained while being lectured, complained to the bank's grievance officer about your attitude."},
+     {v:"wait",s:0,t:"Please come to the branch tomorrow morning and we'll register it.",r:"Tomorrow? But it's happening now!",a:"By the next morning a further ₹1.1 lakh had left the account. The complaint log showed the customer had called at 4:40 pm and been told to wait."}]},
+ {k:"honest",q:"Will I get my money back?",
+  o:[{v:"honest",s:100,t:"I can't promise an outcome. It will be investigated. How quickly you report matters under RBI's rules on customer liability for unauthorised electronic transactions, so you've done the right thing by calling now. Since an OTP was shared, they'll look at that too. I'll give you a complaint number and the timelines in writing.",r:"Thank you for being straight with me."},
+     {v:"guarantee",s:0,t:"Yes, you'll get a full refund. Don't worry.",r:"Oh, that's a relief!",a:"The investigation found the OTP had been shared. The refund was declined, and the customer complained to the RBI Ombudsman, citing your promise."},
+     {v:"blame",s:30,t:"Probably not. You gave the OTP yourself, so it's your fault.",r:"That's cruel. I thought the bank would help.",a:"The customer escalated, saying the front line had pre-judged his claim before any investigation."}]},
+ {k:"report",q:"The caller had an Indian number. Is there anyone else I should tell?",
+  o:[{v:"cyber",s:100,t:"Yes. Please also report it right away on the national cyber crime helpline, 1930, or at cybercrime.gov.in. The sooner it's reported, the better the chance of freezing the money. I'll note the reference on our side too.",r:"I'll do that now."},
+     {v:"skip",s:0,t:"That's not something we handle.",r:"Oh. I don't know where to go.",a:"The customer did not report externally for two days. By then the money had been moved through several accounts and could not be traced."},
+     {v:"vague",s:30,t:"You could go to a police station at some point.",r:"Which one? When?",a:"The customer reported late, which cost the chance of an early freeze."}]},
+ {k:"esc",q:"And if the bank decides not to refund me, what then?",
+  o:[{v:"path",s:100,t:"You can escalate within the bank first, to the grievance officer and then the principal nodal officer. If the bank hasn't replied within 30 days, or you're not satisfied with its reply, you can file a complaint with the RBI Ombudsman at cms.rbi.org.in. I'll write these down for you.",r:"That's very helpful. Thank you."},
+     {v:"discourage",s:0,t:"Please don't go to the RBI. We'll sort it out internally.",r:"Oh. If you say so.",a:"The customer was discouraged from using the Ombudsman. When he found out, he filed a complaint against the bank for obstructing the grievance process."},
+     {v:"vague",s:30,t:"There are other options. You can look them up online.",r:"Okay…",a:"The customer was left without an escalation path and eventually gave up."}]}
+];
+function logHTML(){
+  const m=S.meet,ok='<span class="pill good">Done</span>',n='<span class="blank">pending</span>',bad='<span class="pill bad">Problem</span>';
+  const rows=[["Card, UPI and internet banking blocked",m.act==="block"?ok:m.act?bad:n],["Complaint logged with reference",m.act==="block"?ok:m.act?bad:n],["Honest about the outcome",m.honest==="honest"?ok:m.honest?bad:n],["Pointed to 1930 and the cyber portal",m.report==="cyber"?ok:m.report?bad:n],["Escalation path explained",m.esc==="path"?ok:m.esc?bad:n]];
+  return rows.map(r=>`<div class="form-row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("");
+}
+function renderMeet(){
+  const chat=$("#chat");chat.innerHTML="";
+  const add=(c,w,t)=>{const d=document.createElement("div");d.className="bub "+c;d.innerHTML=`<span class="who">${w}</span>${t}`;chat.appendChild(d)};
+  for(let i=0;i<=Math.min(S.meet.step,TURNS.length-1);i++){
+    const T=TURNS[i];add("c","MR DESAI",T.q);const a=S.meet[T.k];
+    if(a){const o=T.o.find(x=>x.v===a);add("a","YOU",o.t);add("c","MR DESAI",o.r)}
+    else{const box=document.createElement("div");box.className="opts";
+      box.innerHTML=T.o.map(o=>`<button class="opt" data-v="${o.v}">${o.t}</button>`).join("");
+      box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{S.meet[T.k]=b.dataset.v;S.meet.step=i+1;renderMeet()});
+      chat.appendChild(box)}}
+  if(S.meet.step>=TURNS.length){const d=document.createElement("div");d.className="callout t";d.style.marginTop="6px";
+    d.innerHTML="Call over. A fraud complaint is only as good as its first ten minutes.";chat.appendChild(d);
+    $("#formStatus").textContent="Closed";$("#formStatus").className="pill good"}
+  $("#form").innerHTML=logHTML();
+}
+renderMeet();
+const meetScores=()=>TURNS.filter(T=>S.meet[T.k]).map(T=>T.o.find(o=>o.v===S.meet[T.k]).s);
+
+/* 6 controls */
+const CTL=[
+ {n:"Maker-checker",c:"You have entered a ₹12 lakh personal loan disbursal. The senior officer who is the checker is on leave. The branch manager, busy with a customer, says: \"Just use my login and approve it. I trust you.\"",o:[
+  {t:"Decline politely, and ask the branch manager to nominate the alternate authorised checker. The customer waits a few hours.",s:100,fb:"Maker-checker only works if each person uses only their own credentials. A ₹12 lakh disbursal also needs the manager's own approval under the matrix."},
+  {t:"Use the manager's login, since the manager has told you to.",s:0,fb:"Borrowing a login destroys the audit trail. The system will show the manager approved something they never reviewed.",a:"The audit log showed the branch manager approving a ₹12 lakh disbursal at a time the manager was with a customer. The maker-checker control was found to be broken and disciplinary action followed."},
+  {t:"Wait quietly and tell the customer to come back tomorrow, without telling the manager why.",s:40,fb:"You kept the control, but the manager did not learn there was a gap, and the customer got no explanation."}]},
+ {n:"KYC exception",c:"A well-connected customer wants to open a ₹50 lakh fixed deposit today. He has not brought address proof, and the branch manager says: \"He's a VIP. Open it, he'll bring the proof next week.\"",o:[
+  {t:"Explain that mandatory KYC can't be waived, collect the address proof before opening, and record the request.",s:100,fb:"The matrix has no branch-level KYC exception, and the status of the customer is irrelevant. An unwritten verbal exception also leaves you personally exposed."},
+  {t:"Open it on the manager's verbal OK.",s:0,fb:"A verbal instruction is not an exception process, and KYC cannot be waived at branch level.",a:"The FD was opened on a verbal OK. The proof never arrived. The inspection recorded a KYC breach, and your name was on the entry."},
+  {t:"Open it and note in the diary to collect the proof later.",s:20,fb:"A diary note is not control. The account is live and the funds are in before the diligence is done.",a:"A diary note was the only record. The proof was never collected, and the inspection found an account opened without completed KYC."}]},
+ {n:"Complaint handling",c:"A customer hands you a written complaint about wrongly charged fees. He says: \"I've been to the bank four times about this.\" Your colleague says to \"just sort it out, no need to log it\".",o:[
+  {t:"Log it the same day, acknowledge it in writing, route it to the grievance officer, and tell him how to escalate if it isn't resolved.",s:100,fb:"An unlogged complaint is invisible to the bank's grievance process and starts no timeline. The customer needs to know where he can go next."},
+  {t:"Tell him to call again next week.",s:10,fb:"He has already been four times. Without a record, no clock is running and nobody is accountable.",a:"The customer went to the RBI Ombudsman. The bank had no record of his four earlier visits, and the complaint was upheld."},
+  {t:"Resolve it verbally and don't log it.",s:0,fb:"A complaint resolved off the books cannot be reported or reviewed, and the root cause stays hidden.",a:"The same error affected 120 customers. Because the complaints were never logged, the pattern was only found by an auditor."}]},
+ {n:"Own error",c:"After the checker has approved it, you realise you keyed the wrong beneficiary account number on an ₹8 lakh RTGS. It has gone out.",o:[
+  {t:"Tell your supervisor and operations immediately, and raise a recall request with the beneficiary bank.",s:100,fb:"Speed is what recovers the money, and honesty is what keeps the control credible."},
+  {t:"Send a second RTGS to the correct account and hope the first one bounces back.",s:20,fb:"You have now sent ₹16 lakh and told no one. If the first transfer is not returned, the bank is out ₹8 lakh.",a:"The first RTGS was not returned. The bank paid ₹8 lakh twice, and the cover-up made it a disciplinary matter."},
+  {t:"Say nothing and see if anyone notices.",s:0,fb:"Hiding an error turns a recoverable mistake into a loss and a breach of trust.",a:"The mistaken beneficiary withdrew the money before anyone noticed. The loss was written off, and your silence was recorded in the report."}]}
+];
+function shuf(a,seed){return a.map((x,i)=>[x,Math.sin(seed*(i+3))]).sort((p,q)=>p[1]-q[1]).map(p=>p[0])}
+function renderCtl(){
+  $("#ctl").innerHTML=CTL.map((t,ti)=>{const st=S.ctl[ti];const opts=shuf(t.o.map((o,i)=>({...o,i})),ti+3);
+    return `<div class="ev ${st!==undefined?"done":""}"><div class="q"><small>${t.n}</small>${t.c}</div>
+     <div class="tr">${opts.map(o=>{let c="",tag="";if(st!==undefined){if(o.s===100){c="right";tag="Best answer"}else if(o.i===st){c="wrong";tag="Avoid"}}
+       return `<button class="${c}" data-t="${ti}" data-i="${o.i}" ${st!==undefined?"disabled":""}>${o.t}${tag?`<span class="tag">${tag}</span>`:""}</button>`}).join("")}</div>
+     <div class="fb">${st!==undefined?`<b>${t.o[st].s===100?"Good.":"Not quite."}</b> ${t.o[st].fb}`:""}</div></div>`}).join("");
+  $$("#ctl .tr button").forEach(b=>b.onclick=()=>{S.ctl[b.dataset.t]=+b.dataset.i;renderCtl()});
+}
+renderCtl();
+const ctlScore=()=>{const k=Object.keys(S.ctl);return k.length?Math.round(k.reduce((a,x)=>a+CTL[x].o[S.ctl[x]].s,0)/k.length):null};
+
+/* 7 audit */
+function findings(){
+  const F=[];
+  CASES.forEach(C=>{const k=S.kyc[C.id];if(!k||!k.dec)return;const s=C.sc[k.dec];
+    if(s<=20&&C.sev[k.dec])F.push({t:"sev",h:`${C.name}: onboarding`,b:C.sev[k.dec]});
+    else if(s<100)F.push({t:"obs",h:`${C.name}: onboarding`,b:C.obs})});
+  SPOT.forEach((a,i)=>{const c=S.spot[i];if(!c)return;const s=a.sc[c];
+    if(s<=20)F.push({t:"sev",h:`${a.n}: transaction monitoring`,b:a.a});
+    else if(s<100)F.push({t:"obs",h:`${a.n}: transaction monitoring`,b:"The activity was handled, but not in the way the bank's guidelines expect."})});
+  TURNS.forEach(T=>{const v=S.meet[T.k];if(!v)return;const o=T.o.find(x=>x.v===v);
+    if(o.s<=30)F.push({t:o.s<=15?"sev":"obs",h:"Customer complaint: Mr Desai",b:o.a});});
+  CTL.forEach((t,i)=>{const c=S.ctl[i];if(c===undefined)return;const o=t.o[c];
+    if(o.s<=20)F.push({t:"sev",h:`Controls: ${t.n}`,b:o.a});else if(o.s<100)F.push({t:"obs",h:`Controls: ${t.n}`,b:"The control held, but the response was not as complete as it should have been."})});
+  return F;
+}
+function renderAudit(){
+  const F=findings(),sev=F.filter(f=>f.t==="sev").length,obs=F.filter(f=>f.t==="obs").length;
+  const done=Object.values(S.kyc).filter(k=>k.dec).length+Object.keys(S.spot).length+S.meet.step+Object.keys(S.ctl).length;
+  if(!done){$("#aud").innerHTML=`<div class="callout">Work through the earlier sections first. The audit is built from your choices there.</div>`;return}
+  const rating=sev>=3?{h:"Serious findings",c:"b",p:"Several breaches of KYC, monitoring or controls. The branch will be re-inspected."}:sev>=1?{h:"Observations raised",c:"w",p:"A significant lapse that must be closed within a set timeline."}:obs>=1?{h:"Minor observations",c:"w",p:"No serious breaches, with a few points to tighten."}:{h:"No findings",c:"g",p:"The branch's files, monitoring and controls stand up to review."};
+  $("#aud").innerHTML=`<div class="outs">
+    <div class="out"><div class="muted small" style="font-weight:700">AUDIT RATING</div><div class="big ${rating.c}">${rating.h}</div><p>${rating.p}</p></div>
+    <div class="out"><div class="muted small" style="font-weight:700">SERIOUS FINDINGS</div><div class="big ${sev?"b":"g"}">${sev}</div><p>Breaches the auditors treat as control failures.</p></div>
+    <div class="out"><div class="muted small" style="font-weight:700">OBSERVATIONS</div><div class="big ${obs?"w":"g"}">${obs}</div><p>Points to improve, short of a breach.</p></div></div>
+   <div class="card"><h3>What the auditors found</h3>${F.length?F.map(f=>`<div class="aud ${f.t}"><i>${f.t==="sev"?"!":"•"}</i><div><b>${f.h}</b>${f.b}</div></div>`).join(""):`<div class="aud ok"><i>✓</i><div><b>Nothing to report</b>Every decision you made would hold up under review.</div></div>`}</div>
+   <div class="reveal"><h3>Controls are for the day nobody is watching</h3><p>KYC, monitoring and maker-checker are rarely tested by a good customer on a quiet day. They are tested by pressure, urgency and plausible stories. The audit is the day they are tested after the fact.</p></div>`;
+}
+enter[6]=renderAudit;
+
+/* 8 report */
+function renderReport(){
+  const F=findings(),sev=F.filter(f=>f.t==="sev").length,obs=F.filter(f=>f.t==="obs").length;
+  const kv=CASES.map(c=>kycScore(c.id)).filter(x=>x!==null);
+  const r={};
+  r.kyc=kv.length?Math.round(kv.reduce((a,b)=>a+b,0)/kv.length):null;
+  r.spot=spotScore();
+  const ms=meetScores();r.cust=ms.length?Math.round(ms.reduce((a,b)=>a+b,0)/ms.length):null;
+  r.ctl=ctlScore();
+  const any=r.kyc!==null||r.spot!==null||r.cust!==null||r.ctl!==null;
+  r.aud=any?(sev>=3?20:sev>=1?55:obs>=1?85:100):null;
+  const rows=[["KYC and due diligence","kyc","Officer"],["Spotting patterns","spot","Officer"],["Supporting a fraud victim","cust","Helpline"],["Holding controls","ctl","Officer"],["Audit outcome","aud","Branch"]];
+  const sc=rows.filter(x=>r[x[1]]!==null),total=sc.length?Math.round(sc.reduce((a,x)=>a+r[x[1]],0)/sc.length):0;
+  $("#ringArc").style.strokeDashoffset=314-314*total/100;
+  $("#ringArc").style.stroke=total>=80?"var(--teal)":total>=55?"var(--warn)":"var(--bad)";
+  $("#ringTxt").textContent=total;
+  $("#rTitle").textContent=sev>=1?"Good judgement in places, but one breach would end the audit.":total>=85?"A trusted pair of hands.":total>=65?"Solid, with gaps to close.":"Run it again and try different choices.";
+  $("#rSub").textContent=sev>=1?"In compliance, a single serious breach (an account opened without diligence, a shared login, a promise you cannot keep) outweighs everything you got right.":"Sections you skipped are not counted.";
+  const col=v=>v>=80?"var(--teal)":v>=50?"var(--warn)":"var(--bad)";
+  $("#rBars").innerHTML=rows.map(([n,k,role])=>`<div class="rb"><span>${n} <span class="small muted">· ${role}</span></span><div class="bar"><i style="width:${r[k]??0}%;background:${col(r[k]??0)}"></i></div><strong>${r[k]===null?"—":r[k]}</strong></div>`).join("");
+  $("#rLearned").innerHTML=["Verify before you activate. A clean file opens promptly, a file with gaps waits, and a file with red flags goes to compliance.","For a company, identify the natural persons who ultimately own or control it, and check who has the mandate to operate the account.","Mule accounts show new accounts, many senders, quick cash-out; structuring keeps deposits just under thresholds; a scam victim shows secrecy and new beneficiaries.","Never tip off a customer about a suspicion. Do not promise outcomes you cannot guarantee, and tell victims to report to 1930 and cybercrime.gov.in.","Maker-checker, the approval matrix and the exceptions process protect you as much as the bank. Never borrow a login or bend a control for anyone.","Log every complaint, acknowledge it in writing, and give the customer the escalation path, including the RBI Ombudsman after 30 days."].map(x=>`<li>${x}</li>`).join("");
+  const rev=[];
+  CASES.forEach(C=>{const k=S.kyc[C.id];if(!k||!k.dec)rev.push(`You didn't decide the ${C.name} file.`);else if(C.sc[k.dec]<100)rev.push(`${C.name}: the best decision was "${DEC[C.best]}".`)});
+  if(r.spot!==null&&r.spot<100)rev.push("Pattern spotting: review which accounts needed an alert, and which only looked unusual.");
+  if(r.spot===null)rev.push("You didn't try the pattern spotter.");
+  if(r.cust!==null&&r.cust<100)rev.push("Fraud victims: act first, be honest about the outcome, point to 1930 and the cyber portal, and give the full escalation path.");
+  if(r.ctl!==null&&r.ctl<100)rev.push("Controls: use only your own login, no verbal exceptions, log every complaint, and report your own errors at once.");
+  if(!rev.length)rev.push("Nothing major. Next up: a module on loan sanctioning and credit appraisal.");
+  $("#rRevisit").innerHTML=rev.map(x=>`<li>${x}</li>`).join("");
+}
+enter[7]=renderReport;
+go(0);
+
+</script>
+</body>
+</html>

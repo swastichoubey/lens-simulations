@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKILLR LENS — Safe Line</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#0f766e; --teal-d:#0a4f4a; --teal-l:#e3f1ef; --teal-m:#9fd1ca;
+  --org:#c2501a; --org-l:#fbeadf;
+  --ink:#142321; --muted:#5f6b69; --line:#e2e6e3; --bg:#f6f5f1; --card:#fff;
+  --good:#2f7d57; --good-l:#e4f3ea; --warn:#b7791f; --warn-l:#fbf1dc; --bad:#b23b3b; --bad-l:#f8e3e3;
+  --r:14px; --sh:0 6px 24px rgba(20,35,33,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{margin:0;line-height:1.2}
+.display{font-family:Fraunces,Georgia,serif;font-weight:700;letter-spacing:-.01em}
+
+.top{position:sticky;top:0;z-index:20;height:62px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 22px}
+.brand{font-weight:800;letter-spacing:.1em;color:var(--teal-d);font-size:17px;white-space:nowrap}
+.brand b{color:var(--org)}
+.brand small{font-weight:500;letter-spacing:.04em;color:var(--muted);margin-left:8px;font-size:13px}
+.modtitle{font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp{flex:1}
+.pbar{width:180px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--org));width:0;transition:width .4s}
+.ghost{background:none;border:1px solid var(--line);border-radius:9px;padding:7px 12px;font-size:13px;font-weight:600}
+.ghost:hover{border-color:var(--teal);color:var(--teal)}
+
+.layout{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 62px)}
+.rail{border-right:1px solid var(--line);background:#fbfbf9;padding:22px 14px;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto}
+.rail h4{margin:0 8px 12px;font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.rail button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 8px;margin-bottom:2px}
+.rail button:hover{background:#f0f2ef}
+.rail button.on{background:var(--teal-l)}
+.rail .n{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--muted);background:#fff}
+.rail button.done .n{background:var(--teal);border-color:var(--teal);color:#fff}
+.rail button.on .n{border-color:var(--teal);color:var(--teal)}
+.rail .lbl{font-size:13.5px;font-weight:600;line-height:1.2}
+.rail .lbl small{display:block;font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.stage{padding:34px 40px 120px;max-width:1180px;width:100%;margin:0 auto}
+.sec{display:none;animation:fade .35s ease}
+.sec.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--org);text-transform:uppercase;margin-bottom:10px}
+.sec>h1{font-size:36px;margin-bottom:10px}
+.lede{color:var(--muted);font-size:17px;max-width:780px;margin:0 0 26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:22px}
+.card h3{font-size:17px;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g-wide{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+.g-scene{display:grid;grid-template-columns:1.6fr .7fr;gap:18px;align-items:start}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+.note{font-size:12px;color:var(--muted);margin-top:18px;line-height:1.45}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--teal-l);color:var(--teal-d)}
+.pill.o{background:var(--org-l);color:var(--org)}
+.pill.bad{background:var(--bad-l);color:var(--bad)}
+.pill.good{background:var(--good-l);color:var(--good)}
+.pill.warn{background:var(--warn-l);color:var(--warn)}
+.callout{border-left:4px solid var(--org);background:var(--org-l);padding:14px 16px;border-radius:0 12px 12px 0;font-size:14.5px}
+.callout.t{border-color:var(--teal);background:var(--teal-l)}
+.callout.b{border-color:var(--bad);background:var(--bad-l)}
+
+.bnav{position:fixed;bottom:0;left:250px;right:0;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:12px 40px;z-index:15}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:700;font-size:14px}
+.btn.p{background:var(--teal);color:#fff}.btn.p:hover{background:var(--teal-d)}
+.btn.s{background:#eceee9}.btn.s:hover{background:#e2e5df}
+.btn.o{background:var(--org);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.hint{font-size:13px;color:var(--muted)}
+
+/* why now */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+.stat .v{font-family:Fraunces,serif;font-size:44px;font-weight:700;color:var(--teal-d);line-height:1}
+.stat .v.o{color:var(--org)}
+.stat p{margin:8px 0 0;font-size:13.5px;color:var(--muted)}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tri div{padding:14px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:13.5px}
+.tri b{display:block;font-size:14.5px;margin-bottom:4px}
+
+/* video */
+.video{position:relative;padding-top:56.25%;border-radius:var(--r);overflow:hidden;background:#0d1b1a}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vempty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#cfdad8;padding:30px}
+.vempty b{display:block;color:#fff;font-size:18px;margin-bottom:6px}
+.vurl{display:flex;gap:8px;margin-top:12px}
+.vurl input{flex:1;border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:#fff}
+.watch-list{list-style:none;padding:0;margin:0}
+.watch-list li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.watch-list li:last-child{border:0}
+.watch-list input{accent-color:var(--teal);width:18px;height:18px;flex:none;margin-top:2px}
+
+/* line */
+.linebar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.st{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;min-width:108px;position:relative}
+.st:hover{border-color:var(--teal-m)}
+.st.on{border-color:var(--teal);background:var(--teal-l)}
+.st.seen::after{content:"✓";position:absolute;top:4px;right:7px;font-size:11px;color:var(--teal);font-weight:800}
+.st small{display:block;font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.06em}
+.st b{font-size:13.5px}
+.st.fab{border-style:dashed}
+.st.fab.on{background:var(--org-l);border-color:var(--org)}
+.lineArrow{color:var(--teal-m);font-weight:800}
+.htags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.htag{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;background:var(--bad-l);color:var(--bad)}
+.clist{margin:0;padding-left:18px}
+.clist li{margin-bottom:6px;font-size:14px}
+.switchrow{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;margin-bottom:14px;cursor:pointer;width:max-content}
+.switchrow input{width:18px;height:18px;accent-color:var(--org)}
+
+/* hunt */
+.scene{width:100%;height:auto;display:block;border-radius:var(--r);background:#eceee8;user-select:none}
+.hs{cursor:pointer}
+.hs .hit{fill:transparent}
+.hs:hover .hit{fill:rgba(15,118,110,.08);stroke:var(--teal);stroke-dasharray:5 4;stroke-width:2}
+.flag circle{fill:var(--org);stroke:#fff;stroke-width:3}
+.flag text{fill:#fff;font-weight:800;font-size:15px}
+.rv-ok .hit{stroke:var(--good)!important;stroke-width:4!important;stroke-dasharray:none!important;fill:rgba(47,125,87,.12)!important}
+.rv-miss .hit{stroke:var(--bad)!important;stroke-width:4!important;stroke-dasharray:6 4!important;fill:rgba(178,59,59,.12)!important}
+.rv-false .hit{stroke:var(--warn)!important;stroke-width:4!important;stroke-dasharray:none!important;fill:rgba(183,121,31,.12)!important}
+.hlist{display:grid;gap:8px;max-height:520px;overflow:auto}
+.hitem{font-size:13.5px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fff}
+.hitem b{display:block}
+.hitem.ok{border-color:var(--good);background:var(--good-l)}
+.hitem.miss{border-color:var(--bad);background:var(--bad-l)}
+.hitem.fls{border-color:var(--warn);background:var(--warn-l)}
+.counter{font-family:Fraunces,serif;font-size:40px;font-weight:700;color:var(--teal-d);line-height:1}
+
+/* controls lab */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:700;font-size:13.5px}
+.tab.on{border-color:var(--teal);background:var(--teal);color:#fff}
+.tier{border-left:5px solid var(--line);padding:8px 0 8px 12px;margin-bottom:10px}
+.tier h4{margin:0 0 6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.tier[data-t="0"]{border-color:#1f7a55}.tier[data-t="0"] h4{color:#1f7a55}
+.tier[data-t="1"]{border-color:#4f9a52}.tier[data-t="1"] h4{color:#4f9a52}
+.tier[data-t="2"]{border-color:#0f766e}.tier[data-t="2"] h4{color:#0f766e}
+.tier[data-t="3"]{border-color:#b7791f}.tier[data-t="3"] h4{color:#b7791f}
+.tier[data-t="4"]{border-color:#c2501a}.tier[data-t="4"] h4{color:#c2501a}
+.ctl{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:#fff;cursor:pointer;font-size:13.5px}
+.ctl input{accent-color:var(--teal);width:17px;height:17px;flex:none;margin-top:2px}
+.ctl.on{border-color:var(--teal);background:var(--teal-l)}
+.ctl.na{opacity:.6;cursor:not-allowed;background:#f4f4f1}
+.ctl small{display:block;color:var(--muted);font-size:12px}
+.matrix{display:grid;grid-template-columns:28px repeat(5,1fr);gap:4px;font-size:11px;max-width:340px;margin:0 auto}
+.mc{aspect-ratio:1;border-radius:7px;position:relative;display:grid;place-items:center;font-weight:700;color:rgba(0,0,0,.35)}
+.mlab{display:grid;place-items:center;color:var(--muted);font-weight:700}
+.dot{position:absolute;width:62%;height:62%;border-radius:50%;display:grid;place-items:center;font-size:10px;color:#fff;font-weight:800}
+.dot.before{background:transparent;border:3px dashed var(--ink);color:var(--ink)}
+.dot.now{background:var(--ink);box-shadow:0 0 0 4px rgba(255,255,255,.8)}
+.resid{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:14px;border-radius:12px}
+.pyr{display:grid;gap:4px;justify-items:center;margin-top:6px}
+.pyr div{height:26px;border-radius:5px;display:grid;place-items:center;font-size:11.5px;font-weight:700;color:#fff;opacity:.28;transition:.3s}
+.pyr div.on{opacity:1}
+
+/* chat */
+.chat{display:flex;flex-direction:column;gap:12px;min-height:380px}
+.bub{max-width:84%;padding:12px 15px;border-radius:16px;font-size:14.5px;animation:fade .3s}
+.bub.c{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.bub.a{background:var(--teal);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.bub .who{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;opacity:.7;margin-bottom:3px}
+.sys{align-self:center;font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--org);background:var(--org-l);padding:4px 12px;border-radius:20px}
+.opts{display:grid;gap:8px;margin-top:6px}
+.opt{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:14px}
+.opt:hover{border-color:var(--teal)}
+.board .row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.board .row:last-child{border:0}
+.big{font-family:Fraunces,serif;font-size:40px;font-weight:700;line-height:1}
+.clock{font-family:Fraunces,serif;font-size:28px;font-weight:700;color:var(--teal-d)}
+
+/* consequence */
+.evt{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.evt:last-child{border:0}
+.evt .t{flex:none;width:58px;font-weight:800;color:var(--muted);font-size:13px;padding-top:2px}
+.evt .ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:#fff}
+.evt .body{font-size:14.5px}
+.evt .body b{display:block}
+.cmp{display:grid;gap:10px;margin-top:8px}
+.cmprow{display:grid;grid-template-columns:150px 1fr 90px;gap:10px;align-items:center;font-size:13px}
+.cmpbar{height:22px;background:#eef0ed;border-radius:6px;overflow:hidden}
+.cmpbar i{display:block;height:100%;border-radius:6px;transition:width .6s}
+.reveal{margin-top:18px;padding:20px;border-radius:var(--r);background:var(--ink);color:#fff}
+.reveal h3{color:#fff;font-family:Fraunces,serif;font-size:22px;margin-bottom:8px}
+.reveal p{margin:0;color:#cfdad8}
+.tri-svg text{font-family:"DM Sans",sans-serif}
+
+/* report */
+.rhead{display:flex;gap:26px;align-items:center}
+.ring{width:150px;height:150px;flex:none}
+.rbars{display:grid;gap:11px}
+.rb{display:grid;grid-template-columns:250px 1fr 40px;gap:12px;align-items:center;font-size:13.5px}
+.rb .bar{height:9px;background:#eef0ed;border-radius:9px;overflow:hidden}
+.rb .bar i{display:block;height:100%;border-radius:9px;transition:width .6s}
+.learn li{margin-bottom:6px;font-size:14px}
+
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .rail{display:none}
+  .bnav{left:0;padding:12px 16px}
+  .stage{padding:24px 16px 110px}
+  .g2,.g-wide,.g-scene,.stats,.tri{grid-template-columns:1fr}
+  .pbar,.modtitle{display:none}
+  .rhead{flex-direction:column;align-items:flex-start}
+  .rb{grid-template-columns:140px 1fr 36px}
+  .sec>h1{font-size:28px}
+  .cmprow{grid-template-columns:110px 1fr 70px}
+}
+.vurl,#vnote{display:none!important}
+@media(max-width:560px){.bk-l{display:none}.brand small{display:none}.top{gap:10px;padding:0 14px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">SKILL<b>R</b><small>LENS</small></div>
+  <a class="ghost backhub" href="../index.html" style="text-decoration:none;white-space:nowrap">&larr;<span class="bk-l"> All simulations</span></a>
+  <div class="modtitle">Safe Line · Safety in solar module manufacturing</div>
+  <div class="sp"></div>
+  <div class="pbar"><i id="pbar"></i></div>
+  <button class="ghost" id="resetBtn">Reset demo</button>
+</header>
+
+<div class="layout">
+  <nav class="rail" id="rail"><h4>MODULE · 8 SECTIONS</h4></nav>
+  <main class="stage" id="stage">
+
+    <!-- 1 WHY NOW -->
+    <section class="sec" data-t="Why now" data-k="Context">
+      <span class="kicker">01 · Context</span>
+      <h1 class="display">India is building solar factories faster than it is training the people who run them.</h1>
+      <p class="lede">Every new gigawatt of capacity means new lines, new shifts and new operators, many of them in their first factory job. The equipment runs hot, uses high voltage and moves heavy loads. Safety habits formed in the first few weeks tend to stay.</p>
+      <div class="stats">
+        <div class="stat"><div class="v" data-count="261.7" data-dec="1" data-suf=" GW">0</div><p>Cumulative solar module manufacturing capacity in India as of June 2026.</p></div>
+        <div class="stat"><div class="v o" data-count="50.6" data-dec="1" data-suf=" GW">0</div><p>Module capacity added in just the first half of 2026. Cell capacity grew by 9.7 GW in the same period, to 36.6 GW.</p></div>
+        <div class="stat"><div class="v" data-count="21" data-suf=" Nov 2025">0</div><p>The date India's four labour codes, including the Occupational Safety, Health and Working Conditions Code, came into force.</p></div>
+      </div>
+      <div class="card">
+        <h3>What makes a module line dangerous</h3>
+        <div class="tri">
+          <div><b>🔥 Heat</b>Soldering heads above 200°C and laminator plates around 140–160°C. Modules leave the laminator hot enough to burn.</div>
+          <div><b>⚡ Energy</b>Insulation tests apply thousands of volts. Presses, lids and conveyors move with enough force to crush.</div>
+          <div><b>🧪 Fumes and chemicals</b>Flux and adhesive fumes on the module line. If the plant also makes cells: hydrofluoric acid, silane and other hazardous gases.</div>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:18px"><b>What this module builds:</b> a line worker who can spot a hazard, a supervisor who chooses the right control, and a shift that holds its safety line even when production is behind. You'll play the inspector and then the night-shift supervisor.</div>
+      <p class="note">Capacity figures: Mercom India, State of Solar PV Manufacturing in India 1H 2026, via pv magazine (Sep 2026). Labour codes: in force from 21 November 2025; some subordinate rules were still being notified at the time of reporting.</p>
+    </section>
+
+    <!-- 2 WATCH -->
+    <section class="sec" data-t="Watch" data-k="Video">
+      <span class="kicker">02 · Watch</span>
+      <h1 class="display">See the line before you walk it</h1>
+      <p class="lede">A short walkthrough of how a solar module is made, from glass to pallet. Keep the three questions on the right in mind while you watch.</p>
+      <div class="g-wide">
+        <div>
+          <div class="video" id="videoBox"></div>
+          <div class="vurl"><input id="vurl" placeholder="Paste a YouTube link"><button class="btn s" id="vset">Load</button></div>
+                  </div>
+        <div class="card">
+          <h3>Watch for</h3>
+          <ul class="watch-list">
+            <li><input type="checkbox"><span>At which steps is the module hot, energised or moving under force?</span></li>
+            <li><input type="checkbox"><span>Where do people put their hands close to the machine?</span></li>
+            <li><input type="checkbox"><span>Which steps would be hardest to do safely when the line is behind target?</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 THE LINE -->
+    <section class="sec" data-t="Walk the line" data-k="Explainer">
+      <span class="kicker">03 · Explainer</span>
+      <h1 class="display">Ten stations, each with its own way to hurt you</h1>
+      <p class="lede">Tap each station to see what happens there, what can go wrong, and the controls that keep people safe. Turn on cell fabrication to see the upstream chemical hazards.</p>
+      <label class="switchrow"><input type="checkbox" id="fabToggle">Show cell fabrication (upstream)</label>
+      <div class="linebar" id="linebar"></div>
+      <div class="g2">
+        <div class="card" id="stInfo"></div>
+        <div class="card" id="stCtl"></div>
+      </div>
+      <p class="note">Simplified for learning. Process temperatures and voltages vary by equipment. Always follow the manufacturer's manual and your plant's SOPs.</p>
+    </section>
+
+    <!-- 4 HAZARD HUNT -->
+    <section class="sec" data-t="Hazard hunt" data-k="Simulation">
+      <span class="kicker">04 · Simulation · You are the safety inspector</span>
+      <h1 class="display">Walk the floor. What's wrong with this picture?</h1>
+      <p class="lede">This is Bay 2 during a busy shift. Click anything you think is a hazard to flag it, and click again to unflag. Not everything is a problem. When you're done, submit your inspection.</p>
+      <div class="g-scene">
+        <div class="card" style="padding:12px"><svg class="scene" id="scene" viewBox="0 0 1000 600"></svg></div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end">
+            <div><div class="small muted" style="font-weight:700;letter-spacing:.08em">FLAGGED</div><div class="counter" id="flagCount">0</div></div>
+            <button class="btn o" id="submitHunt">Submit inspection</button>
+          </div>
+          <p class="small muted" id="huntHint" style="margin:12px 0 0">Look at people, machines, the floor and the exits.</p>
+          <div class="hlist" id="hlist" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 CONTROLS LAB -->
+    <section class="sec" data-t="Controls lab" data-k="Simulation">
+      <span class="kicker">05 · Simulation lab</span>
+      <h1 class="display">Not all safety measures are equal</h1>
+      <p class="lede">The hierarchy of controls ranks fixes by how reliably they work. Removing a hazard beats guarding it, and guarding it beats asking people to be careful. Pick a hazard, apply controls and watch the risk move on the matrix.</p>
+      <div class="tabs" id="htabs"></div>
+      <div class="g-wide">
+        <div class="card" id="ctlList"></div>
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <h3>Risk matrix</h3>
+            <div class="matrix" id="matrix"></div>
+            <div class="small muted" style="display:flex;justify-content:space-between;margin-top:6px;padding-left:32px"><span>Likelihood →</span><span>dashed = before · solid = now</span></div>
+            <div class="resid" id="resid"></div>
+          </div>
+          <div class="card">
+            <h3>Hierarchy in use</h3>
+            <div class="pyr" id="pyr"></div>
+            <div class="callout t" style="margin-top:14px;font-size:13.5px" id="ctlMsg"></div>
+          </div>
+        </div>
+      </div>
+      <p class="note">Likelihood and severity scores are illustrative, for teaching the method. Real risk assessments use your plant's own data and criteria.</p>
+    </section>
+
+    <!-- 6 ROLE-PLAY -->
+    <section class="sec" data-t="Night shift" data-k="Role-play">
+      <span class="kicker">06 · Role-play · You are the shift supervisor</span>
+      <h1 class="display">Line 2, night shift. Target: 1,200 modules.</h1>
+      <p class="lede">You run the night shift on Line 2. Four moments will test you before 6 am. Your choices decide what's in the shift report.</p>
+      <div class="g-wide">
+        <div class="card"><div class="chat" id="chat"></div></div>
+        <div class="card board">
+          <h3>Shift board</h3>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px">
+            <div><div class="small muted" style="font-weight:700;letter-spacing:.08em">TIME</div><div class="clock" id="sClock">22:00</div></div>
+            <div style="text-align:right"><div class="small muted" style="font-weight:700;letter-spacing:.08em">ON TARGET?</div><div style="font-size:22px;font-weight:800" id="sTrack">On track</div></div>
+          </div>
+          <div id="sLog"></div>
+          <p class="note">The production manager can see this board.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 CONSEQUENCE -->
+    <section class="sec" data-t="Shift report" data-k="Consequence">
+      <span class="kicker">07 · Consequence</span>
+      <h1 class="display">06:00. The shift report.</h1>
+      <div class="g-wide">
+        <div class="card"><h3>What happened on your shift</h3><div id="events"></div></div>
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <h3>Production: what each path cost</h3>
+            <div class="cmp" id="cmp"></div>
+            <p class="note" style="margin-top:10px">Illustrative: Line 2 makes about 600 modules a shift, three shifts a day.</p>
+          </div>
+          <div class="card">
+            <h3>Why near misses matter</h3>
+            <svg class="tri-svg" viewBox="0 0 320 210" style="width:100%">
+              <polygon points="160,8 196,54 124,54" fill="#b23b3b"/>
+              <polygon points="124,58 196,58 228,98 92,98" fill="#d9773a"/>
+              <polygon points="92,102 228,102 262,144 58,144" fill="#e0a43a"/>
+              <polygon points="58,148 262,148 300,200 20,200" fill="#0f766e" id="triBase"/>
+              <text x="160" y="44" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">1</text>
+              <text x="160" y="84" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">10 minor injuries</text>
+              <text x="160" y="129" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">30 property damage</text>
+              <text x="160" y="180" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">600 near misses</text>
+              <text x="210" y="30" fill="#5f6b69" font-size="11" font-weight="700">serious injury</text>
+            </svg>
+            <p class="small" style="margin:6px 0 0">Frank Bird's 1969 study of industrial accidents found roughly this ratio. The exact numbers are debated, but the lesson holds: serious injuries rarely come out of nowhere. Near misses are the warning. <b id="triMsg"></b></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 REPORT -->
+    <section class="sec" data-t="Your report" data-k="Report">
+      <span class="kicker">08 · Report</span>
+      <h1 class="display">Your safety performance</h1>
+      <p class="lede">How well you spotted hazards, chose controls and held the line under pressure.</p>
+      <div class="card" style="margin-bottom:18px">
+        <div class="rhead">
+          <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#eef0ed" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="var(--teal)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1s"/><text id="ringTxt" x="60" y="66" text-anchor="middle" font-family="Fraunces,serif" font-size="30" font-weight="700" fill="var(--ink)">0</text></svg>
+          <div style="flex:1;width:100%">
+            <h3 id="rTitle" style="font-family:Fraunces,serif;font-size:24px"></h3>
+            <p class="muted" id="rSub" style="margin:4px 0 16px"></p>
+            <div class="rbars" id="rBars"></div>
+          </div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card"><h3>What you learned</h3><ul class="learn" id="rLearned"></ul></div>
+        <div class="card"><h3>Worth revisiting</h3><ul class="learn" id="rRevisit"></ul></div>
+      </div>
+      <p class="note">A learning simulation. It does not replace statutory safety training, your plant's SOPs or the equipment manufacturer's instructions.</p>
+    </section>
+
+  </main>
+</div>
+
+<div class="bnav">
+  <button class="btn s" id="back">← Back</button>
+  <span class="hint" id="navHint"></span>
+  <button class="btn p" id="next">Continue →</button>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------------- state ---------------- */
+const S={cur:0,visited:new Set([0]),seen:new Set(),flags:new Set(),huntDone:false,ctl:{},ctlTouched:new Set(),shift:{}};
+
+/* ---------------- nav ---------------- */
+const secs=$$(".sec"), rail=$("#rail"), enter={};
+secs.forEach((s,i)=>{const b=document.createElement("button");b.innerHTML=`<span class="n">${i+1}</span><span class="lbl">${s.dataset.t}<small>${s.dataset.k}</small></span>`;b.onclick=()=>go(i);rail.appendChild(b)});
+function go(i){
+  i=Math.max(0,Math.min(secs.length-1,i)); S.cur=i; S.visited.add(i);
+  secs.forEach((s,j)=>s.classList.toggle("on",j===i));
+  $$(".rail button").forEach((b,j)=>{b.classList.toggle("on",j===i);b.classList.toggle("done",S.visited.has(j)&&j!==i)});
+  $("#pbar").style.width=((i+1)/secs.length*100)+"%";
+  $("#back").disabled=i===0;
+  $("#next").textContent=i===secs.length-1?"Start over ↺":"Continue →";
+  $("#navHint").textContent=`${i+1} / ${secs.length} · ${secs[i].dataset.t}`;
+  window.scrollTo({top:0}); if(enter[i]) enter[i]();
+}
+$("#back").onclick=()=>go(S.cur-1);
+$("#next").onclick=()=>S.cur===secs.length-1?location.reload():go(S.cur+1);
+$("#resetBtn").onclick=()=>location.reload();
+document.addEventListener("keydown",e=>{if(["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName))return;if(e.key==="ArrowRight")go(S.cur+1);if(e.key==="ArrowLeft")go(S.cur-1)});
+
+/* ---------------- 1 ---------------- */
+let counted=false;
+enter[0]=()=>{ if(counted)return; counted=true;
+  $$("[data-count]").forEach(el=>{const end=+el.dataset.count,dec=+(el.dataset.dec||0),t0=performance.now();
+    const st=t=>{const k=Math.min(1,(t-t0)/1100),v=end*(1-Math.pow(1-k,3));el.textContent=(dec?v.toFixed(dec):Math.round(v))+(el.dataset.suf||"");if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)});
+};
+
+/* ---------------- 2 video ---------------- */
+function ytId(u){if(!u)return null;const m=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(u.trim())?u.trim():null)}
+function loadVideo(u){
+  const id=ytId(u);
+  $("#videoBox").innerHTML= id
+    ? `<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1" title="Module video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`
+    : `<div class="vempty"><div><b>🎬 Walkthrough video</b>Walkthrough video coming soon.</div></div>`;
+}
+loadVideo(new URLSearchParams(location.search).get("video")||store.get("lens_solar_video")||"https://www.youtube.com/watch?v=vjFI-ycUvoU");
+$("#vset").onclick=()=>{const u=$("#vurl").value.trim();if(!ytId(u)){$("#vurl").style.borderColor="var(--bad)";return}$("#vurl").style.borderColor="";store.set("lens_solar_video",u);loadVideo(u)};
+
+/* ---------------- 3 line ---------------- */
+const STATIONS=[
+  {k:"glass",n:"Glass & EVA",d:"Front glass is loaded onto the line and a sheet of encapsulant (EVA or POE) is laid on top. Glass sheets are large, heavy and have sharp edges.",h:["Cuts","Manual handling","Breakage"],c:["Vacuum lifters or automated loaders instead of hand-carrying","Cut-resistant gloves and sleeves","Broken-glass procedure and dedicated bins"]},
+  {k:"cut",n:"Cell cutting",d:"Lasers cut full cells into half-cells. The laser runs inside an enclosure, and cutting releases fine silicon dust.",h:["Laser radiation","Dust"],c:["Interlocked enclosure: the laser stops if the door opens","Never defeat interlocks to clear a jam","Dust extraction and housekeeping"]},
+  {k:"string",n:"Stringing",d:"The tabber-stringer solders copper ribbons across the cells, joining them into strings. Soldering heads run above 200°C and flux gives off fumes.",h:["Burns","Flux fumes","Moving parts"],c:["Local exhaust ventilation at the solder heads, checked every shift","Guards on moving parts","Heat-resistant gloves for jam clearance, after the machine is stopped"]},
+  {k:"layup",n:"Layup & bussing",d:"Strings are arranged and joined with bus ribbons, often by hand with soldering irons. It's repetitive work with long reaches.",h:["Burns","Flux fumes","Ergonomic strain"],c:["Fume extraction at each manual soldering point","Iron holders, and switching off when idle","Adjustable work height and job rotation"]},
+  {k:"el1",n:"EL test",d:"The module is briefly energised so cracks show up on an infrared camera. Testing happens in a darkened booth.",h:["Electrical","Trips in low light"],c:["Interlocked contacts","Clear floor and marked edges in the dark area"]},
+  {k:"lam",n:"Lamination",d:"The layup is heated to about 140–160°C under vacuum to bond all the layers. The heavy lid closes with great force, and modules come out hot.",h:["Severe burns","Crush (lid)","Stored energy"],c:["Lockout/tagout (LOTO) for every maintenance or jam clearance","Light curtains and interlocks on the loading area","Heat-resistant gloves and a cooling station after exit"]},
+  {k:"trim",n:"Trimming",d:"Excess encapsulant and backsheet are trimmed off the edges with knives or automatic trimmers.",h:["Cuts"],c:["Guarded or self-retracting blades","Cut-resistant gloves","Blade-change procedure"]},
+  {k:"frame",n:"Framing & J-box",d:"An aluminium frame is pressed on pneumatically, and the junction box is glued, wired and potted.",h:["Crush / pinch","Adhesive fumes"],c:["Two-hand controls and light curtains on the framing press","Never tape over or bypass a sensor","Ventilation while potting and curing"]},
+  {k:"test",n:"Flash & hipot test",d:"A sun simulator flashes the module to measure its power. The hipot (insulation) test then applies thousands of volts to check the insulation.",h:["High voltage","Intense light"],c:["Interlocked test enclosure that cuts high voltage when the door opens","Only trained, authorised operators","Never test with the enclosure open"]},
+  {k:"pack",n:"Packing & dispatch",d:"Finished modules, around 25–35 kg each, are stacked on pallets, strapped and moved by forklift.",h:["Struck by forklift","Falling stacks","Manual handling"],c:["Separate, marked pedestrian walkways","Stack height limits and strapping checks","Report every near miss"]}
+];
+const FAB=[
+  {k:"wet",n:"Wet chemistry",fab:1,d:"Cell fabrication texturises and cleans wafers in acid and alkali baths, which can include hydrofluoric acid (HF). HF is unusually dangerous: it passes through skin, symptoms can be delayed, and it attacks tissue and bone.",h:["Hydrofluoric acid","Corrosives","Toxic vapours"],c:["Enclosed, automated wet benches with exhaust","Full chemical PPE, emergency showers and eyewash","HF-specific first aid on hand (calcium gluconate gel) and trained responders"]},
+  {k:"gas",n:"Deposition gases",fab:1,d:"Coating steps (PECVD and diffusion) use gases such as silane, which can ignite on its own in air, along with ammonia and phosphorus compounds.",h:["Pyrophoric gas","Toxic gas","Fire"],c:["Gas cabinets with leak detection and automatic shutoff","Restricted access and a buddy system","Gas-specific emergency response drills"]}
+];
+let stSel="lam";
+function renderLine(){
+  const fab=$("#fabToggle").checked, list=(fab?FAB:[]).concat(STATIONS);
+  $("#linebar").innerHTML=list.map((s,i)=>`${i?'<span class="lineArrow">›</span>':""}<button class="st ${s.fab?"fab":""} ${s.k===stSel?"on":""} ${S.seen.has(s.k)?"seen":""}" data-k="${s.k}"><small>${s.fab?"CELL FAB":"STATION "+(STATIONS.indexOf(s)+1)}</small><b>${s.n}</b></button>`).join("");
+  $$("#linebar .st").forEach(b=>b.onclick=()=>{stSel=b.dataset.k;renderLine()});
+  const s=list.find(x=>x.k===stSel)||STATIONS[0]; S.seen.add(s.k);
+  $$("#linebar .st").forEach(b=>b.classList.toggle("seen",S.seen.has(b.dataset.k)));
+  $("#stInfo").innerHTML=`<span class="pill ${s.fab?"o":""}">${s.fab?"Upstream · cell fab":"Module line"}</span><h3 style="margin-top:10px">${s.n}</h3><p style="margin:0;font-size:14.5px">${s.d}</p><div class="htags">${s.h.map(x=>`<span class="htag">⚠ ${x}</span>`).join("")}</div>`;
+  $("#stCtl").innerHTML=`<h3>Key controls</h3><ul class="clist">${s.c.map(x=>`<li>${x}</li>`).join("")}</ul>${s.k==="lam"?`<div class="callout" style="margin-top:12px;font-size:13.5px"><b>LOTO (lockout/tagout):</b> isolate every energy source, apply your personal lock and tag, release stored energy, and test that it won't start, <i>before</i> any part of you goes in. Section 06 will test this.</div>`:""}`;
+}
+$("#fabToggle").onchange=()=>{ if(!$("#fabToggle").checked && FAB.some(f=>f.k===stSel)) stSel="lam"; if($("#fabToggle").checked) stSel="wet"; renderLine() };
+renderLine();
+
+/* ---------------- 4 hazard hunt ---------------- */
+function person(x,y,o={}){
+  const hat=o.hat!==false?`<path d="M${x-11},${y-4} a11,10 0 0 1 22,0 z" fill="#f5c518"/>`:"";
+  const vest=o.vest!==false?"#f08a24":"#5a6b8c";
+  const glove=o.gloves?"#2b6cb0":"#e8b98f";
+  return `<g>
+    <circle cx="${x}" cy="${y}" r="10" fill="#e8b98f"/>${hat}
+    <rect x="${x-10}" y="${y+11}" width="20" height="30" rx="5" fill="${vest}"/>
+    <line x1="${x-6}" y1="${y+41}" x2="${x-8}" y2="${y+68}" stroke="#334" stroke-width="6" stroke-linecap="round"/>
+    <line x1="${x+6}" y1="${y+41}" x2="${x+8}" y2="${y+68}" stroke="#334" stroke-width="6" stroke-linecap="round"/>
+    ${o.carry?`<line x1="${x-10}" y1="${y+16}" x2="${x-22}" y2="${y+30}" stroke="${vest}" stroke-width="6" stroke-linecap="round"/><line x1="${x+10}" y1="${y+16}" x2="${x+22}" y2="${y+30}" stroke="${vest}" stroke-width="6" stroke-linecap="round"/><circle cx="${x-23}" cy="${y+31}" r="4.5" fill="${glove}"/><circle cx="${x+23}" cy="${y+31}" r="4.5" fill="${glove}"/>`
+      :`<line x1="${x-10}" y1="${y+16}" x2="${x-16}" y2="${y+38}" stroke="${vest}" stroke-width="6" stroke-linecap="round"/><line x1="${x+10}" y1="${y+16}" x2="${x+16}" y2="${y+38}" stroke="${vest}" stroke-width="6" stroke-linecap="round"/><circle cx="${x-16}" cy="${y+40}" r="4.5" fill="${glove}"/><circle cx="${x+16}" cy="${y+40}" r="4.5" fill="${glove}"/>`}
+    ${o.glasses?`<rect x="${x-8}" y="${y-3}" width="16" height="5" rx="2" fill="#1d3557"/>`:""}
+  </g>`;
+}
+const HAZ=[
+  {id:"loto",h:1,t:"Laminator panel open, no lock on the isolator",w:"Someone is working inside the laminator's maintenance panel, but the isolator has no personal lock or tag. Anyone at the HMI could restart the machine. Every maintenance job needs full LOTO.",box:[392,70,170,150]},
+  {id:"fume",h:1,t:"Fume extractor pushed away from the solder heads",w:"The stringer's extraction arm has been swung aside and its status light is red. Flux fumes are going straight into the operator's breathing zone, and rosin flux fumes are a known cause of occupational asthma.",box:[40,60,230,150]},
+  {id:"hot",h:1,t:"Bare hands on a module just out of the laminator",w:"The module has just left a 150°C laminator. The operator needs heat-resistant gloves, and modules should cool before they're handled.",box:[452,270,96,110]},
+  {id:"hose",h:1,t:"Air hose across the walkway",w:"A compressed-air hose runs across the marked walkway, right where people carry 30 kg modules. It's a trip hazard. Route it overhead or use a cable ramp.",box:[280,420,330,50]},
+  {id:"exit",h:1,t:"Pallets blocking the emergency exit",w:"Stacked pallets block the emergency exit. In a fire, seconds matter. Exits and their approach paths must be kept clear at all times.",box:[880,250,115,190]},
+  {id:"curtain",h:1,t:"Framing-press light curtain taped over",w:"Someone has put tape over a light-curtain sensor so the press keeps cycling. That defeats the device that stops the press when a hand is in the way. Defeating a safety device is never a quick fix.",box:[40,250,230,165]},
+  {id:"hipot",h:1,t:"Hipot booth door open with HV ON lit",w:"The insulation tester shows HV ON while its enclosure door is open. Thousands of volts are exposed. The interlock is either faulty or bypassed. Stop and tag it out.",box:[640,60,220,170]},
+  {id:"lane",h:1,t:"Worker walking in the forklift lane",w:"A worker is walking in the marked forklift lane while a forklift approaches carrying a load that blocks the driver's view. Pedestrians must use the walkway.",box:[600,480,300,115]},
+  {id:"ext",h:0,t:"Fire extinguisher",w:"Correctly mounted, signed and unobstructed. Not a hazard.",box:[838,280,38,80]},
+  {id:"eye",h:0,t:"Eyewash station",w:"Signed and accessible. Not a hazard.",box:[300,250,70,90]},
+  {id:"layup",h:0,t:"Layup operator",w:"Gloves, safety glasses, hard hat and vest on, inside the work area. Not a hazard.",box:[682,262,76,118]},
+  {id:"aid",h:0,t:"First-aid box",w:"Stocked and visible. Not a hazard.",box:[4,450,60,50]}
+];
+function sceneSVG(){
+  let s=`<defs><pattern id="stripe" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="16" fill="#f5c518"/><rect x="8" width="8" height="16" fill="#222"/></pattern>
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#dfe2dc" stroke-width="1"/></pattern></defs>
+  <rect width="1000" height="600" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1000" height="48" fill="#d9ddd6"/><text x="16" y="31" font-size="15" font-weight="800" fill="#5f6b69" letter-spacing="2">BAY 2 · MODULE LINE</text>
+  <!-- walkway -->
+  <rect x="270" y="410" width="610" height="62" fill="#d8eadf"/><line x1="270" y1="410" x2="880" y2="410" stroke="#2f7d57" stroke-width="3"/><line x1="270" y1="472" x2="880" y2="472" stroke="#2f7d57" stroke-width="3"/>
+  <text x="290" y="404" font-size="11" font-weight="800" fill="#2f7d57">PEDESTRIAN WALKWAY</text>
+  <!-- forklift lane -->
+  <rect x="0" y="490" width="1000" height="110" fill="#e6e3da"/><rect x="0" y="486" width="1000" height="8" fill="url(#stripe)"/><text x="80" y="590" font-size="11" font-weight="800" fill="#8a6d1a">FORKLIFT LANE · NO PEDESTRIANS</text>
+  <!-- stringer -->
+  <rect x="50" y="110" width="210" height="90" rx="8" fill="#9aa9a6"/><rect x="62" y="122" width="186" height="30" rx="4" fill="#3d4f4c"/>
+  <circle cx="100" cy="137" r="5" fill="#f2683c"/><circle cx="135" cy="137" r="5" fill="#f2683c"/><circle cx="170" cy="137" r="5" fill="#f2683c"/><circle cx="205" cy="137" r="5" fill="#f2683c"/>
+  <text x="155" y="185" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">STRINGER 3</text>
+  <path d="M150,110 L150,78 L238,64" fill="none" stroke="#7b8a87" stroke-width="10" stroke-linecap="round"/><circle cx="244" cy="62" r="13" fill="#7b8a87"/>
+  <circle cx="72" cy="96" r="8" fill="#e23b3b"/><text x="84" y="100" font-size="10" font-weight="700" fill="#b23b3b">LEV FAULT</text>
+  <!-- laminator -->
+  <rect x="300" y="100" width="260" height="110" rx="8" fill="#b6c0bd"/><rect x="300" y="88" width="260" height="22" rx="6" fill="#8d9895"/>
+  <text x="430" y="170" text-anchor="middle" font-size="13" font-weight="800" fill="#3d4f4c">LAMINATOR 2 · 150°C</text>
+  <rect x="470" y="122" width="62" height="70" fill="#2b3836"/><path d="M532,122 L560,112 L560,202 L532,192 z" fill="#d7dcda" stroke="#8d9895"/>
+  <rect x="404" y="76" width="34" height="40" rx="4" fill="#e9c46a" stroke="#8a6d1a"/><text x="421" y="101" text-anchor="middle" font-size="9" font-weight="800" fill="#5c4a12">ISO</text>
+  ${person(500,128,{gloves:true,glasses:false})}
+  <!-- hipot booth -->
+  <rect x="650" y="80" width="200" height="140" rx="8" fill="#c9cfcc" stroke="#8d9895" stroke-width="3"/>
+  <rect x="664" y="96" width="120" height="110" fill="#eef1ef"/><rect x="690" y="120" width="70" height="60" fill="#1d3557" opacity=".8"/>
+  <path d="M784,96 L838,80 L838,222 L784,206 z" fill="#dfe3e1" stroke="#8d9895" stroke-width="2"/>
+  <rect x="660" y="58" width="74" height="20" rx="5" fill="#e23b3b"/><text x="697" y="72" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">HV ON</text>
+  <text x="750" y="238" text-anchor="middle" font-size="12" font-weight="800" fill="#3d4f4c">HIPOT TEST</text>
+  <!-- framing press -->
+  <rect x="60" y="270" width="190" height="120" rx="8" fill="#9aa9a6"/><rect x="80" y="282" width="150" height="20" fill="#3d4f4c"/>
+  <rect x="80" y="330" width="150" height="40" fill="#cfd6d4"/><text x="155" y="384" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">FRAMING PRESS</text>
+  <rect x="54" y="300" width="10" height="80" fill="#f5c518"/><rect x="246" y="300" width="10" height="80" fill="#f5c518"/>
+  <rect x="242" y="318" width="22" height="26" fill="#d9c8a0" transform="rotate(-12 253 331)"/><text x="253" y="335" text-anchor="middle" font-size="8" font-weight="800" fill="#6b5a2e" transform="rotate(-12 253 331)">TAPE</text>
+  <!-- eyewash -->
+  <rect x="310" y="270" width="50" height="60" rx="6" fill="#2f7d57"/><text x="335" y="296" text-anchor="middle" font-size="18" fill="#fff">👁</text><text x="335" y="322" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">EYEWASH</text>
+  <!-- hot module carrier -->
+  <rect x="456" y="296" width="88" height="14" rx="2" fill="#1d3557"/><text x="500" y="290" text-anchor="middle" font-size="16">♨</text>
+  ${person(500,280,{carry:true,gloves:false,glasses:true})}
+  <!-- layup operator OK -->
+  <rect x="660" y="330" width="120" height="16" fill="#8d9895"/>
+  ${person(720,272,{gloves:true,glasses:true})}
+  <!-- hose -->
+  <path d="M276,430 C350,470 420,410 480,448 S580,430 606,452" fill="none" stroke="#e85d04" stroke-width="7" stroke-linecap="round"/>
+  <!-- exit -->
+  <rect x="930" y="270" width="60" height="150" fill="#2f7d57"/><text x="960" y="290" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">EXIT</text><text x="960" y="352" text-anchor="middle" font-size="22" fill="#fff">🏃</text>
+  <rect x="888" y="326" width="74" height="40" fill="#b08d57" stroke="#7a5f35"/><rect x="896" y="290" width="66" height="36" fill="#c49a5f" stroke="#7a5f35"/><rect x="888" y="366" width="74" height="48" fill="#a37f4c" stroke="#7a5f35"/>
+  <!-- extinguisher -->
+  <rect x="846" y="290" width="22" height="56" rx="8" fill="#d62828"/><rect x="851" y="282" width="12" height="10" fill="#333"/><text x="857" y="358" text-anchor="middle" font-size="8" font-weight="800" fill="#d62828">FIRE</text>
+  <!-- first aid -->
+  <rect x="12" y="456" width="44" height="36" rx="5" fill="#fff" stroke="#2f7d57" stroke-width="3"/><path d="M34,462v24M22,474h24" stroke="#2f7d57" stroke-width="6"/>
+  <!-- forklift + pedestrian -->
+  <g><rect x="780" y="520" width="90" height="50" rx="8" fill="#f5a524"/><rect x="800" y="500" width="40" height="24" fill="#3d4f4c" opacity=".6"/><rect x="740" y="508" width="44" height="56" fill="#b08d57" stroke="#7a5f35"/><line x1="738" y1="566" x2="738" y2="510" stroke="#555" stroke-width="5"/><circle cx="800" cy="574" r="12" fill="#333"/><circle cx="855" cy="574" r="12" fill="#333"/><text x="826" y="550" text-anchor="middle" font-size="22">→</text></g>
+  ${person(650,500,{glasses:false})}
+  <text x="650" y="590" text-anchor="middle" font-size="10" font-weight="700" fill="#5f6b69">👀 on phone</text>`;
+  HAZ.forEach((h,i)=>{const[x,y,w,ht]=h.box;s+=`<g class="hs" data-id="${h.id}"><rect class="hit" x="${x}" y="${y}" width="${w}" height="${ht}" rx="10"/><g class="flag" style="display:none"><circle cx="${x+w-6}" cy="${y+8}" r="15"/><text x="${x+w-6}" y="${y+13}" text-anchor="middle">!</text></g></g>`});
+  return s;
+}
+$("#scene").innerHTML=sceneSVG();
+$$("#scene .hs").forEach(g=>g.addEventListener("click",()=>{
+  if(S.huntDone) return;
+  const id=g.dataset.id; S.flags.has(id)?S.flags.delete(id):S.flags.add(id);
+  g.querySelector(".flag").style.display=S.flags.has(id)?"":"none";
+  $("#flagCount").textContent=S.flags.size;
+}));
+$("#submitHunt").onclick=()=>{
+  if(S.huntDone){ // retry
+    S.huntDone=false; S.flags.clear(); $$("#scene .hs").forEach(g=>{g.classList.remove("rv-ok","rv-miss","rv-false");g.querySelector(".flag").style.display="none"});
+    $("#flagCount").textContent=0; $("#hlist").innerHTML=""; $("#submitHunt").textContent="Submit inspection"; $("#huntHint").textContent="Look at people, machines, the floor and the exits."; return;
+  }
+  S.huntDone=true;
+  let found=0,fls=0;
+  $$("#scene .hs").forEach(g=>{const h=HAZ.find(x=>x.id===g.dataset.id),f=S.flags.has(h.id);
+    if(h.h&&f){g.classList.add("rv-ok");found++} else if(h.h){g.classList.add("rv-miss")} else if(f){g.classList.add("rv-false");fls++}});
+  const tot=HAZ.filter(h=>h.h).length;
+  $("#huntHint").innerHTML=`<b style="font-size:15px;color:var(--ink)">You found ${found} of ${tot} hazards${fls?` and flagged ${fls} safe item${fls>1?"s":""}`:""}.</b><br>Green: found. Red: missed. Amber: not actually a hazard.`;
+  const order=HAZ.filter(h=>h.h).sort((a,b)=>S.flags.has(a.id)-S.flags.has(b.id)).concat(HAZ.filter(h=>!h.h&&S.flags.has(h.id)));
+  $("#hlist").innerHTML=order.map(h=>`<div class="hitem ${h.h?(S.flags.has(h.id)?"ok":"miss"):"fls"}"><b>${h.h?(S.flags.has(h.id)?"✓ ":"✗ Missed: "):"△ "}${h.t}</b>${h.w}</div>`).join("");
+  $("#submitHunt").textContent="Try again";
+};
+
+/* ---------------- 5 controls lab ---------------- */
+const TIERS=["Elimination","Substitution","Engineering","Administrative","PPE"];
+const TCOL=["#1f7a55","#4f9a52","#0f766e","#b7791f","#c2501a"];
+const HZ=[
+  {k:"crush",n:"Laminator lid during jam clearance",L:3,S:5,ctl:[
+    {t:0,n:"Remove the hazard entirely",na:"Not possible. The laminator is the process. When you can't eliminate a hazard, move down the hierarchy.",dL:0,dS:0},
+    {t:2,n:"Light curtain + interlocked loading guard",s:"The lid can't close while anything breaks the beam",dL:-2,dS:0},
+    {t:2,n:"Mechanical lid prop for maintenance",s:"Physically holds the lid open, even if power returns",dL:0,dS:-2},
+    {t:3,n:"LOTO procedure with personal locks",s:"Isolate, lock, tag and verify before entry",dL:-1,dS:0},
+    {t:3,n:"Warning signs on the laminator",s:"",dL:0,dS:0,weak:"Signs remind people. They don't stop a lid."},
+    {t:4,n:"Heat-resistant gloves",s:"Protect against burns from hot plates",dL:0,dS:0,weak:"Gloves do nothing against a lid closing with this force."}
+  ]},
+  {k:"fume",n:"Flux fumes at the stringer",L:4,S:3,ctl:[
+    {t:0,n:"Solder without flux",na:"Not possible with the current process. Flux is needed for a reliable joint.",dL:0,dS:0},
+    {t:1,n:"Switch to a low-fume, no-clean flux",s:"Less hazardous material at the source",dL:-1,dS:-1},
+    {t:2,n:"Local exhaust ventilation at the solder heads",s:"Captures fumes before they reach the operator",dL:-2,dS:0},
+    {t:3,n:"Pre-shift check of the extractor + job rotation",s:"Catches failures and limits exposure time",dL:-1,dS:0},
+    {t:4,n:"Respirator for the operator",s:"Last line of defence. Only works if worn, fitted and maintained",dL:-1,dS:0}
+  ]},
+  {k:"hv",n:"High voltage at the hipot tester",L:3,S:5,ctl:[
+    {t:0,n:"Fully automated in-line testing",s:"No person at the probe during the test",dL:-2,dS:0},
+    {t:2,n:"Interlocked enclosure that cuts HV when opened",s:"Physically separates people from voltage",dL:-2,dS:0},
+    {t:3,n:"Authorised operators only + work permit",s:"Only trained people run the test",dL:-1,dS:0},
+    {t:4,n:"Insulated gloves and mat",s:"Reduces harm if contact happens",dL:0,dS:-1}
+  ]}
+];
+let hzSel="crush";
+function cellColor(v){return v<=4?"#bfe3cc":v<=9?"#f4dd95":v<=16?"#f2b27a":"#e88a8a"}
+function riskLabel(v){return v<=4?["Low","good"]:v<=9?["Medium","warn"]:v<=16?["High","o"]:["Extreme","bad"]}
+function calc(h){
+  const on=S.ctl[h.k]||new Set(); let L=h.L,Sv=h.S;
+  h.ctl.forEach((c,i)=>{if(on.has(i)){L+=c.dL;Sv+=c.dS}});
+  return {L:Math.max(1,L),S:Math.max(1,Sv),on};
+}
+function renderCtl(){
+  $("#htabs").innerHTML=HZ.map(h=>`<button class="tab ${h.k===hzSel?"on":""}" data-k="${h.k}">${h.n}</button>`).join("");
+  $$("#htabs .tab").forEach(b=>b.onclick=()=>{hzSel=b.dataset.k;renderCtl()});
+  const h=HZ.find(x=>x.k===hzSel); if(!S.ctl[h.k]) S.ctl[h.k]=new Set();
+  const r=calc(h);
+  let html=`<h3>${h.n}</h3><p class="small muted" style="margin-top:-6px">Apply controls from any level. Most effective at the top.</p>`;
+  TIERS.forEach((t,ti)=>{
+    const cs=h.ctl.map((c,i)=>({...c,i})).filter(c=>c.t===ti); if(!cs.length) return;
+    html+=`<div class="tier" data-t="${ti}"><h4>${t}</h4>${cs.map(c=>c.na?`<div class="ctl na"><input type="checkbox" disabled><div>${c.n}<small>${c.na}</small></div></div>`:`<label class="ctl ${r.on.has(c.i)?"on":""}"><input type="checkbox" data-i="${c.i}" ${r.on.has(c.i)?"checked":""}><div>${c.n}${c.s?`<small>${c.s}</small>`:""}${c.weak&&r.on.has(c.i)?`<small style="color:var(--bad);font-weight:700">${c.weak}</small>`:""}</div></label>`).join("")}</div>`;
+  });
+  $("#ctlList").innerHTML=html;
+  $$("#ctlList input[data-i]").forEach(inp=>inp.onchange=()=>{const i=+inp.dataset.i;inp.checked?S.ctl[h.k].add(i):S.ctl[h.k].delete(i);S.ctlTouched.add(h.k);renderCtl()});
+  // matrix: rows severity 5..1, cols likelihood 1..5
+  let m="";
+  for(let sv=5;sv>=1;sv--){
+    m+=`<div class="mlab">${sv}</div>`;
+    for(let l=1;l<=5;l++){
+      const before=(l===h.L&&sv===h.S), now=(l===r.L&&sv===r.S);
+      m+=`<div class="mc" style="background:${cellColor(l*sv)}">${l*sv}${before&&!now?'<span class="dot before"></span>':""}${now?'<span class="dot now">NOW</span>':""}</div>`;
+    }
+  }
+  m+=`<div></div>`+[1,2,3,4,5].map(l=>`<div class="mlab">${l}</div>`).join("");
+  $("#matrix").innerHTML=`<div class="mlab" style="grid-column:1/-1;justify-content:start;margin-bottom:2px">Severity ↑</div>`+m;
+  const v=r.L*r.S,[lab,cls]=riskLabel(v),v0=h.L*h.S;
+  $("#resid").style.background=cellColor(v);
+  $("#resid").innerHTML=`<div><div class="small" style="font-weight:700;letter-spacing:.06em">RESIDUAL RISK</div><div style="font-size:26px;font-weight:800">${lab} · ${v}</div></div><div style="text-align:right" class="small">Started at <b>${riskLabel(v0)[0]} · ${v0}</b><br>Likelihood ${r.L} × Severity ${r.S}</div>`;
+  const usedT=new Set([...r.on].map(i=>h.ctl[i].t));
+  $("#pyr").innerHTML=TIERS.map((t,i)=>`<div class="${usedT.has(i)?"on":""}" style="width:${46+i*13}%;background:${TCOL[i]}">${t}</div>`).join("");
+  let msg;
+  if(!r.on.size) msg="Start by asking: can this hazard be removed? If not, can it be engineered away from people?";
+  else if([...usedT].every(t=>t>=3)) msg="<b>You're relying on people doing the right thing every time.</b> Procedures and PPE matter, but they fail under fatigue and time pressure. Add an engineering control.";
+  else if(v<=4) msg="<b>Low residual risk.</b> Notice which controls moved the dot most. Engineering controls work whether or not anyone remembers them.";
+  else msg="<b>Better, but not there yet.</b> Layer controls: engineering first, then procedures, with PPE as the last line.";
+  $("#ctlMsg").innerHTML=msg;
+}
+enter[4]=renderCtl;
+
+/* ---------------- 6 role-play ---------------- */
+const TURNS=[
+  {k:"fume",time:"22:10",who:"RAVI · STRINGER 3",q:"Sir, the fume extractor on Stringer 3 is making a grinding noise and the suction feels weak. The light's gone red. Should I keep running? We need 1,200 tonight.",
+   o:[{v:"stop",t:"Stop Stringer 3 and raise a maintenance ticket. I'll move your strings to Stringers 1 and 2.",r:"Okay sir. I'll help on Stringer 1.",log:"Stringer 3 stopped: LEV fault. Load rebalanced."},
+      {v:"mask",t:"Keep running, but wear a respirator until maintenance comes in the morning.",r:"I'll find one. The straps on the old ones are loose, though.",log:"Stringer 3 running on respirator. LEV fault logged."},
+      {v:"run",t:"Keep running. It's only a few hours. We'll log it later.",r:"Okay…",log:"Stringer 3 running. LEV fault not logged."}]},
+  {k:"loto",time:"02:40",who:"IMRAN · MAINTENANCE",q:"Laminator 2 has jammed. A module's stuck under the lid. I can reach in and pull it out in two minutes. Full LOTO takes about 20: isolate, lock, cool down, verify. We're already 90 behind.",
+   o:[{v:"full",t:"Full LOTO. Lock it, verify it, then go in. I'll rebalance to Laminator 1 while you work.",r:"Fine. Locking out now.",log:"Laminator 2: LOTO applied, jam cleared safely."},
+      {v:"hmi",t:"Stop it from the HMI screen and go in. I'll stand by the panel.",r:"Right, it's stopped. Going in.",log:"Laminator 2: stopped at HMI, no lockout."},
+      {v:"quick",t:"Go ahead, just be quick.",r:"Two minutes.",log:"Laminator 2: entry without isolation."}]},
+  {k:"press",time:"03:05",who:"PRODUCTION MANAGER · PHONE",q:"Why is Line 2 behind? Dispatch needs this order by Friday. Can't you skip some of these checks tonight and catch up?",
+   o:[{v:"hold",t:"We stopped for a safety reason and it was the right call. I've rebalanced and we'll recover most of it. I'm not skipping checks.",r:"…Okay. Send me the recovery plan.",log:"Held the line. Recovery plan sent."},
+      {v:"bend",t:"Understood. I'll have them skip the pre-shift checklists on the next batch to catch up.",r:"Good. Make it happen.",log:"Checklists skipped to recover output."},
+      {v:"pass",t:"Sorry. I'll tell them to hurry.",r:"Do that.",log:"Pressure passed down to operators."}]},
+  {k:"near",time:"04:30",who:"SUNITA · PACKING",q:"At packing, a strap snapped and a stack of modules slid. Nobody got hurt. Do I really have to write it up? The form takes ages.",
+   o:[{v:"log",t:"Yes. Thank you for telling me. Write it up and I'll get the strapping tool checked before the next shift.",r:"Okay, I'll fill it in now.",log:"Near miss reported. Strapping tool sent for inspection."},
+      {v:"skip",t:"Nobody's hurt, so no need. Just restack it.",r:"Okay.",log:"Near miss not reported."},
+      {v:"warn",t:"Just tell the forklift driver to be more careful.",r:"I'll tell him.",log:"Near miss mentioned verbally only."}]}
+];
+const SH=S.shift;
+function shiftNumbers(){
+  // modules behind target at the moment the shift ends (if no incident)
+  let behind=0;
+  if(SH.fume==="stop") behind+=40;
+  if(SH.loto==="full") behind+=38;
+  if(SH.press==="hold") behind-=20;
+  return Math.max(0,behind);
+}
+function renderChat(){
+  const chat=$("#chat"); chat.innerHTML="";
+  const add=(c,who,t)=>{const d=document.createElement("div");d.className="bub "+c;d.innerHTML=`<span class="who">${who}</span>${t}`;chat.appendChild(d)};
+  let step=0; while(step<TURNS.length&&SH[TURNS[step].k]) step++;
+  for(let i=0;i<=Math.min(step,TURNS.length-1);i++){
+    const T=TURNS[i];
+    const sys=document.createElement("div");sys.className="sys";sys.textContent=T.time;chat.appendChild(sys);
+    add("c",T.who,T.q);
+    if(SH[T.k]){const o=T.o.find(x=>x.v===SH[T.k]);add("a","YOU",o.t);add("c",T.who,o.r)}
+    else{const b=document.createElement("div");b.className="opts";b.innerHTML=T.o.map(o=>`<button class="opt" data-v="${o.v}">${o.t}</button>`).join("");
+      b.querySelectorAll(".opt").forEach(x=>x.onclick=()=>{SH[T.k]=x.dataset.v;renderChat()});chat.appendChild(b)}
+  }
+  if(step>=TURNS.length){const d=document.createElement("div");d.className="callout t";d.innerHTML="06:00. Shift over. Continue to read the shift report.";chat.appendChild(d)}
+  // board
+  const done=TURNS.filter(t=>SH[t.k]);
+  $("#sClock").textContent=done.length?done[done.length-1].time:"22:00";
+  const b=shiftNumbers();
+  $("#sTrack").textContent=b?`${b} behind`:"On track"; $("#sTrack").style.color=b?"var(--warn)":"var(--good)";
+  $("#sLog").innerHTML=done.map(t=>`<div class="row"><span class="muted">${t.time}</span><b style="text-align:right">${t.o.find(o=>o.v===SH[t.k]).log}</b></div>`).join("")||`<div class="row"><span class="muted">22:00</span><b>Shift start. Line 2 at full speed.</b></div>`;
+}
+renderChat();
+
+/* ---------------- 7 consequence ---------------- */
+function renderConseq(){
+  const d={fume:SH.fume||"stop",loto:SH.loto||"full",press:SH.press||"hold",near:SH.near||"log"};
+  const incident=d.loto!=="full";
+  const ev=[];
+  const E=(t,c,ic,b,txt)=>ev.push(`<div class="evt"><span class="t">${t}</span><span class="ic" style="background:${c}">${ic}</span><div class="body"><b>${b}</b>${txt}</div></div>`);
+  if(d.fume==="stop") E("22:10","var(--good)","✓","Stringer 3 stopped.","Maintenance found a failed fan bearing and replaced it by morning. 40 modules were lost to rebalancing. Nobody was exposed.");
+  else if(d.fume==="mask") E("22:10","var(--warn)","!","Stringer 3 ran with a respirator.","Ravi's respirator had loose straps and no fit test, so it gave only partial protection. Better than nothing, but PPE was the only thing between him and the fumes.");
+  else E("04:00","var(--bad)","✗","Ravi reported headache and throat irritation.","By 4 am a second operator had the same symptoms. Repeated exposure to rosin flux fumes can lead to occupational asthma, a lifelong condition. The extractor fault was never logged, so the day shift ran it too.");
+  if(d.loto==="full") E("02:40","var(--good)","✓","Laminator 2 locked out. Jam cleared in 24 minutes.","38 modules lost. Imran went home with both hands.");
+  else E("02:43","var(--bad)","✗","Laminator 2 restarted with Imran inside.",(d.loto==="hmi"?"An operator at the far end saw a red alarm on the HMI and pressed reset and cycle start, not knowing anyone was inside. A stop on the screen isn't isolation. ":"No one had isolated the machine. An alarm reset from the HMI started the cycle. ")+"The lid closed on Imran's forearm at 150°C: a crush injury with severe burns. Line 2 was shut for three days for the investigation.");
+  if(d.press==="hold") E("03:05","var(--good)","✓","You held the line with the production manager.","The recovery plan clawed back 20 modules on Line 1. Nobody was asked to cut corners.");
+  else if(d.press==="bend") E("03:05","var(--bad)","✗","Pre-shift checklists were skipped.","The next batch ran without checks, and that is exactly how faults like tonight's extractor failure go unnoticed. You normalised skipping safety under pressure.");
+  else E("03:05","var(--warn)","!","\"Hurry\" reached the floor.","Operators started rushing. Rushing is when people reach past guards and skip steps.");
+  if(d.near==="log") E("04:30","var(--good)","✓","Near miss reported.","The investigation found a worn strapping tool. It was replaced before the day shift. That stack won't fall on anyone.");
+  else E("+3 weeks","var(--bad)","✗","The same strapping failure.",`The tool was never checked. Three weeks later another strap snapped, and a stack of 30 modules (about 900 kg) fell against a packing operator's legs.${d.near==="warn"?" A verbal word to a driver doesn't fix a worn tool.":""}`);
+  $("#events").innerHTML=ev.join("")+(incident
+    ? `<div class="reveal"><h3>You saved 20 minutes. It cost three days, and Imran's arm.</h3><p>Under pressure, skipping LOTO feels like a small risk with a sure reward. That is exactly why LOTO is not optional and doesn't depend on judgement in the moment. A stop button stops a machine. Only isolation and a personal lock keep it stopped.</p></div>`
+    : `<div class="reveal"><h3>You missed target by ${shiftNumbers()} modules. Everyone went home.</h3><p>A safe shift will sometimes look worse on the board than an unsafe one, until the night it doesn't. Every choice you made tonight cost a few minutes and avoided a loss that would have been measured in days.</p></div>`);
+  // comparison
+  const safeLoss=shiftNumbers(), incLoss=600*3*3;
+  const max=incLoss;
+  $("#cmp").innerHTML=`
+    <div class="cmprow"><span><b>Your shift</b><br><span class="small muted">${incident?"with incident":"safe path"}</span></span><div class="cmpbar"><i style="width:${Math.max(1.5,(incident?incLoss:safeLoss)/max*100)}%;background:${incident?"var(--bad)":"var(--teal)"}"></i></div><strong>−${(incident?incLoss:safeLoss).toLocaleString("en-IN")}</strong></div>
+    <div class="cmprow"><span>Safe path</span><div class="cmpbar"><i style="width:${Math.max(1.5,shiftNumbersSafe()/max*100)}%;background:var(--teal)"></i></div><strong>−${shiftNumbersSafe()}</strong></div>
+    <div class="cmprow"><span>LOTO skipped</span><div class="cmpbar"><i style="width:100%;background:var(--bad)"></i></div><strong>−${incLoss.toLocaleString("en-IN")}</strong></div>
+    <p class="small muted" style="margin:4px 0 0">Modules lost. The incident figure is three days of Line 2 stopped, before counting medical costs, compensation or the regulatory investigation.</p>`;
+  $("#triMsg").textContent = d.near==="log" ? "Tonight, you caught one at the bottom." : "Tonight, a warning went unrecorded.";
+  $("#triBase").setAttribute("fill", d.near==="log" ? "#0f766e" : "#8a9a97");
+}
+function shiftNumbersSafe(){return 40+38-20}
+enter[6]=renderConseq;
+
+/* ---------------- 8 report ---------------- */
+function renderReport(){
+  const r={};
+  const tot=HAZ.filter(h=>h.h).length;
+  if(S.huntDone){const found=HAZ.filter(h=>h.h&&S.flags.has(h.id)).length,fls=HAZ.filter(h=>!h.h&&S.flags.has(h.id)).length;r.hunt=Math.max(0,Math.round(found/tot*100-fls*8))} else r.hunt=null;
+  if(S.ctlTouched.size){
+    const sc=[...S.ctlTouched].map(k=>{const h=HZ.find(x=>x.k===k),c=calc(h),v=c.L*c.S,used=[...c.on].map(i=>h.ctl[i].t);
+      let s=v<=4?100:v<=9?70:40; if(used.length&&used.every(t=>t>=3)) s-=25; return Math.max(0,s)});
+    r.ctl=Math.round(sc.reduce((a,b)=>a+b,0)/sc.length);
+  } else r.ctl=null;
+  r.line=Math.round(STATIONS.filter(s=>S.seen.has(s.k)).length/STATIONS.length*100);
+  r.fume={stop:100,mask:55,run:0}[SH.fume]??null;
+  r.loto={full:100,hmi:15,quick:0}[SH.loto]??null;
+  r.press={hold:100,pass:40,bend:0}[SH.press]??null;
+  r.near={log:100,warn:35,skip:0}[SH.near]??null;
+  const rows=[["Process knowledge","line","Explainer"],["Hazard recognition","hunt","Inspector"],["Choosing controls","ctl","Lab"],["Health hazards (fumes)","fume","Supervisor"],["Isolation discipline (LOTO)","loto","Supervisor"],["Holding the line under pressure","press","Supervisor"],["Near-miss reporting","near","Supervisor"]];
+  const sc=rows.filter(x=>r[x[1]]!==null), total=sc.length?Math.round(sc.reduce((a,x)=>a+r[x[1]],0)/sc.length):0;
+  $("#ringArc").style.strokeDashoffset=314-314*total/100;
+  $("#ringArc").style.stroke=total>=80?"var(--teal)":total>=55?"var(--warn)":"var(--bad)";
+  $("#ringTxt").textContent=total;
+  const lotoFail=r.loto!==null&&r.loto<100;
+  $("#rTitle").textContent=lotoFail?"A good eye for hazards, but one shortcut undid it.":total>=85?"Safety leader.":total>=65?"Solid, with gaps to close.":"Run it again and try different choices.";
+  $("#rSub").textContent=lotoFail?"Skipping isolation is a life-critical failure. On a real line, it outweighs every other score here.":"Sections you skipped aren't counted.";
+  const col=v=>v>=80?"var(--teal)":v>=50?"var(--warn)":"var(--bad)";
+  $("#rBars").innerHTML=rows.map(([n,k,role])=>`<div class="rb"><span>${n} <span class="small muted">· ${role}</span></span><div class="bar"><i style="width:${r[k]??0}%;background:${col(r[k]??0)}"></i></div><strong>${r[k]===null?"—":r[k]}</strong></div>`).join("");
+  $("#rLearned").innerHTML=["Each station on a module line has its own hazard profile: heat, voltage, force, fumes or load.","The hierarchy of controls: engineer the hazard away before relying on procedures and PPE.","A stop button is not isolation. LOTO with a personal lock is what keeps a machine stopped.","Near misses are free lessons. Reporting them is how serious injuries are prevented."].map(x=>`<li>${x}</li>`).join("");
+  const rev=[];
+  if(r.hunt!==null&&r.hunt<100){const miss=HAZ.filter(h=>h.h&&!S.flags.has(h.id)).map(h=>h.t.toLowerCase());rev.push("Hazards you missed: "+miss.join("; ")+".")}
+  if(r.hunt===null) rev.push("You didn't submit the hazard hunt. Try it, because spotting hazards is the first skill.");
+  if(r.ctl!==null&&r.ctl<100) rev.push("Controls: aim for low residual risk using engineering controls, not just procedures and PPE.");
+  if(lotoFail) rev.push("LOTO, every time: isolate, lock, tag, release stored energy, verify. No exceptions for 'quick' jobs.");
+  if(r.fume!==null&&r.fume<100) rev.push("When an engineering control fails, stop and fix it. Don't substitute PPE as the only protection.");
+  if(r.press!==null&&r.press<100) rev.push("Production pressure: a supervisor's job is to absorb pressure, not pass it down as shortcuts.");
+  if(r.near!==null&&r.near<100) rev.push("Near misses: record them and fix the root cause. A verbal warning isn't a fix.");
+  if(r.line<100) rev.push(`You looked at ${STATIONS.filter(s=>S.seen.has(s.k)).length} of ${STATIONS.length} stations in Walk the line.`);
+  if(!rev.length) rev.push("Nothing major. Next up: chemical safety in cell fabrication.");
+  $("#rRevisit").innerHTML=rev.map(x=>`<li>${x}</li>`).join("");
+}
+enter[7]=renderReport;
+
+go(0);
+</script>
+</body>
+</html>

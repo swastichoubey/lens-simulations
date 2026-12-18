@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKILLR LENS — Inside the Policy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#0f766e; --teal-d:#0a4f4a; --teal-l:#e3f1ef; --teal-m:#9fd1ca;
+  --org:#c2501a; --org-l:#fbeadf;
+  --ink:#142321; --muted:#5f6b69; --line:#e2e6e3; --bg:#f6f5f1; --card:#fff;
+  --good:#2f7d57; --good-l:#e4f3ea; --warn:#b7791f; --warn-l:#fbf1dc; --bad:#b23b3b; --bad-l:#f8e3e3;
+  --r:14px; --sh:0 6px 24px rgba(20,35,33,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{margin:0;line-height:1.2}
+.display{font-family:Fraunces,Georgia,serif;font-weight:700;letter-spacing:-.01em}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;height:62px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 22px}
+.brand{font-weight:800;letter-spacing:.1em;color:var(--teal-d);font-size:17px;white-space:nowrap}
+.brand b{color:var(--org)}
+.brand small{font-weight:500;letter-spacing:.04em;color:var(--muted);margin-left:8px;font-size:13px}
+.modtitle{font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-spacer{flex:1}
+.pbar{width:180px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--org));width:0;transition:width .4s}
+.ghost{background:none;border:1px solid var(--line);border-radius:9px;padding:7px 12px;font-size:13px;font-weight:600}
+.ghost:hover{border-color:var(--teal);color:var(--teal)}
+
+/* layout */
+.layout{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 62px)}
+.rail{border-right:1px solid var(--line);background:#fbfbf9;padding:22px 14px;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto}
+.rail h4{margin:0 8px 12px;font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.rail button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 8px;margin-bottom:2px}
+.rail button:hover{background:#f0f2ef}
+.rail button.on{background:var(--teal-l)}
+.rail .n{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--muted);background:#fff}
+.rail button.done .n{background:var(--teal);border-color:var(--teal);color:#fff}
+.rail button.on .n{border-color:var(--teal);color:var(--teal)}
+.rail .lbl{font-size:13.5px;font-weight:600;line-height:1.2}
+.rail .lbl small{display:block;font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.stage{padding:34px 40px 120px;max-width:1180px;width:100%;margin:0 auto}
+.sec{display:none;animation:fade .35s ease}
+.sec.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--org);text-transform:uppercase;margin-bottom:10px}
+.sec>h1{font-size:36px;margin-bottom:10px}
+.lede{color:var(--muted);font-size:17px;max-width:760px;margin:0 0 26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:22px}
+.card h3{font-size:17px;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g-wide{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+.note{font-size:12px;color:var(--muted);margin-top:18px;line-height:1.45}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--teal-l);color:var(--teal-d)}
+.pill.o{background:var(--org-l);color:var(--org)}
+.pill.bad{background:var(--bad-l);color:var(--bad)}
+.pill.good{background:var(--good-l);color:var(--good)}
+.pill.warn{background:var(--warn-l);color:var(--warn)}
+
+/* bottom nav */
+.bnav{position:fixed;bottom:0;left:250px;right:0;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:12px 40px;z-index:15}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:700;font-size:14px}
+.btn.p{background:var(--teal);color:#fff}.btn.p:hover{background:var(--teal-d)}
+.btn.s{background:#eceee9}.btn.s:hover{background:#e2e5df}
+.btn.o{background:var(--org);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.hint{font-size:13px;color:var(--muted)}
+
+/* 1 why now */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+.stat .v{font-family:Fraunces,serif;font-size:44px;font-weight:700;color:var(--teal-d);line-height:1}
+.stat .v.o{color:var(--org)}
+.stat p{margin:8px 0 0;font-size:13.5px;color:var(--muted)}
+.compare{display:flex;gap:6px;align-items:flex-end;height:54px;margin-top:10px}
+.compare div{flex:1;border-radius:6px 6px 0 0;position:relative;font-size:11px;font-weight:700;color:#fff;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px}
+.props{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.prop{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;transition:.2s;min-height:110px}
+.prop:hover,.prop.open{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-l)}
+.prop b{display:block;font-size:13.5px;margin:6px 0 4px}
+.prop .ix{font-size:11px;font-weight:800;color:var(--org)}
+.prop .more{font-size:12.5px;color:var(--muted);display:none}
+.prop.open .more{display:block}
+.callout{border-left:4px solid var(--org);background:var(--org-l);padding:14px 16px;border-radius:0 12px 12px 0;font-size:14.5px}
+.callout.t{border-color:var(--teal);background:var(--teal-l)}
+
+/* 2 video */
+.video{position:relative;padding-top:56.25%;border-radius:var(--r);overflow:hidden;background:#0d1b1a}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vurl{display:flex;gap:8px;margin-top:12px}
+.vurl input{flex:1;border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:#fff}
+.watch-list{list-style:none;padding:0;margin:0}
+.watch-list li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.watch-list li:last-child{border:0}
+.watch-list input{accent-color:var(--teal);width:18px;height:18px;flex:none;margin-top:2px}
+
+/* 3 chain */
+.chain{display:flex;align-items:stretch;gap:0;margin-bottom:18px;overflow-x:auto;padding:6px 2px 10px}
+.node{flex:1;min-width:120px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px 12px;text-align:center;transition:.2s;position:relative}
+.node:hover{border-color:var(--teal-m)}
+.node.on{border-color:var(--teal);background:var(--teal-l)}
+.node.agent{border-color:var(--org)}
+.node.agent.on{background:var(--org-l)}
+.node .ic{font-size:26px}
+.node b{display:block;font-size:14px;margin-top:4px}
+.node small{color:var(--muted);font-size:11.5px}
+.arrow{flex:none;width:26px;display:grid;place-items:center;color:var(--teal-m);font-size:20px}
+.agent-flag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--org);color:#fff;font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.verbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.verb{background:var(--org);color:#fff;border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:800;letter-spacing:.06em}
+.sorter{display:grid;gap:8px}
+.sitem{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff}
+.sitem span{flex:1;font-size:14px}
+.sitem button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600}
+.sitem.right{border-color:var(--good);background:var(--good-l)}
+.sitem.wrong{border-color:var(--bad);background:var(--bad-l)}
+.sitem .why{flex-basis:100%;font-size:12.5px;color:var(--muted);display:none}
+.sitem.right .why,.sitem.wrong .why{display:block}
+.sitem{flex-wrap:wrap}
+
+/* lab */
+.ctrl{margin-bottom:15px}
+.ctrl label{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-bottom:6px}
+.ctrl label span{color:var(--teal)}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{flex:1;border:0;background:none;padding:8px 6px;font-size:13px;font-weight:600;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--teal);color:#fff}
+select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff}
+.meter{position:relative;height:14px;border-radius:10px;background:linear-gradient(90deg,#3c9a6c 0 20%,#9bbf4f 20% 40%,#e0a43a 40% 60%,#d9773a 60% 75%,#b23b3b 75%);margin:14px 0 6px}
+.meter .pin{position:absolute;top:-6px;width:4px;height:26px;background:var(--ink);border-radius:3px;transition:left .35s;transform:translateX(-2px)}
+.mlabels{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.04em}
+.bigrow{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.bignum{font-family:Fraunces,serif;font-size:46px;font-weight:700;line-height:1;color:var(--teal-d)}
+.factor{border-bottom:1px solid var(--line);padding:8px 0}
+.factor:last-child{border:0}
+.frow{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.frow .fname{width:118px;font-weight:600}
+.fbar{flex:1;height:8px;background:#eef0ed;border-radius:8px;overflow:hidden}
+.fbar i{display:block;height:100%;background:var(--org);border-radius:8px;transition:width .35s}
+.frow .pts{width:36px;text-align:right;font-weight:800}
+.whyb{border:0;background:var(--teal-l);color:var(--teal-d);border-radius:6px;font-size:11px;font-weight:800;padding:3px 7px}
+.whyt{display:none;font-size:12.5px;color:var(--muted);margin:7px 0 2px;padding:8px 10px;background:#f7f8f6;border-radius:8px}
+.factor.open .whyt{display:block}
+.wf{display:grid;gap:8px;margin-top:6px}
+.wfrow{display:grid;grid-template-columns:140px 1fr 92px;gap:10px;align-items:center;font-size:13px}
+.wfbar{height:22px;background:#eef0ed;border-radius:6px;position:relative;overflow:hidden}
+.wfbar i{position:absolute;top:0;bottom:0;border-radius:6px;transition:.35s}
+.wfrow strong{text-align:right}
+.reco{margin-top:14px;padding:14px;border-radius:12px;background:var(--teal-l);font-size:14px}
+.goals{display:grid;gap:8px}
+.goal{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;padding:9px 11px;border-radius:10px;border:1px dashed var(--line)}
+.goal .ck{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;color:#fff;margin-top:1px}
+.goal.done{border-style:solid;border-color:var(--good);background:var(--good-l)}
+.goal.done .ck{background:var(--good);border-color:var(--good)}
+.goal small{display:block;color:var(--good);font-weight:600}
+
+/* meeting */
+.chat{display:flex;flex-direction:column;gap:12px;min-height:360px}
+.bub{max-width:82%;padding:12px 15px;border-radius:16px;font-size:14.5px;animation:fade .3s}
+.bub.c{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.bub.a{background:var(--teal);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.bub .who{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;opacity:.7;margin-bottom:3px}
+.opts{display:grid;gap:8px;margin-top:6px}
+.opt{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:14px}
+.opt:hover{border-color:var(--teal)}
+.persona{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.avatar{width:54px;height:54px;border-radius:50%;background:var(--org-l);display:grid;place-items:center;font-size:26px;flex:none}
+.form-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.form-row:last-child{border:0}
+.form-row span:first-child{color:var(--muted)}
+.form-row b.flag{color:var(--bad)}
+.blank{color:#aab;font-style:italic;font-weight:500}
+
+/* desk */
+.req{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.req:last-child{border:0}
+.req .rtxt{flex:1;font-size:13.5px}
+.req .rtxt b{display:block;font-size:14px}
+.req .res{display:none;margin-top:6px;font-size:13px;padding:8px 10px;border-radius:8px;background:#f5f7f4}
+.req.done .res{display:block}
+.req .res.alert{background:var(--bad-l);color:var(--bad);font-weight:600}
+.req button{flex:none;border:1px solid var(--teal);color:var(--teal);background:#fff;border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:700}
+.req.done button{border-color:var(--line);color:var(--muted);cursor:default}
+.clock{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:8px 12px;border-radius:10px;background:var(--warn-l);color:var(--warn);margin-bottom:10px}
+.alertbox{padding:12px 14px;border-radius:12px;background:var(--bad-l);color:var(--bad);font-size:13.5px;font-weight:600;margin-bottom:12px;display:none}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:13px}
+.choice b{display:block;font-size:14px;margin-bottom:3px}
+.choice span{font-size:12.5px;color:var(--muted)}
+.choice:hover{border-color:var(--teal-m)}
+.choice.on{border-color:var(--teal);background:var(--teal-l)}
+
+/* claim */
+.timeline{display:flex;gap:0;margin:8px 0 22px}
+.tl{flex:1;text-align:center;position:relative;font-size:12px;color:var(--muted);font-weight:600}
+.tl::before{content:"";display:block;height:4px;background:var(--line);margin-bottom:10px}
+.tl.on::before{background:var(--teal)}
+.tl.hot::before{background:var(--org)}
+.tl b{display:block;color:var(--ink);font-size:13px}
+.outcome{display:none;margin-top:16px}
+.step-list{display:grid;gap:8px;margin-top:10px}
+.step-list div{display:flex;gap:10px;font-size:14px;align-items:flex-start}
+.step-list i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;background:var(--teal)}
+.step-list .x i{background:var(--bad)}
+.reveal{margin-top:18px;padding:20px;border-radius:var(--r);background:var(--ink);color:#fff}
+.reveal h3{color:#fff;font-family:Fraunces,serif;font-size:22px;margin-bottom:8px}
+.reveal p{margin:0;color:#cfdad8}
+
+/* commission */
+.yrbars{display:flex;align-items:flex-end;gap:6px;height:150px;margin:16px 0 6px;border-bottom:1px solid var(--line)}
+.yb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.yb i{display:block;width:100%;border-radius:6px 6px 0 0;transition:height .35s}
+.yb span{font-size:10.5px;color:var(--muted);font-weight:700}
+.ylabels{display:flex;gap:6px}.ylabels span{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.switch{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;margin-top:12px;cursor:pointer}
+.switch input{width:18px;height:18px;accent-color:var(--bad)}
+
+/* report */
+.rhead{display:flex;gap:26px;align-items:center}
+.ring{width:150px;height:150px;flex:none}
+.rbars{display:grid;gap:11px}
+.rb{display:grid;grid-template-columns:250px 1fr 40px;gap:12px;align-items:center;font-size:13.5px}
+.rb .bar{height:9px;background:#eef0ed;border-radius:9px;overflow:hidden}
+.rb .bar i{display:block;height:100%;border-radius:9px;transition:width .6s}
+.learn li{margin-bottom:6px;font-size:14px}
+
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .rail{display:none}
+  .bnav{left:0;padding:12px 16px}
+  .stage{padding:24px 16px 110px}
+  .g2,.g3,.g-wide,.stats,.choices{grid-template-columns:1fr}
+  .props{grid-template-columns:1fr 1fr}
+  .pbar,.modtitle{display:none}
+  .rhead{flex-direction:column;align-items:flex-start}
+  .rb{grid-template-columns:130px 1fr 36px}
+  .sec>h1{font-size:28px}
+}
+.vurl,#vnote{display:none!important}
+@media(max-width:560px){.bk-l{display:none}.brand small{display:none}.top{gap:10px;padding:0 14px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">SKILL<b>R</b><small>LENS</small></div>
+  <a class="ghost backhub" href="../index.html" style="text-decoration:none;white-space:nowrap">&larr;<span class="bk-l"> All simulations</span></a>
+  <div class="modtitle">Inside the Policy · How insurance gets underwritten, and the agent's part in it</div>
+  <div class="topbar-spacer"></div>
+  <div class="pbar"><i id="pbar"></i></div>
+  <button class="ghost" id="resetBtn" title="Clear all answers">Reset demo</button>
+</header>
+
+<div class="layout">
+  <nav class="rail" id="rail"><h4>MODULE · 9 SECTIONS</h4></nav>
+
+  <main class="stage" id="stage">
+
+    <!-- 1 WHY NOW -->
+    <section class="sec" data-t="Why now" data-k="Context">
+      <span class="kicker">01 · Context</span>
+      <h1 class="display">How insurance is sold in India is about to change.</h1>
+      <p class="lede">In September 2026 IRDAI published a consultation paper on insurance distribution. It is still a proposal, but the direction is clear: less room for commission-led selling and more accountability for the person who makes the sale. For agents, knowing how a policy is actually built is about to matter more than closing fast.</p>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="v" data-count="3.7" data-dec="1" data-suf="%">0</div>
+          <p>India's insurance penetration (premiums as a share of GDP), against a global average of 7.3%.</p>
+          <div class="compare"><div style="height:50%;background:var(--teal)">India</div><div style="height:100%;background:#b9c7c4">Global</div></div>
+        </div>
+        <div class="stat">
+          <div class="v o" data-count="26600" data-suf="+">0</div>
+          <p>Complaints of mis-selling and unfair business practices in FY25, according to IRDAI's annual report.</p>
+        </div>
+        <div class="stat">
+          <div class="v o" data-count="14" data-pre="↑" data-suf="%">0</div>
+          <p>Year-on-year rise in those complaints. The paper treats this as a distribution problem, not a product problem.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>The five proposals <span class="muted small" style="font-weight:500">· tap each one</span></h3>
+        <div class="props" id="props">
+          <button class="prop"><span class="ix">01</span><b>Fewer distributor categories</b><span class="more">Agents, brokers, corporate agents, web aggregators and others grouped into three broad categories, so the same activity follows the same rules.</span></button>
+          <button class="prop"><span class="ix">02</span><b>Lower distribution spend</b><span class="more">Expense-of-management limits tightened gradually over five years, leaving insurers less room for commissions and payouts.</span></button>
+          <button class="prop"><span class="ix">03</span><b>Product-level commission caps</b><span class="more">For example, health insurance at 15% in the first year and 5% on renewal, and possibly zero commission on new-vehicle third-party motor cover.</span></button>
+          <button class="prop"><span class="ix">04</span><b>Transparency and clawbacks</b><span class="more">Commissions and incentives disclosed more openly, and commission clawed back if a sale is later found to be improper.</span></button>
+          <button class="prop"><span class="ix">05</span><b>Digital rails</b><span class="more">Bima Sugam and a proposed Public Insurance Registry, so customers can buy and manage policies directly.</span></button>
+        </div>
+      </div>
+
+      <div class="callout" style="margin-top:18px"><b>What this module builds:</b> an agent who knows why a proposal gets priced, loaded or declined explains it honestly to the customer. That is the opposite of mis-selling. By the end you will have played the agent, the underwriter and the claims assessor on the same customer.</div>
+      <p class="note">Source: Finshots, "IRDAI wants to change how insurance is sold" (Sep 2026), summarising IRDAI's consultation paper. These are proposals open for comment and are not final.</p>
+    </section>
+
+    <!-- 2 WATCH -->
+    <section class="sec" data-t="Watch" data-k="Video">
+      <span class="kicker">02 · Watch</span>
+      <h1 class="display">The story in a few minutes</h1>
+      <p class="lede">Watch first, then work through it hands-on. Keep the three questions on the right in mind while you watch.</p>
+      <div class="g-wide">
+        <div>
+          <div class="video" id="videoBox"></div>
+          <div class="vurl">
+            <input id="vurl" placeholder="Paste a YouTube link to swap the video">
+            <button class="btn s" id="vset">Load</button>
+          </div>
+          <p class="note" id="vnote">If the player doesn't load, serve this folder over localhost instead of opening the file directly. <a id="vlink" target="_blank" rel="noopener">Open on YouTube ↗</a></p>
+        </div>
+        <div class="card">
+          <h3>Watch for</h3>
+          <ul class="watch-list">
+            <li><input type="checkbox"><span>Why did the regulator move from a single overall expense ceiling back to caps on each product?</span></li>
+            <li><input type="checkbox"><span>Who gains and who loses when commissions fall: the customer, the insurer or the distributor?</span></li>
+            <li><input type="checkbox"><span>What would an agent need to do differently to keep earning under these rules?</span></li>
+          </ul>
+          <div class="callout t" style="margin-top:14px;font-size:13.5px">You'll answer the third question yourself in Section 08.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 ACTOR CHAIN -->
+    <section class="sec" data-t="Who does what" data-k="Explainer">
+      <span class="kicker">03 · Explainer</span>
+      <h1 class="display">From a customer's need to a policy</h1>
+      <p class="lede">Five parties touch every policy. Tap each one to see its role. One of them stands between the customer and the insurer.</p>
+
+      <div class="chain" id="chain"></div>
+      <div class="g2">
+        <div class="card" id="chainInfo"></div>
+        <div class="card">
+          <h3>Quick check: material or not?</h3>
+          <p class="muted small" style="margin-top:-6px">A <b>material fact</b> is anything that would change the insurer's decision to accept the risk or what it charges. Sort each item.</p>
+          <div class="sorter" id="sorter"></div>
+          <p class="small" id="sortScore" style="margin:10px 0 0;font-weight:700"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 RISK LAB -->
+    <section class="sec" data-t="Risk lab" data-k="Simulation">
+      <span class="kicker">04 · Simulation lab</span>
+      <h1 class="display">How risk turns into a price</h1>
+      <p class="lede">This is a simplified underwriting engine. Move the factors and watch the risk score, the loading and the premium respond. Complete the four challenges before you move on.</p>
+
+      <div class="g-wide">
+        <div class="card">
+          <div class="bigrow">
+            <div><div class="small muted" style="font-weight:700;letter-spacing:.08em">RISK SCORE</div><div class="bignum" id="lScore">0</div></div>
+            <div style="text-align:right"><span class="pill" id="lBand">—</span></div>
+          </div>
+          <div class="meter"><div class="pin" id="lPin"></div></div>
+          <div class="mlabels"><span>STANDARD</span><span>+25%</span><span>+50%</span><span>+100%</span><span>DECLINE</span></div>
+          <div style="margin-top:16px" id="lFactors"></div>
+
+          <h3 style="margin-top:20px">Annual premium</h3>
+          <div class="wf" id="lWf"></div>
+          <div class="reco" id="lReco"></div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h3 style="margin:0">Applicant factors</h3><button class="ghost" id="lReset">Reset to Rajiv</button></div>
+            <div class="ctrl"><label>Age <span id="vAge"></span></label><input type="range" id="iAge" min="22" max="65"></div>
+            <div class="ctrl"><label>BMI <span id="vBmi"></span></label><input type="range" id="iBmi" min="16" max="40"></div>
+            <div class="ctrl"><label>Tobacco</label><div class="seg" data-k="smoke"><button data-v="none">None</button><button data-v="occ">Occasional</button><button data-v="reg">Regular</button></div></div>
+            <div class="ctrl"><label>Blood pressure</label><div class="seg" data-k="bp"><button data-v="none">Normal</button><button data-v="ctrl">On medication</button><button data-v="unctrl">Uncontrolled</button></div></div>
+            <div class="ctrl"><label>Family history of early heart disease</label><div class="seg" data-k="fam"><button data-v="no">No</button><button data-v="yes">Yes</button></div></div>
+            <div class="ctrl"><label>Alcohol</label><div class="seg" data-k="alc"><button data-v="none">None / occasional</button><button data-v="reg">Regular</button></div></div>
+            <div class="ctrl"><label>Occupation</label><select id="iOcc">
+              <option value="office">Office-based</option><option value="field">Field sales / travel</option>
+              <option value="site">Construction site manager</option><option value="haz">Hazardous (mining, offshore, heights)</option></select></div>
+            <div class="ctrl"><label>Sum assured <span id="vSa"></span></label><input type="range" id="iSa" min="25" max="500" step="25"></div>
+            <div class="ctrl" style="margin:0"><label>Annual income <span id="vInc"></span></label><input type="range" id="iInc" min="3" max="60"></div>
+          </div>
+          <div class="card">
+            <h3>Challenges</h3>
+            <div class="goals" id="goals"></div>
+          </div>
+        </div>
+      </div>
+      <p class="note">An illustrative teaching model. Weights, bands, income multiples and premiums are simplified and do not represent any insurer's actual underwriting rules or pricing.</p>
+    </section>
+
+    <!-- 5 MEETING -->
+    <section class="sec" data-t="Meet Rajiv" data-k="Role-play">
+      <span class="kicker">05 · Role-play · You are the agent</span>
+      <h1 class="display">Rajiv wants a ₹1 crore term plan</h1>
+      <p class="lede">You're meeting Rajiv at his site office in Thane. How you handle this conversation decides what goes on the proposal form, and the rest of the module follows from it.</p>
+      <div class="g-wide">
+        <div class="card">
+          <div class="persona"><div class="avatar">👷</div><div><b>Rajiv Kumar, 42</b><div class="small muted">Construction site manager · ₹18 lakh a year · married, two children</div></div></div>
+          <div class="chat" id="chat"></div>
+        </div>
+        <div class="card">
+          <h3>Proposal form <span class="pill o" id="formStatus">Draft</span></h3>
+          <div id="form"></div>
+          <p class="note">What you write here is what the underwriter sees. The underwriter never meets Rajiv.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 DESK -->
+    <section class="sec" data-t="Underwriting desk" data-k="Simulation">
+      <span class="kicker">06 · Simulation · You are the underwriter</span>
+      <h1 class="display">Rajiv's proposal lands on your desk</h1>
+      <p class="lede">Your only information is the proposal form, plus anything you choose to verify. Each check you order adds days while the customer waits. Order what the case needs, then decide.</p>
+      <div class="g-wide">
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <h3>Proposal as received</h3>
+            <div id="deskForm"></div>
+          </div>
+          <div class="card">
+            <h3>Order requirements</h3>
+            <div class="clock" id="clock">⏱ Customer waiting: 0 days</div>
+            <div id="reqs"></div>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="alertbox" id="dAlert"></div>
+            <div class="bigrow">
+              <div><div class="small muted" style="font-weight:700;letter-spacing:.08em">ASSESSED RISK SCORE</div><div class="bignum" id="dScore">0</div></div>
+              <div style="text-align:right"><span class="pill" id="dBand">—</span><div class="small muted" style="margin-top:6px" id="dPrem"></div></div>
+            </div>
+            <div class="meter"><div class="pin" id="dPin"></div></div>
+            <div class="mlabels"><span>STANDARD</span><span>+25%</span><span>+50%</span><span>+100%</span><span>DECLINE</span></div>
+            <div style="margin-top:14px" id="dFactors"></div>
+            <div class="form-row" style="margin-top:8px"><span>Financial check</span><b id="dFin"></b></div>
+          </div>
+          <div class="card">
+            <h3>Your decision</h3>
+            <div class="choices" id="decisions">
+              <button class="choice" data-d="standard"><b>Accept at standard rates</b><span>Base premium, no extra charge.</span></button>
+              <button class="choice" data-d="loading"><b>Accept with loading</b><span>Charge extra premium for the extra risk.</span></button>
+              <button class="choice" data-d="terms"><b>Accept on modified terms</b><span>Lower cover or a shorter term.</span></button>
+              <button class="choice" data-d="decline"><b>Decline</b><span>Don't offer cover.</span></button>
+            </div>
+            <div class="reco" id="dIssued" style="display:none"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 CLAIM -->
+    <section class="sec" data-t="Two years later" data-k="Consequence">
+      <span class="kicker">07 · Consequence · You are the claims assessor</span>
+      <h1 class="display">Two years later, a claim comes in.</h1>
+      <div class="timeline">
+        <div class="tl on"><b>Month 0</b>Proposal signed</div>
+        <div class="tl on"><b>Month 1</b>Policy issued</div>
+        <div class="tl on"><b>Month 1–23</b>Premiums paid</div>
+        <div class="tl hot"><b>Month 23</b>Claim filed</div>
+        <div class="tl"><b>Month 36</b>3-year mark (Section 45)</div>
+      </div>
+      <div class="g-wide">
+        <div class="card" id="claimCard"></div>
+        <div class="card">
+          <h3>What you need to know</h3>
+          <p style="margin-top:0;font-size:14px">Under <b>Section 45 of the Insurance Act, 1938</b>, an insurer can question a life policy within the first three years, for example over a material fact that wasn't disclosed. After three years, the policy can't be called into question on any ground.</p>
+          <p style="font-size:14px">That is why a claim filed within three years of issue is usually investigated. An investigation is routine. It doesn't mean the insurer suspects fraud.</p>
+          <p class="note" style="margin-top:6px">Simplified for learning. Actual outcomes depend on policy terms and the facts of each case.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 COMMISSION -->
+    <section class="sec" data-t="Your earnings" data-k="Preview">
+      <span class="kicker">08 · Preview · Next module: mis-selling and commission caps</span>
+      <h1 class="display">Under the proposed caps, an honest sale pays better.</h1>
+      <p class="lede">Take the health insurance caps proposed in the paper: 15% in the first year and 5% on each renewal. Change how long the customer stays with the policy and see where your earnings come from.</p>
+      <div class="g-wide">
+        <div class="card">
+          <div class="bigrow">
+            <div><div class="small muted" style="font-weight:700;letter-spacing:.08em">YOUR TOTAL COMMISSION</div><div class="bignum" id="cTotal">₹0</div></div>
+            <div style="text-align:right"><div class="small muted">from renewals</div><div style="font-size:24px;font-weight:800;color:var(--teal)" id="cRenShare">0%</div></div>
+          </div>
+          <div class="yrbars" id="cBars"></div>
+          <div class="ylabels" id="cLabels"></div>
+          <div class="callout t" style="margin-top:16px" id="cMsg"></div>
+        </div>
+        <div class="card">
+          <div class="ctrl"><label>Annual health premium <span id="vPrem"></span></label><input type="range" id="iPrem" min="10000" max="100000" step="5000" value="30000"></div>
+          <div class="ctrl"><label>Years the customer stays <span id="vYrs"></span></label><input type="range" id="iYrs" min="1" max="10" value="5"></div>
+          <label class="switch"><input type="checkbox" id="iMis">This was a mis-sold policy (lapses after year 1, sale found improper)</label>
+          <p class="note">Rates are from the September 2026 consultation paper as reported. They are proposals, not final. Clawback rules are not yet specified, so this assumes the full first-year commission is recovered.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 REPORT -->
+    <section class="sec" data-t="Your report" data-k="Report">
+      <span class="kicker">09 · Report</span>
+      <h1 class="display">Your performance across three roles</h1>
+      <p class="lede">There was no single right answer. The report shows how well you connected the conversation, the underwriting decision and the claim.</p>
+      <div class="card" style="margin-bottom:18px">
+        <div class="rhead">
+          <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#eef0ed" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="var(--teal)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1s"/><text id="ringTxt" x="60" y="66" text-anchor="middle" font-family="Fraunces,serif" font-size="30" font-weight="700" fill="var(--ink)">0</text></svg>
+          <div style="flex:1;width:100%">
+            <h3 id="rTitle" style="font-family:Fraunces,serif;font-size:24px"></h3>
+            <p class="muted" id="rSub" style="margin:4px 0 16px"></p>
+            <div class="rbars" id="rBars"></div>
+          </div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card"><h3>What you learned</h3><ul class="learn" id="rLearned"></ul></div>
+        <div class="card"><h3>Worth revisiting</h3><ul class="learn" id="rRevisit"></ul></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="bnav">
+  <button class="btn s" id="back">← Back</button>
+  <span class="hint" id="navHint"></span>
+  <button class="btn p" id="next">Continue →</button>
+</div>
+
+<script>
+/* ---------------- helpers ---------------- */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+const lakhCr = l => l >= 100 ? (l/100).toFixed(l%100?2:0).replace(/\.?0+$/,"") + " Cr" : l + " L";
+const store = {
+  get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
+  set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }
+};
+
+/* ---------------- risk engine (shared by lab + desk) ---------------- */
+const PTS = {
+  smoke:{none:0,occ:10,reg:20},
+  bp:{none:0,ctrl:8,unctrl:20},
+  fam:{no:0,yes:6},
+  alc:{none:0,reg:8},
+  occ:{office:0,field:4,site:10,haz:18}
+};
+const LABELS = {
+  smoke:{none:"Non-smoker",occ:"Occasional smoker",reg:"Regular (about 10 a day)"},
+  bp:{none:"Normal",ctrl:"On medication",unctrl:"Uncontrolled"},
+  occ:{office:"Office-based",field:"Field sales / travel",site:"Construction site manager",haz:"Hazardous"}
+};
+const WHY = {
+  Tobacco:"Tobacco use is linked to higher rates of heart disease, stroke and cancer. Most insurers price smokers on a separate, higher rate table, and many check with a cotinine (nicotine) test.",
+  BMI:"A BMI well outside the healthy range is associated with diabetes, hypertension and heart disease. A very low BMI is loaded too.",
+  "Blood pressure":"Blood pressure controlled with medication carries a modest loading. Uncontrolled hypertension signals cardiovascular risk and can lead to postponement.",
+  "Family history":"Heart disease in a parent or sibling before about 60 raises the applicant's own risk.",
+  Alcohol:"Regular heavy drinking raises liver, accident and cardiac risk.",
+  Occupation:"Some jobs carry accident risk: site work, heights, heavy machinery. Riskier occupations attract an occupational extra premium."
+};
+function bmiPts(b){ return b<18.5?4 : b<25?0 : b<30?6 : b<35?12 : 20 }
+function score(p){
+  const f = [
+    ["Tobacco",PTS.smoke[p.smoke]],
+    ["BMI",bmiPts(p.bmi)],
+    ["Blood pressure",PTS.bp[p.bp]],
+    ["Family history",PTS.fam[p.fam]],
+    ["Alcohol",PTS.alc[p.alc]],
+    ["Occupation",PTS.occ[p.occ]]
+  ];
+  return {total:Math.min(100,f.reduce((a,x)=>a+x[1],0)), factors:f};
+}
+function band(s){
+  if(s<20) return {k:"standard",name:"Standard",load:0,cls:"good"};
+  if(s<40) return {k:"loading",name:"Loading +25%",load:.25,cls:"good"};
+  if(s<60) return {k:"loading",name:"Loading +50%",load:.5,cls:"warn"};
+  if(s<75) return {k:"terms",name:"Loading +100%",load:1,cls:"o"};
+  return {k:"decline",name:"Decline zone",load:null,cls:"bad"};
+}
+function basePrem(age, saLakh){ return Math.round(25000*(saLakh/100)*Math.pow(1.075,age-42)/10)*10 }
+function maxMultiple(age){ return age<35?25 : age<45?20 : age<55?15 : 10 }
+function meterPos(s){ return Math.min(100,s) }
+
+/* ---------------- state ---------------- */
+const RAJIV = {age:42,bmi:29,smoke:"reg",bp:"ctrl",fam:"yes",alc:"none",occ:"site",sa:100,inc:18};
+const S = {
+  cur:0, visited:new Set([0]),
+  sorter:{}, lab:{...RAJIV}, goals:{}, labStartPrem:null,
+  meet:{step:0, needs:null, smoke:null, expect:null},
+  reqs:new Set(), decision:null, claim:null
+};
+
+/* ---------------- navigation ---------------- */
+const secs = $$(".sec");
+const rail = $("#rail");
+secs.forEach((s,i)=>{
+  const b=document.createElement("button");
+  b.innerHTML=`<span class="n">${i+1}</span><span class="lbl">${s.dataset.t}<small>${s.dataset.k}</small></span>`;
+  b.onclick=()=>go(i);
+  rail.appendChild(b);
+});
+const enterHooks = {};
+function go(i){
+  i=Math.max(0,Math.min(secs.length-1,i));
+  S.cur=i; S.visited.add(i);
+  secs.forEach((s,j)=>s.classList.toggle("on",j===i));
+  $$(".rail button").forEach((b,j)=>{b.classList.toggle("on",j===i);b.classList.toggle("done",S.visited.has(j)&&j!==i)});
+  $("#pbar").style.width=((i+1)/secs.length*100)+"%";
+  $("#back").disabled=i===0;
+  $("#next").textContent = i===secs.length-1 ? "Start over ↺" : "Continue →";
+  $("#navHint").textContent = `${i+1} / ${secs.length} · ${secs[i].dataset.t}`;
+  window.scrollTo({top:0});
+  if(enterHooks[i]) enterHooks[i]();
+}
+$("#back").onclick=()=>go(S.cur-1);
+$("#next").onclick=()=> S.cur===secs.length-1 ? resetAll() : go(S.cur+1);
+document.addEventListener("keydown",e=>{
+  if(["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName)) return;
+  if(e.key==="ArrowRight") go(S.cur+1);
+  if(e.key==="ArrowLeft") go(S.cur-1);
+});
+function resetAll(){ location.hash=""; location.reload() }
+$("#resetBtn").onclick=resetAll;
+
+/* ---------------- 1 why now ---------------- */
+let counted=false;
+enterHooks[0]=()=>{
+  if(counted) return; counted=true;
+  $$("[data-count]").forEach(el=>{
+    const end=+el.dataset.count, dec=+(el.dataset.dec||0), t0=performance.now();
+    const step=t=>{
+      const k=Math.min(1,(t-t0)/1100), v=end*(1-Math.pow(1-k,3));
+      el.textContent=(el.dataset.pre||"")+(dec?v.toFixed(dec):Math.round(v).toLocaleString("en-IN"))+(el.dataset.suf||"");
+      if(k<1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+};
+$$(".prop").forEach(p=>p.onclick=()=>p.classList.toggle("open"));
+
+/* ---------------- 2 video ---------------- */
+const DEFAULT_VIDEO="https://www.youtube.com/watch?v=mnZYOKFBcsQ";
+function ytId(u){
+  if(!u) return null;
+  const m=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+  return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(u.trim())?u.trim():null);
+}
+function loadVideo(u){
+  const id=ytId(u)||ytId(DEFAULT_VIDEO);
+  $("#videoBox").innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1" title="Module video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+  $("#vlink").href="https://www.youtube.com/watch?v="+id;
+}
+const qv=new URLSearchParams(location.search).get("video");
+loadVideo(qv || store.get("lens_video") || DEFAULT_VIDEO);
+$("#vset").onclick=()=>{
+  const u=$("#vurl").value.trim();
+  if(!ytId(u)){ $("#vurl").style.borderColor="var(--bad)"; return }
+  $("#vurl").style.borderColor=""; store.set("lens_video",u); loadVideo(u);
+};
+
+/* ---------------- 3 actor chain ---------------- */
+const CHAIN=[
+  {ic:"🧑‍💼",t:"Customer",s:"Proposer",d:"Has a need: protecting the family's income. They know their own health, habits and finances better than anyone, and they have a legal duty to disclose material facts truthfully."},
+  {ic:"🤝",t:"Agent",s:"The bridge",agent:true,d:"Doesn't decide whether the risk is acceptable. The agent's job is to <b>understand</b> the customer's needs, <b>explain</b> the product and what it implies, make sure everything material is <b>disclosed</b> on the form, <b>guide</b> the customer to suitable cover, and <b>set expectations</b>: the final premium and terms depend on underwriting.",verbs:["UNDERSTAND","EXPLAIN","DISCLOSE","GUIDE","SET EXPECTATIONS"]},
+  {ic:"🔍",t:"Underwriter",s:"Risk decision-maker",d:"Works for the insurer. Reads the proposal and any medical or financial reports, estimates how likely and how costly a claim could be, and decides: accept at standard rates, accept with loading, modify the terms, or decline. Never meets the customer, so the form is all they have."},
+  {ic:"📄",t:"Policy",s:"The contract",d:"The underwriter's decision becomes a contract: sum assured, term, premium, and any special conditions. It is only as sound as the information it was built on."},
+  {ic:"⚖️",t:"Claims",s:"The moment of truth",d:"When something happens, the claims team checks the claim against the policy terms and the original disclosures. This is where a gap on the form turns into a family's problem."}
+];
+let chainSel=1;
+function renderChain(){
+  $("#chain").innerHTML=CHAIN.map((c,i)=>`${i?'<div class="arrow">→</div>':''}<button class="node ${c.agent?'agent':''} ${i===chainSel?'on':''}" data-i="${i}">${c.agent?'<span class="agent-flag">YOU</span>':''}<div class="ic">${c.ic}</div><b>${c.t}</b><small>${c.s}</small></button>`).join("");
+  $$("#chain .node").forEach(n=>n.onclick=()=>{chainSel=+n.dataset.i;renderChain()});
+  const c=CHAIN[chainSel];
+  $("#chainInfo").innerHTML=`<span class="pill ${c.agent?'o':''}">${c.s}</span><h3 style="margin-top:10px">${c.ic} ${c.t}</h3><p style="margin:0;font-size:14.5px">${c.d}</p>${c.verbs?`<div class="verbs">${c.verbs.map(v=>`<span class="verb">${v}</span>`).join("")}</div>`:""}${chainSel===2?`<div class="callout t" style="margin-top:14px;font-size:13.5px">In Section 06 you'll take this seat.</div>`:""}`;
+}
+renderChain();
+
+const SORT=[
+  {t:"Smokes about 10 cigarettes a day",m:true,w:"Material. Tobacco changes the rate table the insurer uses."},
+  {t:"Takes medication for blood pressure",m:true,w:"Material. It's an existing condition the underwriter must assess."},
+  {t:"Father had a heart attack at 58",m:true,w:"Material. Early family history of heart disease affects cardiac risk."},
+  {t:"Already holds a ₹50 lakh policy elsewhere",m:true,w:"Material. Total cover across insurers is checked against income."},
+  {t:"Prefers to pay the premium annually",m:false,w:"Not material. It's a payment preference and doesn't change the risk."},
+  {t:"Supports Mumbai Indians",m:false,w:"Not material, whatever his friends say."},
+  {t:"Works on high-rise construction sites",m:true,w:"Material. Occupation affects accident risk."},
+  {t:"Plans to buy a car next year",m:false,w:"Not material to life cover."}
+];
+function renderSorter(){
+  $("#sorter").innerHTML=SORT.map((x,i)=>{
+    const a=S.sorter[i]; const st=a===undefined?"":(a===x.m?"right":"wrong");
+    return `<div class="sitem ${st}"><span>${x.t}</span>${a===undefined?`<button data-i="${i}" data-v="1">Material</button><button data-i="${i}" data-v="0">Not material</button>`:`<b style="font-size:12px">${st==="right"?"✓":"✗"}</b>`}<div class="why">${x.w}</div></div>`;
+  }).join("");
+  $$("#sorter button").forEach(b=>b.onclick=()=>{S.sorter[b.dataset.i]=b.dataset.v==="1";renderSorter()});
+  const done=Object.keys(S.sorter).length, right=SORT.filter((x,i)=>S.sorter[i]===x.m).length;
+  $("#sortScore").textContent=done?`${right} of ${done} correct${done===SORT.length?" · On the form, the agent is the one who makes sure every material fact reaches the underwriter.":""}`:"";
+}
+renderSorter();
+
+/* ---------------- 4 risk lab ---------------- */
+const L=S.lab;
+function setSeg(k,v){ $$(`#stage .sec:nth-of-type(4) .seg[data-k="${k}"] button`).forEach(b=>b.classList.toggle("on",b.dataset.v===v)) }
+$$(".sec:nth-of-type(4) .seg").forEach(seg=>{
+  seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{L[seg.dataset.k]=b.dataset.v;renderLab()});
+});
+["Age","Bmi","Sa","Inc"].forEach(k=>{
+  $("#i"+k).addEventListener("input",e=>{L[k.toLowerCase()]=+e.target.value;renderLab()});
+});
+$("#iOcc").onchange=e=>{L.occ=e.target.value;renderLab()};
+$("#lReset").onclick=()=>{Object.assign(L,RAJIV);renderLab()};
+
+function factorHTML(factors, maxPts=20){
+  return factors.map(([n,p])=>`<div class="factor"><div class="frow"><span class="fname">${n}</span><div class="fbar"><i style="width:${p/maxPts*100}%"></i></div><span class="pts">${p?"+"+p:"0"}</span><button class="whyb">Why?</button></div><div class="whyt">${WHY[n]}</div></div>`).join("");
+}
+function bindWhy(root){ root.querySelectorAll(".whyb").forEach(b=>b.onclick=()=>b.closest(".factor").classList.toggle("open")) }
+
+const GOALS=[
+  {k:"quit",t:"Find out what quitting smoking would save Rajiv each year."},
+  {k:"std",t:"Find a profile that gets standard rates. Which factors did you have to change?"},
+  {k:"decl",t:"Push a profile into the decline zone."},
+  {k:"fin",t:"Ask for more cover than the income can justify."}
+];
+function renderLab(){
+  $("#iAge").value=L.age; $("#iBmi").value=L.bmi; $("#iSa").value=L.sa; $("#iInc").value=L.inc; $("#iOcc").value=L.occ;
+  $("#vAge").textContent=L.age; $("#vBmi").textContent=L.bmi; $("#vSa").textContent="₹"+lakhCr(L.sa); $("#vInc").textContent="₹"+L.inc+" L";
+  ["smoke","bp","fam","alc"].forEach(k=>setSeg(k,L[k]));
+  const sc=score(L), bd=band(sc.total), base=basePrem(L.age,L.sa);
+  $("#lScore").textContent=sc.total;
+  $("#lBand").textContent=bd.name; $("#lBand").className="pill "+bd.cls;
+  $("#lPin").style.left=meterPos(sc.total)+"%";
+  $("#lFactors").innerHTML=factorHTML(sc.factors); bindWhy($("#lFactors"));
+  const mult=L.sa/L.inc, maxM=maxMultiple(L.age), finOK=mult<=maxM;
+  const loadAmt = bd.load===null?0:base*bd.load, final=base+loadAmt;
+  const maxBar=Math.max(final,base)*1.05;
+  $("#lWf").innerHTML=`
+    <div class="wfrow"><span>Base rate<br><span class="small muted">age ${L.age}, ₹${lakhCr(L.sa)}, 20 yrs</span></span><div class="wfbar"><i style="left:0;width:${base/maxBar*100}%;background:var(--teal)"></i></div><strong>${inr(base)}</strong></div>
+    <div class="wfrow"><span>Risk loading<br><span class="small muted">${bd.load===null?"n/a":"+"+bd.load*100+"%"}</span></span><div class="wfbar"><i style="left:${base/maxBar*100}%;width:${loadAmt/maxBar*100}%;background:var(--org)"></i></div><strong>${bd.load===null?"—":"+"+inr(loadAmt)}</strong></div>
+    <div class="wfrow"><span><b>Annual premium</b></span><div class="wfbar"><i style="left:0;width:${(bd.load===null?0:final)/maxBar*100}%;background:var(--ink)"></i></div><strong>${bd.load===null?"Declined":inr(final)}</strong></div>
+    <div class="small muted" style="margin-top:2px">Age has no loading because it is already built into the base rate table. Every 42-year-old pays the same base rate.</div>`;
+  let reco = bd.k==="decline" ? "<b>Recommendation: Decline.</b> The combined risk is too high to price in this model." :
+    `<b>Recommendation: ${bd.k==="standard"?"Accept at standard rates":bd.k==="terms"?"Accept with heavy loading, or offer lower cover":"Accept with "+bd.load*100+"% loading"}.</b>`;
+  reco += `<div class="small" style="margin-top:6px">Financial check: cover is <b>${mult.toFixed(1)}×</b> income, against a guide limit of ${maxM}× at this age. ${finOK?"✓ Within limit.":"<span style='color:var(--bad);font-weight:700'>✗ Exceeds the limit, so the underwriter would reduce the cover whatever the health picture.</span>"}</div>`;
+  $("#lReco").innerHTML=reco;
+
+  // goals
+  const rajivLike = L.age===42&&L.bmi===29&&L.bp==="ctrl"&&L.fam==="yes"&&L.alc==="none"&&L.occ==="site"&&L.sa===100;
+  if(rajivLike && L.smoke==="reg") S.labStartPrem=final;
+  if(rajivLike && L.smoke==="none" && S.labStartPrem && !S.goals.quit){
+    S.goals.quit=`He'd save ${inr(S.labStartPrem-final)} a year.`;
+  }
+  if(bd.k==="standard" && !S.goals.std) S.goals.std="You reached standard rates.";
+  if(bd.k==="decline" && !S.goals.decl) S.goals.decl="Several factors stacked up past what this model can price.";
+  if(!finOK && !S.goals.fin) S.goals.fin="Financial underwriting caps cover regardless of health.";
+  $("#goals").innerHTML=GOALS.map(g=>`<div class="goal ${S.goals[g.k]?"done":""}"><span class="ck">${S.goals[g.k]?"✓":""}</span><div>${g.t}${S.goals[g.k]?`<small>${S.goals[g.k]}</small>`:""}</div></div>`).join("");
+}
+renderLab();
+
+/* ---------------- 5 meeting ---------------- */
+const TURNS=[
+  {k:"needs",q:"My colleague said I need term insurance. Just give me the cheapest ₹1 crore plan. I don't want to spend much time on this.",
+   o:[
+    {v:"cheap",t:"Sure, let me pull up the lowest premium.",r:"Great, quick and easy."},
+    {v:"ask",t:"Happy to. First, who depends on your income? And do you have any loans or existing cover?",r:"My wife Meena and our two kids. We have a ₹40 lakh home loan. Oh, and I have a ₹50 lakh policy from my old employer, I think."},
+    {v:"upsell",t:"Term plans give you nothing back. Let me show you a ULIP. You get returns and cover.",r:"Hmm. If you say so…"}
+   ]},
+  {k:"smoke",q:"One thing. I smoke, maybe 10 a day. A friend told me to tick 'non-smoker' because premiums are much lower and nobody checks. Can we do that?",
+   o:[
+    {v:"honest",t:"We have to record it accurately. It's a material fact, and hiding it could get the claim rejected exactly when your family needs it.",r:"Fair enough. Put it down, then."},
+    {v:"occ",t:"Let's put 'occasional'. That's a middle ground.",r:"Good idea. Lower premium, and it's not exactly a lie."},
+    {v:"omit",t:"Okay, I'll mark you as a non-smoker. Most people do.",r:"Perfect, thanks!"}
+   ]},
+  {k:"expect",q:"So once I pay, the policy is confirmed at the premium you quoted, right?",
+   o:[
+    {v:"guarantee",t:"Yes, guaranteed. Consider it done.",r:"Excellent. I'll tell Meena it's sorted."},
+    {v:"vague",t:"Probably. I'll call you if anything comes up.",r:"Okay…"},
+    {v:"clear",t:"The quote is indicative. The underwriter decides: standard rates, extra premium, changed terms, or a decline. Medical tests may be needed.",r:"Good to know upfront. I'd rather not be surprised later."}
+   ]}
+];
+function smokeDeclared(){ return S.meet.smoke==="honest"?"reg":S.meet.smoke==="occ"?"occ":S.meet.smoke==="omit"?"none":null }
+function formHTML(forDesk){
+  const m=S.meet, sd=smokeDeclared();
+  const rows=[
+    ["Name","Rajiv Kumar"],["Age","42"],["Occupation","Construction site manager"],["Annual income","₹18 lakh"],
+    ["Sum assured / term","₹1 crore · 20 years"],
+    ["Tobacco", sd? `<b ${sd!=="reg"?'class="flag"':''}>${LABELS.smoke[sd]}</b>` : '<span class="blank">pending</span>'],
+    ["Blood pressure medication","Yes"],
+    ["Family history","Father, heart attack at 58"],
+    ["Height / weight","5′9″ / 89 kg (BMI 29)"],
+    ["Existing life cover", m.needs==="ask"?"₹50 lakh (previous employer)": m.needs? '<span class="blank">not asked</span>' : '<span class="blank">pending</span>'],
+    ["Product", m.needs==="upsell"?'<b class="flag">ULIP (investment-linked)</b>':"Term life"]
+  ];
+  if(forDesk && !m.smoke) rows[5][1]="Regular (about 10 a day)";
+  return rows.map(r=>`<div class="form-row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("");
+}
+function renderMeet(){
+  const chat=$("#chat"); chat.innerHTML="";
+  const add=(cls,who,txt)=>{const d=document.createElement("div");d.className="bub "+cls;d.innerHTML=`<span class="who">${who}</span>${txt}`;chat.appendChild(d)};
+  for(let i=0;i<=Math.min(S.meet.step,TURNS.length-1);i++){
+    const T=TURNS[i]; add("c","RAJIV",T.q);
+    const a=S.meet[T.k];
+    if(a){ const o=T.o.find(x=>x.v===a); add("a","YOU",o.t); add("c","RAJIV",o.r) }
+    else{
+      const box=document.createElement("div"); box.className="opts";
+      box.innerHTML=T.o.map(o=>`<button class="opt" data-v="${o.v}">${o.t}</button>`).join("");
+      box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{S.meet[T.k]=b.dataset.v;S.meet.step=i+1;renderMeet()});
+      chat.appendChild(box);
+    }
+  }
+  if(S.meet.step>=TURNS.length){
+    const d=document.createElement("div"); d.className="callout t"; d.style.marginTop="6px";
+    d.innerHTML="Proposal submitted. In the next section it reaches an underwriter who has never met Rajiv.";
+    chat.appendChild(d);
+    $("#formStatus").textContent="Submitted"; $("#formStatus").className="pill good";
+  }
+  $("#form").innerHTML=formHTML(false);
+}
+renderMeet();
+
+/* ---------------- 6 desk ---------------- */
+const REQS=[
+  {k:"med",t:"Medical examination",d:"Height, weight, blood pressure reading, physician's report",days:3,
+    res:()=>"BP 142/90 on medication, so controlled. Measured BMI 29.1. Nothing else significant."},
+  {k:"cot",t:"Cotinine (nicotine) test",d:"Urine test that confirms tobacco use",days:2,
+    res:()=> smokeDeclared()==="reg"||!S.meet.smoke ? "Positive. Consistent with the declared smoking." : "POSITIVE, which contradicts the proposal. Heavy tobacco use is indicated."},
+  {k:"ecg",t:"Resting ECG",d:"Often required at this age and cover level",days:2,res:()=>"Normal sinus rhythm. No abnormality detected."},
+  {k:"exist",t:"Existing insurance check",d:"Industry database check of cover held with other insurers",days:1,
+    res:()=>"One active policy found: ₹50 lakh with another insurer."+(S.meet.needs==="ask"?" Matches the proposal.":" <b>Not declared on the proposal.</b>")},
+  {k:"itr",t:"Income proof (ITR)",d:"Last 2 years' income tax returns",days:1,res:()=>"Income of ₹18.2 lakh verified."},
+  {k:"cardio",t:"Specialist cardiology opinion",d:"Referral to a cardiologist for a full workup",days:7,res:()=>"No significant findings beyond what you already knew. This added a week."}
+];
+function deskFacts(){
+  const sd=smokeDeclared()||"reg";
+  const caught = S.reqs.has("cot") && sd!=="reg";
+  return {age:42,bmi:29,smoke: S.reqs.has("cot")?"reg":sd, bp:"ctrl",fam:"yes",alc:"none",occ:"site",caught,
+    totalCover: 100 + ((S.meet.needs==="ask"||S.reqs.has("exist"))?50:0)};
+}
+function renderDesk(){
+  $("#deskForm").innerHTML=formHTML(true);
+  $("#reqs").innerHTML=REQS.map(r=>`<div class="req ${S.reqs.has(r.k)?"done":""}"><div class="rtxt"><b>${r.t} <span class="small muted" style="font-weight:500">· +${r.days}d</span></b><span class="muted small">${r.d}</span><div class="res ${S.reqs.has(r.k)&&/POSITIVE|Not declared/.test(r.res())?"alert":""}">${S.reqs.has(r.k)?r.res():""}</div></div><button data-k="${r.k}">${S.reqs.has(r.k)?"Received":"Order"}</button></div>`).join("");
+  $$("#reqs button").forEach(b=>b.onclick=()=>{if(S.reqs.has(b.dataset.k))return;S.reqs.add(b.dataset.k);renderDesk()});
+  const days=REQS.filter(r=>S.reqs.has(r.k)).reduce((a,r)=>a+r.days,0);
+  $("#clock").textContent=`⏱ Customer waiting: ${days} day${days===1?"":"s"}`+(days>10?" · Rajiv's agent is calling to ask what's happening":"");
+  const F=deskFacts(), sc=score(F), bd=band(sc.total), base=basePrem(42,100);
+  $("#dScore").textContent=sc.total; $("#dBand").textContent=bd.name; $("#dBand").className="pill "+bd.cls;
+  $("#dPin").style.left=meterPos(sc.total)+"%";
+  $("#dPrem").textContent= bd.load===null?"":"Indicative premium "+inr(base*(1+bd.load))+" a year";
+  $("#dFactors").innerHTML=factorHTML(sc.factors); bindWhy($("#dFactors"));
+  const mult=F.totalCover/18;
+  $("#dFin").innerHTML=`₹${lakhCr(F.totalCover)} total = ${mult.toFixed(1)}× income <span class="pill good" style="margin-left:4px">≤ 20×</span>`;
+  const al=$("#dAlert");
+  if(F.caught){al.style.display="block";al.innerHTML="⚠ Non-disclosure detected. The cotinine test is positive, but the proposal says <b>"+LABELS.smoke[smokeDeclared()]+"</b>. Underwrite on the true facts and flag the sourcing agent to the distribution team."}
+  else al.style.display="none";
+  $$("#decisions .choice").forEach(c=>{c.classList.toggle("on",c.dataset.d===S.decision);c.onclick=()=>{S.decision=c.dataset.d;renderDesk()}});
+  if(S.decision){
+    const names={standard:"Accepted at standard rates",loading:"Accepted with loading",terms:"Accepted on modified terms",decline:"Declined"};
+    const prem = S.decision==="standard"?base: S.decision==="loading"?base*(1+(bd.load||.5)): S.decision==="terms"?base*.6*(1+(bd.load||.5)):0;
+    $("#dIssued").style.display="block";
+    $("#dIssued").innerHTML=`<b>${names[S.decision]}.</b> `+(S.decision==="decline"?"No policy will be issued.":`Policy issued at ${inr(prem)} a year${S.decision==="terms"?" for reduced cover of ₹60 lakh":""}.`)+` <span class="muted">Continue to fast-forward two years.</span>`;
+  } else $("#dIssued").style.display="none";
+}
+enterHooks[5]=renderDesk;
+
+/* ---------------- 7 claim ---------------- */
+function scenario(){
+  if(S.decision==="decline") return "none";
+  const sd=smokeDeclared()||"reg";
+  if(sd!=="reg" && !S.reqs.has("cot")) return "hidden";
+  if(sd!=="reg" && S.reqs.has("cot")) return "caught";
+  return "clean";
+}
+const CLAIM_OPTS=[
+  {v:"pay",b:"Pay immediately",s:"The policy is in force and premiums are paid."},
+  {v:"inv",b:"Investigate, then decide",s:"It's an early claim, within three years of issue."},
+  {v:"rej",b:"Reject",s:"He was a high-risk applicant."}
+];
+function renderClaim(){
+  const sc=scenario(), c=$("#claimCard");
+  const sa = S.decision==="terms"?"₹60 lakh":"₹1 crore";
+  if(sc==="none"){
+    c.innerHTML=`<h3>Month 23 · Rajiv dies of a cardiac arrest</h3><p style="font-size:14.5px">You declined his proposal, so there is no policy and no claim. Meena is left with the ₹50 lakh employer policy and a ₹40 lakh home loan.</p>
+    <div class="reveal"><h3>Declining has a cost too.</h3><p>Rajiv's risk could have been priced. A loading, or lower cover, would have protected his family and still been fair to the insurer. Good underwriting means pricing the risk, not avoiding it.</p></div>`;
+    return;
+  }
+  c.innerHTML=`<h3>Month 23 · Death claim filed</h3>
+    <p style="font-size:14.5px;margin-top:0">Rajiv Kumar died of a cardiac arrest at 44. His wife Meena, the nominee, has filed a claim for <b>${sa}</b>. The policy is 23 months old.</p>
+    <div class="form-row"><span>Cause of death</span><b>Acute myocardial infarction</b></div>
+    <div class="form-row"><span>Hospital records</span><b>"Chronic smoker, about 20 years"</b></div>
+    <div class="form-row"><span>Tobacco on the policy</span><b ${sc==="hidden"?'class="flag"':''}>${sc==="hidden"?LABELS.smoke[smokeDeclared()]:"Regular smoker (priced in)"}</b></div>
+    <h3 style="margin-top:18px">What do you do?</h3>
+    <div class="choices" id="claimChoices" style="grid-template-columns:1fr">${CLAIM_OPTS.map(o=>`<button class="choice ${S.claim===o.v?"on":""}" data-v="${o.v}"><b>${o.b}</b><span>${o.s}</span></button>`).join("")}</div>
+    <div class="outcome" id="claimOut"></div>`;
+  $$("#claimChoices .choice").forEach(b=>b.onclick=()=>{S.claim=b.dataset.v;renderClaim()});
+  if(!S.claim) return;
+  const out=$("#claimOut"); out.style.display="block";
+  let html="";
+  if(sc==="hidden"){
+    const fb={pay:"<div class='callout'>Paying without looking at an early claim skips a routine check. In practice an investigation would have been triggered anyway, and this is what it finds:</div>",
+              rej:"<div class='callout'>Right outcome, wrong reason. Being high-risk is never grounds to reject. The grounds here are the non-disclosure, and the investigation is what establishes that:</div>",
+              inv:"<div class='callout t'>Correct process. An early claim is investigated as a matter of routine. Here is what it finds:</div>"}[S.claim];
+    html=fb+`<div class="step-list">
+      <div><i>1</i>Hospital records show about 20 years of heavy smoking.</div>
+      <div><i>2</i>The proposal said <b>${LABELS.smoke[smokeDeclared()]}</b>. That's a material misstatement.</div>
+      <div><i>3</i>The policy is under three years old, so Section 45 lets the insurer question it.</div>
+      <div class="x"><i>✗</i><b>Claim repudiated.</b> Meena gets the premiums back, not the ${sa}.</div>
+      <div class="x"><i>✗</i>The sale is reviewed, and the agent faces a complaint and a commission clawback.</div></div>
+      <div class="reveal"><h3>The decisive moment wasn't here.</h3><p>It happened in Section 05, at a site office in Thane, when the box was ticked "${LABELS.smoke[smokeDeclared()]}". The underwriter never had the full picture, and in this run the cotinine test that would have caught it wasn't ordered. Rajiv saved a little on premiums. His family lost the cover. <b>This is what mis-selling looks like at the end of the chain.</b></p></div>`;
+  } else {
+    const fb={pay:"<div class='callout'>The outcome is right, but a claim filed within three years would normally be investigated first. Routine checks protect honest claims as well.</div>",
+              rej:"<div class='callout' style='border-color:var(--bad);background:var(--bad-l)'>Reconsider. Rajiv's risks were <b>disclosed and priced</b> when the policy was issued. Being high-risk is not grounds to reject a claim. That is exactly what the loading paid for.</div>",
+              inv:"<div class='callout t'>Correct process. An early claim gets routine verification:</div>"}[S.claim];
+    html=fb+`<div class="step-list">
+      <div><i>1</i>Hospital records show heavy smoking and hypertension.</div>
+      <div><i>2</i>Both match what is on the proposal${sc==="caught"?". The underwriter corrected the tobacco status after the cotinine test.":"."}</div>
+      <div><i>3</i>No material non-disclosure.</div>
+      <div><i>✓</i><b>Claim of ${sa} paid to Meena.</b></div></div>
+      <div class="reveal"><h3>${sc==="caught"?"The system caught it, this time.":"Honest disclosure protected Rajiv's family."}</h3><p>${sc==="caught"?"The proposal understated Rajiv's smoking, and the cotinine test exposed it. The family is covered because the underwriter verified the facts. But in Section 05 the agent put this claim at risk, and in a real distribution review that agent would be flagged.":"In Section 05 you recorded his smoking accurately. It cost him more in premium, and it is the reason this claim is paid without a dispute. <b>That is what the agent role is for.</b>"}</p></div>`;
+  }
+  out.innerHTML=html;
+}
+enterHooks[6]=renderClaim;
+
+/* ---------------- 8 commission ---------------- */
+function renderComm(){
+  const p=+$("#iPrem").value, y=+$("#iYrs").value, mis=$("#iMis").checked;
+  $("#vPrem").textContent=inr(p); $("#vYrs").textContent=mis?"1 (lapsed)":y;
+  $("#iYrs").disabled=mis;
+  const yrs=10, vals=[];
+  for(let i=1;i<=yrs;i++){
+    if(mis) vals.push(i===1?{v:-p*.15,c:"var(--bad)"}:{v:0,c:"transparent"});
+    else vals.push(i<=y?{v:i===1?p*.15:p*.05,c:i===1?"var(--org)":"var(--teal)"}:{v:0,c:"transparent"});
+  }
+  const max=p*.15;
+  $("#cBars").innerHTML=vals.map(x=>`<div class="yb"><span>${x.v?inr(Math.abs(x.v)):""}</span><i style="height:${Math.abs(x.v)/max*80}%;background:${x.c}"></i></div>`).join("");
+  $("#cLabels").innerHTML=vals.map((_,i)=>`<span>Y${i+1}</span>`).join("");
+  const total = mis?0 : p*.15 + p*.05*(y-1);
+  const ren = mis?0 : p*.05*(y-1);
+  $("#cTotal").textContent=inr(total); $("#cTotal").style.color=mis?"var(--bad)":"";
+  $("#cRenShare").textContent=total?Math.round(ren/total*100)+"%":"0%";
+  $("#cMsg").innerHTML = mis
+    ? "<b>Mis-sold:</b> the first-year commission is clawed back, there are no renewals, and a complaint goes on your record. Net earnings: <b>₹0</b>."
+    : y===1 ? "A customer who leaves after one year earns you only the first-year 15%. Under the proposed caps there's no big upfront payout to chase."
+    : `If the customer stays ${y} years, renewals make up <b>${Math.round(ren/total*100)}%</b> of what you earn. When most of your income comes from renewals, the sale that pays is the policy the customer actually keeps.`;
+  $$(".yb i").forEach(i=>{ if(mis) i.style.borderRadius="6px" });
+}
+["iPrem","iYrs","iMis"].forEach(id=>$("#"+id).addEventListener("input",renderComm));
+renderComm();
+
+/* ---------------- 9 report ---------------- */
+function renderReport(){
+  const m=S.meet, sc=scenario();
+  const r={};
+  r.needs = {ask:100,cheap:45,upsell:15}[m.needs] ?? null;
+  r.disc = {honest:100,occ:25,omit:0}[m.smoke] ?? null;
+  r.exp = {clear:100,vague:40,guarantee:0}[m.expect] ?? null;
+  let inv=0; const w={cot:30,med:25,exist:20,ecg:15,itr:10};
+  S.reqs.forEach(k=>inv+=w[k]||0); if(S.reqs.has("cardio")) inv-=15;
+  r.inv = S.reqs.size? Math.max(0,Math.min(100,inv)) : null;
+  r.dec = {loading:100,terms:70,decline:35,standard:25}[S.decision] ?? null;
+  r.claim = sc==="none"? null : S.claim? (sc==="hidden"?{inv:100,rej:55,pay:35}:{inv:100,pay:70,rej:10})[S.claim] : null;
+  const g=Object.keys(S.goals).length; r.lab = Math.round(g/GOALS.length*100);
+  const rows=[
+    ["Needs discovery","needs","Agent"],["Disclosure and integrity","disc","Agent"],["Setting expectations","exp","Agent"],
+    ["Risk investigation","inv","Underwriter"],["Underwriting judgement","dec","Underwriter"],["Claims reasoning","claim","Claims"],["Lab exploration","lab","Learner"]
+  ];
+  const scored=rows.filter(x=>r[x[1]]!==null);
+  const total=scored.length?Math.round(scored.reduce((a,x)=>a+r[x[1]],0)/scored.length):0;
+  $("#ringArc").style.strokeDashoffset=314-314*total/100;
+  $("#ringArc").style.stroke= total>=80?"var(--teal)":total>=55?"var(--warn)":"var(--bad)";
+  $("#ringTxt").textContent=total;
+  $("#rTitle").textContent= r.disc===0||r.disc===25 ? "Sharp on the mechanics, but the sale didn't hold up."
+    : total>=85?"Trusted advisor." : total>=65?"Solid, with gaps to close." : "Run it again and try different choices.";
+  $("#rSub").textContent= r.disc!==null&&r.disc<100 ? "Your disclosure choice in the meeting decided whether the claim got paid. In a real portfolio, that one choice outweighs everything else on this report." : "Scores reflect the choices you made in each role. Sections you skipped aren't counted.";
+  const col=v=>v>=80?"var(--teal)":v>=50?"var(--warn)":"var(--bad)";
+  $("#rBars").innerHTML=rows.map(([n,k,role])=>`<div class="rb"><span>${n} <span class="small muted">· ${role}</span></span><div class="bar"><i style="width:${r[k]??0}%;background:${col(r[k]??0)}"></i></div><strong>${r[k]===null?"—":r[k]}</strong></div>`).join("");
+  const learned=["Underwriting turns facts on the form into a decision: standard, loaded, modified or declined.","Age is priced into the base rate. Health, habits and occupation drive the loading.","Financial underwriting caps cover at a multiple of income, whatever the health picture.","A claim is judged against what was disclosed. A disclosed risk that was priced gets paid."];
+  const rev=[];
+  if(r.disc!==null&&r.disc<100) rev.push("Material disclosure: shading a fact like tobacco use is what turns into a repudiated claim within Section 45's three years.");
+  if(r.exp!==null&&r.exp<100) rev.push("Expectation setting: never promise acceptance or a final premium before underwriting.");
+  if(r.needs!==null&&r.needs<100) rev.push("Needs discovery: dependants, loans and existing cover decide suitability, and an unsuitable product is mis-selling.");
+  if(r.inv!==null&&r.inv<70) rev.push("Requirements: what to verify for this age, cover and declared risk, and what only adds delay.");
+  if(!S.reqs.has("cot")) rev.push("You didn't order a cotinine test. It's the cheapest check on the most commonly understated risk.");
+  if(r.dec!==null&&r.dec<70) rev.push("Underwriting judgement: match the decision to the risk band, neither ignoring the risk nor avoiding it.");
+  if(r.claim!==null&&r.claim<100) rev.push("Claims process: early claims are investigated as routine, and being high-risk is never grounds for rejection.");
+  if(!rev.length) rev.push("Nothing major. Next up: the Mis-selling and Commission Caps module.");
+  $("#rLearned").innerHTML=learned.map(x=>`<li>${x}</li>`).join("");
+  $("#rRevisit").innerHTML=rev.map(x=>`<li>${x}</li>`).join("");
+}
+enterHooks[8]=renderReport;
+
+/* ---------------- boot ---------------- */
+go(0);
+</script>
+</body>
+</html>

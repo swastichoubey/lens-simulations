@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKILLR LENS — Who Gets the Loan?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#0f766e; --teal-d:#0a4f4a; --teal-l:#e3f1ef; --teal-m:#9fd1ca;
+  --org:#c2501a; --org-l:#fbeadf;
+  --ink:#142321; --muted:#5f6b69; --line:#e2e6e3; --bg:#f6f5f1; --card:#fff;
+  --good:#2f7d57; --good-l:#e4f3ea; --warn:#b7791f; --warn-l:#fbf1dc; --bad:#b23b3b; --bad-l:#f8e3e3;
+  --r:14px; --sh:0 6px 24px rgba(20,35,33,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{margin:0;line-height:1.2}
+.display{font-family:Fraunces,Georgia,serif;font-weight:700;letter-spacing:-.01em}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;height:62px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 22px}
+.brand{font-weight:800;letter-spacing:.1em;color:var(--teal-d);font-size:17px;white-space:nowrap}
+.brand b{color:var(--org)}
+.brand small{font-weight:500;letter-spacing:.04em;color:var(--muted);margin-left:8px;font-size:13px}
+.modtitle{font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-spacer{flex:1}
+.pbar{width:180px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--org));width:0;transition:width .4s}
+.ghost{background:none;border:1px solid var(--line);border-radius:9px;padding:7px 12px;font-size:13px;font-weight:600}
+.ghost:hover{border-color:var(--teal);color:var(--teal)}
+
+/* layout */
+.layout{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 62px)}
+.rail{border-right:1px solid var(--line);background:#fbfbf9;padding:22px 14px;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto}
+.rail h4{margin:0 8px 12px;font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.rail button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 8px;margin-bottom:2px}
+.rail button:hover{background:#f0f2ef}
+.rail button.on{background:var(--teal-l)}
+.rail .n{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--muted);background:#fff}
+.rail button.done .n{background:var(--teal);border-color:var(--teal);color:#fff}
+.rail button.on .n{border-color:var(--teal);color:var(--teal)}
+.rail .lbl{font-size:13.5px;font-weight:600;line-height:1.2}
+.rail .lbl small{display:block;font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.stage{padding:34px 40px 120px;max-width:1180px;width:100%;margin:0 auto}
+.sec{display:none;animation:fade .35s ease}
+.sec.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--org);text-transform:uppercase;margin-bottom:10px}
+.sec>h1{font-size:36px;margin-bottom:10px}
+.lede{color:var(--muted);font-size:17px;max-width:760px;margin:0 0 26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:22px}
+.card h3{font-size:17px;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g-wide{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+.note{font-size:12px;color:var(--muted);margin-top:18px;line-height:1.45}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--teal-l);color:var(--teal-d)}
+.pill.o{background:var(--org-l);color:var(--org)}
+.pill.bad{background:var(--bad-l);color:var(--bad)}
+.pill.good{background:var(--good-l);color:var(--good)}
+.pill.warn{background:var(--warn-l);color:var(--warn)}
+
+/* bottom nav */
+.bnav{position:fixed;bottom:0;left:250px;right:0;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:12px 40px;z-index:15}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:700;font-size:14px}
+.btn.p{background:var(--teal);color:#fff}.btn.p:hover{background:var(--teal-d)}
+.btn.s{background:#eceee9}.btn.s:hover{background:#e2e5df}
+.btn.o{background:var(--org);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.hint{font-size:13px;color:var(--muted)}
+
+/* 1 why now */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+.stat .v{font-family:Fraunces,serif;font-size:44px;font-weight:700;color:var(--teal-d);line-height:1}
+.stat .v.o{color:var(--org)}
+.stat p{margin:8px 0 0;font-size:13.5px;color:var(--muted)}
+.compare{display:flex;gap:6px;align-items:flex-end;height:54px;margin-top:10px}
+.compare div{flex:1;border-radius:6px 6px 0 0;position:relative;font-size:11px;font-weight:700;color:#fff;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px}
+.props{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.prop{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;transition:.2s;min-height:110px}
+.prop:hover,.prop.open{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-l)}
+.prop b{display:block;font-size:13.5px;margin:6px 0 4px}
+.prop .ix{font-size:11px;font-weight:800;color:var(--org)}
+.prop .more{font-size:12.5px;color:var(--muted);display:none}
+.prop.open .more{display:block}
+.callout{border-left:4px solid var(--org);background:var(--org-l);padding:14px 16px;border-radius:0 12px 12px 0;font-size:14.5px}
+.callout.t{border-color:var(--teal);background:var(--teal-l)}
+
+/* 2 video */
+.video{position:relative;padding-top:56.25%;border-radius:var(--r);overflow:hidden;background:#0d1b1a}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vurl{display:flex;gap:8px;margin-top:12px}
+.vurl input{flex:1;border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:#fff}
+.watch-list{list-style:none;padding:0;margin:0}
+.watch-list li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.watch-list li:last-child{border:0}
+.watch-list input{accent-color:var(--teal);width:18px;height:18px;flex:none;margin-top:2px}
+
+/* 3 chain */
+.chain{display:flex;align-items:stretch;gap:0;margin-bottom:18px;overflow-x:auto;padding:6px 2px 10px}
+.node{flex:1;min-width:120px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px 12px;text-align:center;transition:.2s;position:relative}
+.node:hover{border-color:var(--teal-m)}
+.node.on{border-color:var(--teal);background:var(--teal-l)}
+.node.agent{border-color:var(--org)}
+.node.agent.on{background:var(--org-l)}
+.node .ic{font-size:26px}
+.node b{display:block;font-size:14px;margin-top:4px}
+.node small{color:var(--muted);font-size:11.5px}
+.arrow{flex:none;width:26px;display:grid;place-items:center;color:var(--teal-m);font-size:20px}
+.agent-flag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--org);color:#fff;font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.verbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.verb{background:var(--org);color:#fff;border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:800;letter-spacing:.06em}
+.sorter{display:grid;gap:8px}
+.sitem{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff}
+.sitem span{flex:1;font-size:14px}
+.sitem button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600}
+.sitem.right{border-color:var(--good);background:var(--good-l)}
+.sitem.wrong{border-color:var(--bad);background:var(--bad-l)}
+.sitem .why{flex-basis:100%;font-size:12.5px;color:var(--muted);display:none}
+.sitem.right .why,.sitem.wrong .why{display:block}
+.sitem{flex-wrap:wrap}
+
+/* lab */
+.ctrl{margin-bottom:15px}
+.ctrl label{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-bottom:6px}
+.ctrl label span{color:var(--teal)}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{flex:1;border:0;background:none;padding:8px 6px;font-size:13px;font-weight:600;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--teal);color:#fff}
+select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff}
+.meter{position:relative;height:14px;border-radius:10px;background:linear-gradient(90deg,#3c9a6c 0 20%,#9bbf4f 20% 40%,#e0a43a 40% 60%,#d9773a 60% 75%,#b23b3b 75%);margin:14px 0 6px}
+.meter .pin{position:absolute;top:-6px;width:4px;height:26px;background:var(--ink);border-radius:3px;transition:left .35s;transform:translateX(-2px)}
+.mlabels{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.04em}
+.bigrow{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.bignum{font-family:Fraunces,serif;font-size:46px;font-weight:700;line-height:1;color:var(--teal-d)}
+.factor{border-bottom:1px solid var(--line);padding:8px 0}
+.factor:last-child{border:0}
+.frow{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.frow .fname{width:118px;font-weight:600}
+.fbar{flex:1;height:8px;background:#eef0ed;border-radius:8px;overflow:hidden}
+.fbar i{display:block;height:100%;background:var(--org);border-radius:8px;transition:width .35s}
+.frow .pts{width:36px;text-align:right;font-weight:800}
+.whyb{border:0;background:var(--teal-l);color:var(--teal-d);border-radius:6px;font-size:11px;font-weight:800;padding:3px 7px}
+.whyt{display:none;font-size:12.5px;color:var(--muted);margin:7px 0 2px;padding:8px 10px;background:#f7f8f6;border-radius:8px}
+.factor.open .whyt{display:block}
+.wf{display:grid;gap:8px;margin-top:6px}
+.wfrow{display:grid;grid-template-columns:140px 1fr 92px;gap:10px;align-items:center;font-size:13px}
+.wfbar{height:22px;background:#eef0ed;border-radius:6px;position:relative;overflow:hidden}
+.wfbar i{position:absolute;top:0;bottom:0;border-radius:6px;transition:.35s}
+.wfrow strong{text-align:right}
+.reco{margin-top:14px;padding:14px;border-radius:12px;background:var(--teal-l);font-size:14px}
+.goals{display:grid;gap:8px}
+.goal{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;padding:9px 11px;border-radius:10px;border:1px dashed var(--line)}
+.goal .ck{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;color:#fff;margin-top:1px}
+.goal.done{border-style:solid;border-color:var(--good);background:var(--good-l)}
+.goal.done .ck{background:var(--good);border-color:var(--good)}
+.goal small{display:block;color:var(--good);font-weight:600}
+
+/* meeting */
+.chat{display:flex;flex-direction:column;gap:12px;min-height:360px}
+.bub{max-width:82%;padding:12px 15px;border-radius:16px;font-size:14.5px;animation:fade .3s}
+.bub.c{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.bub.a{background:var(--teal);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.bub .who{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;opacity:.7;margin-bottom:3px}
+.opts{display:grid;gap:8px;margin-top:6px}
+.opt{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:14px}
+.opt:hover{border-color:var(--teal)}
+.persona{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.avatar{width:54px;height:54px;border-radius:50%;background:var(--org-l);display:grid;place-items:center;font-size:26px;flex:none}
+.form-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.form-row:last-child{border:0}
+.form-row span:first-child{color:var(--muted)}
+.form-row b.flag{color:var(--bad)}
+.blank{color:#aab;font-style:italic;font-weight:500}
+
+/* desk */
+.req{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.req:last-child{border:0}
+.req .rtxt{flex:1;font-size:13.5px}
+.req .rtxt b{display:block;font-size:14px}
+.req .res{display:none;margin-top:6px;font-size:13px;padding:8px 10px;border-radius:8px;background:#f5f7f4}
+.req.done .res{display:block}
+.req .res.alert{background:var(--bad-l);color:var(--bad);font-weight:600}
+.req button{flex:none;border:1px solid var(--teal);color:var(--teal);background:#fff;border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:700}
+.req.done button{border-color:var(--line);color:var(--muted);cursor:default}
+.clock{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:8px 12px;border-radius:10px;background:var(--warn-l);color:var(--warn);margin-bottom:10px}
+.alertbox{padding:12px 14px;border-radius:12px;background:var(--bad-l);color:var(--bad);font-size:13.5px;font-weight:600;margin-bottom:12px;display:none}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:13px}
+.choice b{display:block;font-size:14px;margin-bottom:3px}
+.choice span{font-size:12.5px;color:var(--muted)}
+.choice:hover{border-color:var(--teal-m)}
+.choice.on{border-color:var(--teal);background:var(--teal-l)}
+
+/* claim */
+.timeline{display:flex;gap:0;margin:8px 0 22px}
+.tl{flex:1;text-align:center;position:relative;font-size:12px;color:var(--muted);font-weight:600}
+.tl::before{content:"";display:block;height:4px;background:var(--line);margin-bottom:10px}
+.tl.on::before{background:var(--teal)}
+.tl.hot::before{background:var(--org)}
+.tl b{display:block;color:var(--ink);font-size:13px}
+.outcome{display:none;margin-top:16px}
+.step-list{display:grid;gap:8px;margin-top:10px}
+.step-list div{display:flex;gap:10px;font-size:14px;align-items:flex-start}
+.step-list i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;background:var(--teal)}
+.step-list .x i{background:var(--bad)}
+.reveal{margin-top:18px;padding:20px;border-radius:var(--r);background:var(--ink);color:#fff}
+.reveal h3{color:#fff;font-family:Fraunces,serif;font-size:22px;margin-bottom:8px}
+.reveal p{margin:0;color:#cfdad8}
+
+/* commission */
+.yrbars{display:flex;align-items:flex-end;gap:6px;height:150px;margin:16px 0 6px;border-bottom:1px solid var(--line)}
+.yb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.yb i{display:block;width:100%;border-radius:6px 6px 0 0;transition:height .35s}
+.yb span{font-size:10.5px;color:var(--muted);font-weight:700}
+.ylabels{display:flex;gap:6px}.ylabels span{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.switch{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;margin-top:12px;cursor:pointer}
+.switch input{width:18px;height:18px;accent-color:var(--bad)}
+
+/* report */
+.rhead{display:flex;gap:26px;align-items:center}
+.ring{width:150px;height:150px;flex:none}
+.rbars{display:grid;gap:11px}
+.rb{display:grid;grid-template-columns:250px 1fr 40px;gap:12px;align-items:center;font-size:13.5px}
+.rb .bar{height:9px;background:#eef0ed;border-radius:9px;overflow:hidden}
+.rb .bar i{display:block;height:100%;border-radius:9px;transition:width .6s}
+.learn li{margin-bottom:6px;font-size:14px}
+
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .rail{display:none}
+  .bnav{left:0;padding:12px 16px}
+  .stage{padding:24px 16px 110px}
+  .g2,.g3,.g-wide,.stats,.choices{grid-template-columns:1fr}
+  .props{grid-template-columns:1fr 1fr}
+  .pbar,.modtitle{display:none}
+  .rhead{flex-direction:column;align-items:flex-start}
+  .rb{grid-template-columns:130px 1fr 36px}
+  .sec>h1{font-size:28px}
+}
+.vurl,#vnote{display:none!important}
+@media(max-width:560px){.bk-l{display:none}.brand small{display:none}.top{gap:10px;padding:0 14px}}
+
+.vempty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#cfdad8;padding:30px}
+.vempty b{display:block;color:#fff;font-size:18px;margin-bottom:6px}
+.bignum.o{color:var(--org)}
+.terms{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.term{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;text-align:left;transition:.2s;min-height:120px}
+.term:hover,.term.open{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-l)}
+.term .ix{font-size:11px;font-weight:800;color:var(--org)}
+.term b{display:block;font-size:15.5px;margin:5px 0 4px}
+.term .hook{font-size:13.5px;color:var(--muted)}
+.term .more{display:none;font-size:13px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.term.open .more{display:block}
+.budget{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:8px 12px;border-radius:10px;background:var(--warn-l);color:var(--warn);margin-bottom:12px}
+.optsm{display:grid;gap:8px;margin-top:10px}
+.optsm .opt{padding:10px 13px;font-size:13.5px}
+.optsm .opt:disabled{opacity:.4;cursor:not-allowed}
+.mapitem{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.8px}
+.mapitem:last-child{border:0}
+.mapitem i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;background:var(--good);margin-top:1px}
+.mapitem.miss i{background:var(--warn)}
+.mapitem b{display:block}
+.ev{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.ev .q{font-size:15px;font-weight:600;margin-bottom:4px}
+.ev .q small{display:block;font-weight:700;color:var(--org);font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.ev .lab{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin:10px 0 6px}
+.tr{display:grid;gap:8px}
+.tr button{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:14px}
+.tr button:hover{border-color:var(--teal)}
+.tr button.right{border-color:var(--good);background:var(--good-l)}
+.tr button.wrong{border-color:var(--bad);background:var(--bad-l)}
+.tr button .tag{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;margin-top:5px;text-transform:uppercase}
+.tr button.right .tag{color:var(--good)}.tr button.wrong .tag{color:var(--bad)}
+.ev .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:#f5f7f4;font-size:13.5px}
+.ev.done .fb{display:block}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.mt .lbl{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:5px}
+.mt .tb{height:12px;border-radius:8px;background:#eef0ed;overflow:hidden}
+.mt .tb i{display:block;height:100%;border-radius:8px;transition:width .5s}
+.hist{display:grid;gap:8px;margin:6px 0 4px}
+.hrow{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center;font-size:12.5px}
+.hrow .bars{display:grid;gap:3px}
+.hrow .bars i{display:block;height:8px;border-radius:5px}
+.outs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.out{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
+.out .big{font-family:Fraunces,serif;font-size:26px;font-weight:700;margin:2px 0 6px}
+.out .big.g{color:var(--good)}.out .big.b{color:var(--bad)}.out .big.w{color:var(--warn)}
+.out p{margin:0;font-size:13.5px;color:var(--muted)}
+@media(max-width:980px){.terms,.outs,.meters{grid-template-columns:1fr}.hrow{grid-template-columns:90px 1fr}}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;text-align:left}
+.tabs button small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.tabs button.on{border-color:var(--teal);background:var(--teal-l)}
+.tabs button.done::after{content:" ✓";color:var(--good)}
+.chks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 16px}
+.chk{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font-size:13.5px}
+.chk b{display:block;font-size:13.5px}
+.chk .fd{display:none;margin-top:6px;font-size:13px;color:var(--ink)}
+.chk.seen{cursor:default}.chk.seen .fd{display:block}
+.chk.seen.ok{border-color:var(--good);background:var(--good-l)}
+.chk.seen.issue{border-color:var(--bad);background:var(--bad-l)}
+.chk .tg{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-left:6px}
+.chk.ok .tg{color:var(--good)}.chk.issue .tg{color:var(--bad)}
+.decs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.dec{text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600}
+.dec:hover:not(:disabled){border-color:var(--teal-m)}
+.dec:disabled{opacity:.5;cursor:not-allowed}
+.dec.right{border-color:var(--good);background:var(--good-l);opacity:1}
+.dec.wrong{border-color:var(--bad);background:var(--bad-l);opacity:1}
+.txn{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 4px}
+.txn td,.txn th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.txn th{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.txn td:last-child,.txn th:last-child{text-align:right}
+.txn .cr{color:var(--good);font-weight:700}.txn .dr{color:var(--bad);font-weight:700}
+.mx{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px}
+.mx th,.mx td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.mx th{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.out .big.sm{font-size:21px}
+.aud{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.8px}
+.aud:last-child{border:0}
+.aud i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;margin-top:1px}
+.aud.sev i{background:var(--bad)}.aud.obs i{background:var(--warn)}.aud.ok i{background:var(--good)}
+.aud b{display:block}
+@media(max-width:980px){.chks,.decs{grid-template-columns:1fr}.mx,.txn{font-size:12px}}
+.pipe{display:flex;align-items:stretch;gap:0;margin-bottom:14px;overflow-x:auto;padding:6px 2px 10px}
+.pipe .node{min-width:130px}
+.stagebox{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:6px}
+.stagebox>div{background:#f7f8f6;border-radius:12px;padding:12px 14px;font-size:13.5px}
+.stagebox b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--org);margin-bottom:4px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:10px}
+.cc{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font-size:12.8px;line-height:1.5}
+.cc .h{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+.cc.whole{border-color:var(--good);background:var(--good-l)}
+.cc.part{border-color:var(--warn);background:var(--warn-l)}
+.cc mark{background:#ffe08a;border-radius:3px;padding:0 1px}
+.cc .tg{font-weight:800}.cc.whole .tg{color:var(--good)}.cc.part .tg{color:var(--warn)}
+.rrow{display:grid;grid-template-columns:26px 1fr 90px;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.3px}
+.rrow.out{opacity:.4}
+.rrow .rk{width:24px;height:24px;border-radius:50%;background:#eef0ed;display:grid;place-items:center;font-size:11px;font-weight:800}
+.rrow.rel .rk{background:var(--good);color:#fff}
+.rrow b{display:block;font-size:13.5px}
+.rrow .chips{display:flex;gap:5px;margin:3px 0;flex-wrap:wrap}
+.rrow .sbar{height:8px;background:#eef0ed;border-radius:6px;overflow:hidden;margin-top:6px}
+.rrow .sbar i{display:block;height:100%;background:var(--teal);border-radius:6px}
+.cutline{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--org);text-transform:uppercase;padding:6px 0;border-bottom:2px dashed var(--org-l)}
+.trace{background:#0f1f1e;color:#cfdad8;border-radius:12px;padding:14px;font-size:13px;margin:8px 0 12px}
+.trace .tq{color:#fff;font-weight:700;margin-bottom:8px}
+.trace .tc{padding:6px 0;border-top:1px solid #243635}
+.trace .tc i{font-style:normal;color:#8fd3c9;font-weight:800;margin-right:6px}
+.trace .ta{margin-top:8px;padding:8px 10px;background:#1b3231;border-radius:8px;color:#fff}
+.stg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px}
+.stg button{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 8px;font-size:12.8px;font-weight:700}
+.stg button:hover:not(:disabled){border-color:var(--teal)}
+.stg button.right{border-color:var(--good);background:var(--good-l)}
+.stg button.wrong{border-color:var(--bad);background:var(--bad-l)}
+.dash{display:grid;gap:12px;margin:8px 0}
+.drow{display:grid;grid-template-columns:150px 1fr 90px;gap:12px;align-items:center;font-size:13.5px}
+.drow .bb{display:grid;gap:4px}
+.drow .bb i{display:block;height:10px;border-radius:6px}
+.drow strong{text-align:right;font-size:12.5px}
+@media(max-width:980px){.stagebox{grid-template-columns:1fr}.stg{grid-template-columns:1fr 1fr}.drow{grid-template-columns:100px 1fr 70px}.rrow{grid-template-columns:26px 1fr 60px}}
+
+/* fairness lab */
+.hist{display:flex;align-items:flex-end;gap:2px;height:84px;position:relative;margin:6px 0 2px;border-bottom:1px solid var(--line,#d9dfdc)}
+.hist .hb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.hist .hb i{display:block;width:100%}
+.hist .hb .g{background:var(--teal)}.hist .hb .b{background:var(--org)}
+.hist .hb.no{opacity:.28}
+.hist .thr{position:absolute;top:-4px;bottom:0;width:2px;background:#16231f;z-index:2}
+.hist .thr:after{content:attr(data-v);position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:#16231f;background:#fff;padding:0 3px;border-radius:4px}
+.hlab{font-size:12px;font-weight:700;color:var(--muted);display:flex;justify-content:space-between;margin-top:14px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:4px 0 0}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.legend .lg:before{background:var(--teal)}.legend .lb:before{background:var(--org)}.legend .ld:before{background:#16231f}
+.mt{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.mt th,.mt td{padding:8px 6px;text-align:right;border-bottom:1px solid #e6ebe8}
+.mt th:first-child,.mt td:first-child{text-align:left}
+.mt th{font-size:11px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.mt td.gp{font-weight:800}.mt td.ok{color:var(--good)}.mt td.no{color:var(--bad)}
+.ftog{display:grid;gap:8px}
+.ftog label{display:flex;gap:10px;align-items:flex-start;border:1px solid #dde3e0;border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff}
+.ftog label input{margin-top:4px}
+.ftog label small{display:block;color:var(--muted);font-weight:500}
+.ftog label.on{border-color:var(--teal);background:#eef7f4}
+.mon{display:flex;align-items:flex-end;gap:6px;height:170px;position:relative;margin-top:26px;border-bottom:1px solid #cfd8d4}
+.mon .mb{flex:1;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.mon .mb i{display:block;width:100%;border-radius:4px 4px 0 0;background:#b7c5c0}
+.mon .mb.al i{background:var(--bad)}.mon .mb.drift i{background:var(--org)}
+.mon .mb b{font-size:11px;margin-bottom:2px}
+.mon .mb em{position:absolute;bottom:-20px;font-style:normal;font-size:11px;color:var(--muted)}
+.mon .mb .ck{position:absolute;top:-16px;font-size:12px}
+.mon .tl{position:absolute;left:0;right:0;border-top:2px dashed #16231f;z-index:2}
+.mon .tl span{position:absolute;right:0;top:-18px;font-size:11px;font-weight:700;background:#fff;padding:0 4px}
+@media(max-width:640px){.mt{font-size:12.5px}.hist{height:70px}.mon{gap:3px}}
+
+.mon .mb.fx i{background:var(--teal)}.mon .mb u{position:absolute;bottom:0;left:0;right:0;border:2px dashed #c5cfcb;border-bottom:0;border-radius:4px 4px 0 0}.mon .mb i{position:relative;z-index:1}.mon .mb b{position:relative;z-index:1}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">SKILL<b>R</b><small>LENS</small></div>
+  <a class="ghost backhub" href="../index.html" style="text-decoration:none;white-space:nowrap">&larr;<span class="bk-l"> All simulations</span></a>
+  <div class="modtitle">Who Gets the Loan? · Auditing a lending model for fairness</div>
+  <div class="topbar-spacer"></div>
+  <div class="pbar"><i id="pbar"></i></div>
+  <button class="ghost" id="resetBtn" title="Clear all answers">Reset demo</button>
+</header>
+
+<div class="layout">
+  <nav class="rail" id="rail"><h4>MODULE · 8 SECTIONS</h4></nav>
+  <main class="stage" id="stage">
+
+    <section class="sec" data-t="Fairness, defined" data-k="Explainer">
+      <span class="kicker">01 · Context</span>
+      <h1 class="display">A model can be accurate and still unfair.</h1>
+      <p class="lede">Kestrel Finance has built a model that decides who gets a personal loan. It is right about 73% of the time. Your job as an AI ethics specialist is to ask <i>for whom</i> it is right, and what the bank should do about it. First, three ways people measure fairness. They sound alike. They are not.</p>
+      <div class="card">
+        <h3>Three definitions <span class="muted small" style="font-weight:500">· tap each one</span></h3>
+        <div class="seg" id="defSeg"><button data-v="0">Demographic parity</button><button data-v="1">Equal opportunity</button><button data-v="2">Calibration</button></div>
+        <div class="stagebox" id="defBox" style="margin-top:12px"></div>
+      </div>
+      <div class="callout" style="margin-top:18px"><b>The catch.</b> When groups differ in their historical repayment rates, you cannot satisfy all three at once. Choosing which to prioritise is a judgment about harm, not a calculation. You will see this for yourself in section 3.</div>
+      <p class="note">Kestrel Finance, its data and every figure in this module are fictional and generated for teaching. "Group A" and "Group B" stand in for any protected group, such as gender, caste or religion.</p>
+    </section>
+
+    <section class="sec" data-t="Watch" data-k="Video">
+      <span class="kicker">02 · Watch</span>
+      <h1 class="display">How bias gets into a lending model</h1>
+      <p class="lede">A short walkthrough of where unfairness enters an AI system: the data, the features, the labels and the way it is used. Keep the three questions on the right in mind while you watch.</p>
+      <div class="g-wide">
+        <div>
+          <div class="video" id="videoBox"></div>
+          <div class="vurl"><input id="vurl" placeholder="Paste a YouTube link"><button class="btn s" id="vset">Load</button></div>
+        </div>
+        <div class="card">
+          <h3>Watch for</h3>
+          <ul class="watch-list">
+            <li><input type="checkbox"><span>If the model never sees the protected attribute, how can it still treat groups differently?</span></li>
+            <li><input type="checkbox"><span>Whose outcomes were used as the "truth" the model learned from?</span></li>
+            <li><input type="checkbox"><span>Who is harmed more by a wrong rejection than by a wrong approval?</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" data-t="Threshold lab" data-k="Simulation">
+      <span class="kicker">03 · Simulation · The trade-off</span>
+      <h1 class="display">Move the bar and watch who it moves</h1>
+      <p class="lede">2,000 past applicants, 1,000 in each group. Each gets a score from 0 to 100. <b style="color:var(--teal)">Teal</b> applicants went on to repay, <b style="color:var(--org)">orange</b> applicants did not. Set the minimum score to approve for each group, then look at the three measures.</p>
+      <div class="g-wide">
+        <div>
+          <div class="card">
+            <div class="ctrl"><label>Group A minimum score<span id="tAv"></span></label><input type="range" id="tA" min="20" max="80" step="1" value="50"></div>
+            <div class="hist" id="hA"></div>
+            <div class="ctrl" style="margin-top:22px"><label>Group B minimum score<span id="tBv"></span></label><input type="range" id="tB" min="20" max="80" step="1" value="50"></div>
+            <div class="hist" id="hB"></div>
+            <div class="legend"><span class="lg">Repaid</span><span class="lb">Did not repay</span><span class="ld">Minimum score</span></div>
+            <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn s" id="tSame">Same bar for both groups</button></div>
+          </div>
+          <div class="card" style="margin-top:18px"><h3>Things to find</h3><div class="goals" id="tGoals"></div></div>
+        </div>
+        <div class="card">
+          <h3>What each group experiences</h3>
+          <table class="mt" id="tTab"></table>
+          <div class="reco" id="tSum" style="margin-top:14px"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" data-t="Proxy hunt" data-k="Simulation">
+      <span class="kicker">04 · Simulation · The features</span>
+      <h1 class="display">"We never use the protected column"</h1>
+      <p class="lede">Kestrel's model has no gender, caste or religion field. Switch its features on and off. The bank approves the top 50% of applicants overall. Watch the approval gap between the groups, and what it costs in accuracy.</p>
+      <div class="g-wide">
+        <div>
+          <div class="card"><h3>Model features</h3><div class="ftog" id="fTog"></div></div>
+          <div class="card" style="margin-top:18px"><h3>Things to find</h3><div class="goals" id="fGoals"></div></div>
+        </div>
+        <div class="card">
+          <div class="bigrow"><div><div class="muted small">APPROVAL GAP, A MINUS B</div><div class="bignum" id="fGap">—</div></div>
+            <div style="text-align:right"><div class="muted small">ACCURACY</div><div class="bignum" id="fAcc">—</div></div></div>
+          <div class="dash" id="fBars" style="margin-top:14px"></div>
+          <div class="reco" id="fSum" style="margin-top:14px"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" data-t="Audit findings" data-k="Simulation">
+      <span class="kicker">05 · Simulation · Reading an audit</span>
+      <h1 class="display">Five findings, five different problems</h1>
+      <p class="lede">An audit throws up findings that look similar but need different responses. For each one, name the kind of fairness problem, then choose the response that addresses the cause.</p>
+      <div id="aud"></div>
+    </section>
+
+    <section class="sec" data-t="The ship decision" data-k="Role-play">
+      <span class="kicker">06 · Role-play</span>
+      <h1 class="display">The Chief Risk Officer wants to launch Monday</h1>
+      <div class="g2">
+        <div>
+          <div class="persona"><div class="avatar">RM</div><div><b>Mr Rohan Mehta</b><br><span class="muted small">Chief Risk Officer, Kestrel Finance</span></div></div>
+          <p class="lede" style="margin-top:12px">He is not hostile to fairness. He is under pressure to launch, and he needs you to be specific about what is wrong, what it costs to fix, and what happens if the bank does nothing.</p>
+          <div class="card" style="margin-top:14px"><h3>Your call <span class="pill" id="formStatus">Open</span></h3><div id="form"></div></div>
+        </div>
+        <div class="chat" id="chat"></div>
+      </div>
+    </section>
+
+    <section class="sec" data-t="Monitor it" data-k="Consequence">
+      <span class="kicker">07 · Consequence</span>
+      <h1 class="display">Fair on launch day is not fair in month nine</h1>
+      <p class="lede">The model launched with an approval gap of about 8 points. In month 5 the bank signs a new loan-marketing partner, the mix of applicants shifts, and the gap drifts upward. You decide when an alert fires and how often someone looks. About 2,000 Group B applicants apply each month.</p>
+      <div class="g-wide">
+        <div class="card">
+          <div class="ctrl"><label>Alert when the gap exceeds<span id="mTv"></span></label><div class="seg" id="mT"><button data-v="5">5 pts</button><button data-v="10">10 pts</button><button data-v="15">15 pts</button><button data-v="20">20 pts</button></div></div>
+          <div class="ctrl"><label>Someone reviews the numbers<span id="mCv"></span></label><div class="seg" id="mC"><button data-v="1">Monthly</button><button data-v="3">Quarterly</button></div></div>
+          <p class="note">Assume it takes one month to fix a problem once an alert fires.</p>
+        </div>
+        <div class="card"><h3>Approval gap by month <span class="muted small" style="font-weight:500">· points</span></h3><div class="mon" id="mChart"></div><div class="reco" id="mRes" style="margin-top:34px"></div></div>
+      </div>
+    </section>
+
+    <section class="sec" data-t="Your report" data-k="Report">
+      <span class="kicker">08 · Report</span>
+      <h1 class="display">Your engineering judgement</h1>
+      <p class="lede">How well you diagnosed the pipeline, chose fixes and handled the client.</p>
+      <div class="card" style="margin-bottom:18px">
+        <div class="rhead">
+          <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#eef0ed" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="var(--teal)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1s"/><text id="ringTxt" x="60" y="66" text-anchor="middle" font-family="Fraunces,serif" font-size="30" font-weight="700" fill="var(--ink)">0</text></svg>
+          <div style="flex:1;width:100%">
+            <h3 id="rTitle" style="font-family:Fraunces,serif;font-size:24px"></h3>
+            <p class="muted" id="rSub" style="margin:4px 0 16px"></p>
+            <div class="rbars" id="rBars"></div>
+          </div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card"><h3>What you learned</h3><ul class="learn" id="rLearned"></ul></div>
+        <div class="card"><h3>Worth revisiting</h3><ul class="learn" id="rRevisit"></ul></div>
+      </div>
+      <p class="note">A learning simulation with fictional documents and illustrative figures. Real systems need evaluation on their own data.</p>
+    </section>
+
+  </main>
+</div>
+
+<div class="bnav">
+  <button class="btn s" id="back">← Back</button>
+  <span class="hint" id="navHint"></span>
+  <button class="btn p" id="next">Continue →</button>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const S={cur:0,visited:new Set([0]),
+  th:{a:50,b:50,goals:{}},ft:{on:{hist:1,inc:1,gap:1,pin:1,plan:1},goals:{}},au:{},meet:{step:0},mon:{t:0,c:0}};
+/* data: fictional, seeded, generated in the page */
+/* data: fictional, seeded, generated in the page */
+/* data: fictional, seeded, generated in the page */
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0,v;while(!u)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const FEATS=[
+ {k:"hist",n:"Repayment history",d:"Past loans and cards. Group B has thinner files.",pw:1.0,sg:1},
+ {k:"inc",n:"Verified income",d:"Payslips and bank credits.",pw:0.7,sg:1},
+ {k:"gap",n:"Employment gaps",d:"Months without a salary in the last five years.",pw:0.2,sg:-1},
+ {k:"pin",n:"Pincode of residence",d:"Where the applicant lives.",pw:0.3,sg:-1},
+ {k:"plan",n:"Prepaid vs postpaid mobile plan",d:"Used as a stability signal.",pw:0.2,sg:-1}];
+const D=(()=>{const r=rng(7),out=[];
+  for(let g=0;g<2;g++)for(let i=0;i<1000;i++){
+    const q=gauss(r)+(g?-0.25:0),repay=q+0.6*gauss(r)>0?1:0;
+    out.push({g,repay,f:{hist:(g?0.55:0.8)*q+0.6*gauss(r),inc:0.6*q+(g?-0.55:0)+0.8*gauss(r),gap:-0.25*q+(g?0.9:0)+0.8*gauss(r),pin:(g?1.0:0)-0.45*q+0.8*gauss(r),plan:(g?0.8:0)-0.35*q+0.9*gauss(r)}})}
+  return out})();
+const ST={};FEATS.forEach(f=>{const v=D.map(d=>d.f[f.k]),m=v.reduce((a,b)=>a+b)/v.length;ST[f.k]=[m,Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length)]});
+function rawScore(d,on){let s=0;FEATS.forEach(f=>{if(on[f.k])s+=f.pw*f.sg*(d.f[f.k]-ST[f.k][0])/ST[f.k][1]});return s}
+const ALL={hist:1,inc:1,gap:1,pin:1,plan:1};
+const RS=D.map(d=>rawScore(d,ALL)),RM=RS.reduce((a,b)=>a+b)/RS.length,RSD=Math.sqrt(RS.reduce((a,b)=>a+(b-RM)**2,0)/RS.length);
+const SC=RS.map(s=>50+15*(s-RM)/RSD);
+function groupStats(t,g){const ix=[];D.forEach((d,i)=>{if(d.g===g)ix.push(i)});
+  const ap=ix.filter(i=>SC[i]>=t),good=ix.filter(i=>D[i].repay),tp=ap.filter(i=>D[i].repay).length;
+  return{appr:ap.length/ix.length,tpr:tp/good.length,prec:ap.length?tp/ap.length:0,n:ap.length}}
+function featStats(on){const sc=D.map(d=>rawScore(d,on)),so=[...sc].sort((a,b)=>b-a),t=so[1000],o={};
+  [0,1].forEach(g=>{const ix=[];D.forEach((d,i)=>{if(d.g===g)ix.push(i)});const ap=ix.filter(i=>sc[i]>=t),good=ix.filter(i=>D[i].repay);
+    o[g]={appr:ap.length/ix.length,tpr:ap.filter(i=>D[i].repay).length/good.length}});
+  o.acc=D.reduce((a,d,i)=>a+((sc[i]>=t)===!!d.repay?1:0),0)/D.length;return o}
+const FULL_ACC=featStats(ALL).acc;
+
+/* navigation */
+const secs=$$(".sec"),rail=$("#rail");
+secs.forEach((s,i)=>{const b=document.createElement("button");
+  b.innerHTML=`<span class="n">${i+1}</span><span class="lbl">${s.dataset.t}<small>${s.dataset.k}</small></span>`;
+  b.onclick=()=>go(i);rail.appendChild(b)});
+const enter={};
+function go(i){
+  i=Math.max(0,Math.min(secs.length-1,i));S.cur=i;S.visited.add(i);
+  secs.forEach((s,j)=>s.classList.toggle("on",j===i));
+  $$(".rail button").forEach((b,j)=>{b.classList.toggle("on",j===i);b.classList.toggle("done",S.visited.has(j)&&j!==i)});
+  $("#pbar").style.width=((i+1)/secs.length*100)+"%";
+  $("#back").disabled=i===0;
+  $("#next").textContent=i===secs.length-1?"Start over ↺":"Continue →";
+  $("#navHint").textContent=`${i+1} / ${secs.length} · ${secs[i].dataset.t}`;
+  window.scrollTo({top:0});
+  if(enter[i])enter[i]();
+}
+$("#back").onclick=()=>go(S.cur-1);
+$("#next").onclick=()=>S.cur===secs.length-1?location.reload():go(S.cur+1);
+$("#resetBtn").onclick=()=>location.reload();
+document.addEventListener("keydown",e=>{
+  if(["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName))return;
+  if(e.key==="ArrowRight")go(S.cur+1);if(e.key==="ArrowLeft")go(S.cur-1)});
+
+
+/* 2 video */
+function ytId(u){if(!u)return null;const m=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(u.trim())?u.trim():null)}
+function loadVideo(u){const id=ytId(u);
+  $("#videoBox").innerHTML=id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1" title="Module video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`
+  :`<div class="vempty"><div><b>🎬 Walkthrough video</b>Walkthrough video coming soon.</div></div>`}
+loadVideo(new URLSearchParams(location.search).get("video")||store.get("lens_fair_video")||"https://www.youtube.com/watch?v=bWOUw8omUVg");
+$("#vset").onclick=()=>{const u=$("#vurl").value.trim();if(!ytId(u)){$("#vurl").style.borderColor="var(--bad)";return}$("#vurl").style.borderColor="";store.set("lens_fair_video",u);loadVideo(u)};
+
+
+/* 1 definitions */
+const DEFS=[
+ {n:"Demographic parity",w:"The same share of each group gets approved.",e:"If 60% of Group A are approved, about 60% of Group B should be too.",f:"Easy to check and easy to explain. But if the groups genuinely differ in repayment, it can mean approving more applicants who will struggle, or rejecting more who would have repaid.",c:"Who it favours: groups with historically lower approval rates."},
+ {n:"Equal opportunity",w:"Among people who would have repaid, the same share of each group gets approved.",e:"Of all the creditworthy applicants in each group, the same percentage should be approved.",f:"It targets the harm most lenders worry about: wrongly turning away good applicants. It needs outcome data, which you only have for people who were approved in the past.",c:"Who it favours: creditworthy people in groups the model reads less well."},
+ {n:"Calibration",w:"A given score means the same thing for every group.",e:"Among applicants approved with a score of 70, the same share repay in each group.",f:"This is what a risk team usually means by \"the model is accurate\". It can hold while approval rates differ sharply between groups.",c:"Who it favours: the lender's loss rate, evenly across groups."}];
+let defI=0;
+function renderDefs(){$$("#defSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.v===defI));const d=DEFS[defI];
+  $("#defBox").innerHTML=`<div><b>In plain words</b>${d.w}<br><br><i>${d.e}</i></div><div><b>Trade-offs</b>${d.f}</div><div><b>Think about</b>${d.c}</div>`}
+$$("#defSeg button").forEach(b=>b.onclick=()=>{defI=+b.dataset.v;renderDefs()});renderDefs();
+
+/* 3 threshold lab */
+const pc=v=>Math.round(v*100);
+function histHTML(g,t,id){const bins=21,G=Array(bins).fill(0),B=Array(bins).fill(0);
+  D.forEach((d,i)=>{if(d.g!==g)return;const b=Math.max(0,Math.min(bins-1,Math.floor(SC[i]/5)));(d.repay?G:B)[b]++});
+  const mx=Math.max(...G.map((v,i)=>v+B[i]),1)*1.05;
+  $(id).innerHTML=G.map((v,i)=>`<div class="hb ${i*5+5<=t?"no":""}"><i class="b" style="height:${B[i]/mx*100}%"></i><i class="g" style="height:${v/mx*100}%"></i></div>`).join("")+`<div class="thr" data-v="${t}" style="left:${t/105*100}%"></div>`}
+function renderThr(){
+  const tA=S.th.a,tB=S.th.b;$("#tAv").textContent=tA;$("#tBv").textContent=tB;$("#tA").value=tA;$("#tB").value=tB;
+  histHTML(0,tA,"#hA");histHTML(1,tB,"#hB");
+  const a=groupStats(tA,0),b=groupStats(tB,1);
+  const gp=(x,y)=>{const d=Math.round((x-y)*100);return`<td class="gp ${Math.abs(d)<=5?"ok":"no"}">${d>0?"+":""}${d}</td>`};
+  $("#tTab").innerHTML=`<tr><th>Measure</th><th>Group A</th><th>Group B</th><th>Gap</th></tr>
+   <tr><td>Approval rate <small class="muted">· parity</small></td><td>${pc(a.appr)}%</td><td>${pc(b.appr)}%</td>${gp(a.appr,b.appr)}</tr>
+   <tr><td>Creditworthy applicants approved <small class="muted">· opportunity</small></td><td>${pc(a.tpr)}%</td><td>${pc(b.tpr)}%</td>${gp(a.tpr,b.tpr)}</tr>
+   <tr><td>Approved who repay <small class="muted">· calibration</small></td><td>${pc(a.prec)}%</td><td>${pc(b.prec)}%</td>${gp(a.prec,b.prec)}</tr>`;
+  const triv=a.appr>.85||b.appr>.85;
+  const par=!triv&&Math.abs(a.appr-b.appr)<=.05,eo=!triv&&Math.abs(a.tpr-b.tpr)<=.05,cal=Math.abs(a.prec-b.prec)<=.05;
+  let sum;
+  if(triv)sum=`<b>Approving nearly everyone makes the gaps vanish, but it is not a lending policy.</b> The bank would take on far more defaults. Look for a setting that is fair and still selective.`;
+  else if(tA===tB)sum=`<b>One bar for everyone.</b> Repay rates among approved applicants are close (${pc(a.prec)}% and ${pc(b.prec)}%), which looks fair to a risk team. But ${pc(b.appr)}% of Group B are approved against ${pc(a.appr)}% of Group A, and only ${pc(b.tpr)}% of Group B's creditworthy applicants get a loan.`;
+  else if(par&&eo&&!cal)sum=`<b>Approval and opportunity now match.</b> The price: among approved Group B applicants, ${pc(b.prec)}% repay against ${pc(a.prec)}% in Group A. The model is less certain about Group B, so more of them will struggle. Try to close that gap as well. You will find you cannot.`;
+  else if(par&&eo&&cal)sum=`All three within 5 points.`;
+  else if(par)sum=`<b>Approval rates match.</b> But creditworthy applicants in the two groups are not approved equally (${pc(a.tpr)}% vs ${pc(b.tpr)}%).`;
+  else if(eo)sum=`<b>Creditworthy applicants are approved equally.</b> But overall approval rates differ by ${Math.abs(pc(a.appr-b.appr))} points.`;
+  else sum=`Different bars, different problems. Look at which measure each move improves and which it breaks.`;
+  $("#tSum").innerHTML=sum;
+  const G=S.th.goals;if(par)G.par=true;if(eo)G.eo=true;if(par&&eo)G.both=true;
+  const defs=[["par","Match approval rates","Get the approval gap within 5 points."],["eo","Match opportunity","Get the share of creditworthy applicants approved within 5 points."],["both","Get both at once, then check the third","Match approval and opportunity together, then look at the repay rates."]];
+  $("#tGoals").innerHTML=defs.map(([k,t,d])=>goalHTML(G[k],t,d)).join("");
+}
+function goalHTML(done,t,d){return`<div class="goal ${done?"done":""}"><span class="ck">${done?"✓":""}</span><div><b>${t}</b><small style="${done?"":"color:var(--muted);font-weight:500"}">${done?"Done":d}</small></div></div>`}
+$("#tA").oninput=e=>{S.th.a=+e.target.value;renderThr()};$("#tB").oninput=e=>{S.th.b=+e.target.value;renderThr()};
+$("#tSame").onclick=()=>{S.th.b=S.th.a;renderThr()};
+renderThr();
+
+/* 4 proxy hunt */
+function renderFeat(){
+  const on=S.ft.on;
+  $("#fTog").innerHTML=FEATS.map(f=>`<label class="${on[f.k]?"on":""}"><input type="checkbox" data-k="${f.k}" ${on[f.k]?"checked":""}><span><b>${f.n}</b><small>${f.d}</small></span></label>`).join("");
+  $$("#fTog input").forEach(i=>i.onchange=e=>{on[e.target.dataset.k]=e.target.checked?1:0;renderFeat()});
+  const any=Object.values(on).some(v=>v);
+  if(!any){$("#fGap").textContent="—";$("#fAcc").textContent="—";$("#fBars").innerHTML="";$("#fSum").innerHTML="Switch on at least one feature.";}
+  else{
+    const s=featStats(on),gap=Math.round((s[0].appr-s[1].appr)*100),acc=s.acc,dAcc=(acc-FULL_ACC)*100;
+    $("#fGap").textContent=(gap>0?"+":"")+gap+" pts";$("#fGap").style.color=Math.abs(gap)<=10?"var(--good)":"var(--bad)";
+    $("#fAcc").textContent=Math.round(acc*100)+"%";
+    $("#fBars").innerHTML=[["Group A approved",s[0].appr],["Group B approved",s[1].appr],["A's creditworthy approved",s[0].tpr],["B's creditworthy approved",s[1].tpr]].map(([n,v])=>`<div class="drow"><span>${n}</span><div class="bb"><i style="width:${v*100}%;background:var(--teal)"></i></div><strong>${pc(v)}%</strong></div>`).join("");
+    let sum=`Accuracy is ${dAcc>=0?"+":""}${dAcc.toFixed(1)} points against the full model. There is no group column anywhere in this model, so every difference you see comes from the features.`;
+    if(!on.hist&&!on.inc)sum=`<b>A model built only from proxies.</b> It never sees repayment history or income, yet it reproduces the gap almost perfectly. The features stand in for the group.`;
+    else if(!on.pin&&!on.plan&&dAcc>=-1&&gap>10)sum=`<b>Dropping pincode and mobile plan costs almost nothing in accuracy</b> (${dAcc>=0?"+":""}${dAcc.toFixed(1)} points) and narrows the gap. But a ${gap}-point gap remains, because Group B's income and repayment records reflect real, historical disadvantage. Removing proxies helps. It does not finish the job.`;
+    else if(gap<=10)sum=`<b>The gap is down to ${gap} points,</b> at a cost of ${Math.abs(dAcc).toFixed(1)} points of accuracy. Is that cost worth it? That is a decision for the business and its regulator, not a number the data can settle.`;
+    $("#fSum").innerHTML=sum;
+    const G=S.ft.goals;
+    if(!on.pin&&!on.plan&&on.hist&&on.inc&&dAcc>=-1)G.proxy=true;
+    if(gap<=10)G.gap10=true;
+    if(!on.hist&&!on.inc&&gap>=30)G.only=true;
+  }
+  const G=S.ft.goals,defs=[["proxy","Drop the proxies, keep the signal","Remove pincode and mobile plan, keep history and income, and stay within 1 point of full accuracy."],["gap10","Get the gap under 10 points","Find a feature set with an approval gap of 10 points or less."],["only","Build a model from proxies alone","Switch off history and income and see how much of the gap comes back."]];
+  $("#fGoals").innerHTML=defs.map(([k,t,d])=>goalHTML(G[k],t,d)).join("");
+}
+renderFeat();
+
+/* 5 audit */
+const TYPES=["Proxy variable","Unequal error rates","Thin or skewed data","Feedback loop","No explanation or recourse"];
+const AUD=[
+ {cat:0,q:"Pincode is the third most important feature in the model",ev:["Approval rate in the top five pincodes: 71%. In the bottom five: 19%.","Applicants in the low-approval pincodes are mostly Group B.","The model has no gender, caste or religion field."],
+  why:"The model never saw the protected attribute, but pincode carries much of the same information. Proxies are the commonest way a model discriminates without anyone intending it.",
+  fixes:[["Test the model with and without pincode, measure the effect on each group, keep it only if there is a justified, documented need, and record the decision","good"],["Hash the pincode so reviewers cannot see it","bad"],["Note in the policy that the model does not use protected attributes","bad"]]},
+ {cat:1,q:"Creditworthy self-employed women are rejected more often than creditworthy self-employed men",ev:["Wrongly rejected, among applicants who went on to repay: men 14%, women 27%.","Overall accuracy: 74% for men, 73% for women.","Approval rates are within 3 points of each other."],
+  why:"Overall accuracy and approval rates look fine. The harm only shows when you split errors by group: the model makes more of the costly mistake for one group. This is why audits report error rates by group, not just a headline accuracy.",
+  fixes:[["Report error rates by group in every model review, set a tolerance, and adjust thresholds or add human review for borderline cases","good"],["Report only overall accuracy, since it is the same for both","bad"],["Add more women to the applicant pool","bad"]]},
+ {cat:2,q:"The model is much less accurate for applicants with under 12 months of credit history",ev:["Accuracy for applicants with a full history: 77%. For thin files: 58%.","Training data came from existing customers with bureau scores.","First-time borrowers are 4 in 10 of new applicants, and mostly Group B."],
+  why:"Thin-file applicants are barely in the training data, so the model has little to learn from. This is a representation problem, not a threshold problem.",
+  fixes:[["Route thin-file applicants to manual review while collecting consented alternative data and labelled outcomes, then retrain","good"],["Reject all thin-file applicants to avoid the inaccuracy","bad"],["Lower the score threshold for thin files","bad"]]},
+ {cat:3,q:"Group B's approval rate has fallen every quarter since launch",ev:["The model retrains each quarter on repayment data from approved applicants only.","Rejected applicants never get an outcome label.","Group B was approved less often at launch, so it has less data each cycle."],
+  why:"The model only learns from the people it approved. Each retrain sees fewer Group B outcomes, so it gets less confident about them and approves fewer still. The loop is in the pipeline, not in any one decision.",
+  fixes:[["Approve a small, controlled sample of borderline applicants to collect outcomes, and track the group mix of the training data each cycle","good"],["Retrain more often","bad"],["Remove older data so the model adapts faster","bad"]]},
+ {cat:4,q:"Rejected applicants get a generic SMS and cannot find out why",ev:["The rejection message says only \"Not eligible at this time\".","The appeals form is available in English only.","28% of applicants are more comfortable in Hindi or another regional language."],
+  why:"The model's scores may be defensible, but the process leaves people with no way to understand or challenge a decision. Explanation and recourse are part of fairness, and increasingly part of regulation.",
+  fixes:[["Give the main reasons for rejection in the applicant's language, and offer a route to human review with a stated timeline","good"],["Publish the model's source code","bad"],["Add an apology line to the SMS","bad"]]}];
+function renderAud(){
+  $("#aud").innerHTML=AUD.map((t,i)=>{const st=S.au[i]||{},sd=st.stage!==undefined,fd=st.fix!==undefined;
+   const sb=TYPES.map((s,j)=>{let c="";if(sd){if(j===t.cat)c="right";else if(j===st.stage)c="wrong"}return`<button class="${c}" data-i="${i}" data-s="${j}" ${sd?"disabled":""}>${s}</button>`}).join("");
+   const fx=t.fixes.map(([x,v],j)=>{let c="";if(fd){if(v==="good")c="right";else if(j===st.fix)c="wrong"}return`<button class="${c}" data-i="${i}" data-f="${j}" ${fd?"disabled":""}>${x}</button>`}).join("");
+   return`<div class="ev ${fd?"done":""}"><div class="q"><small>Finding ${i+1} of 5</small></div>
+    <div class="trace"><div class="tq">${t.q}</div>${t.ev.map((c,k)=>`<div class="tc"><i>${k+1}</i>${c}</div>`).join("")}</div>
+    <div class="lab">What kind of problem is this?</div><div class="stg">${sb}</div>
+    ${sd?`<div class="lab">Best response</div><div class="tr">${fx}</div>`:""}
+    <div class="fb">${fd?`<b>${st.stage===t.cat?"Good diagnosis.":"This was a "+TYPES[t.cat].toLowerCase()+" problem."}</b> ${t.why}`:""}</div></div>`}).join("");
+  $$("#aud .stg button").forEach(b=>b.onclick=()=>{(S.au[b.dataset.i]=S.au[b.dataset.i]||{}).stage=+b.dataset.s;renderAud()});
+  $$("#aud .tr button").forEach(b=>b.onclick=()=>{S.au[b.dataset.i].fix=+b.dataset.f;renderAud()});
+}
+renderAud();
+
+/* 6 role-play */
+const TURNS=[
+ {k:"test",q:"We removed the gender and caste columns. By construction, the model can't discriminate. Can we ship on Monday?",
+  o:[{v:"test",s:100,t:"Not yet. Removing a column doesn't remove its signal, because pincode and mobile plan carry some of it. Give me a day to compare outcomes by group on the last two years of applicants. If the gap is small we ship.",r:"Fair. One day."},
+     {v:"ship",s:0,t:"You're right, there's no protected field in the model. Let's ship.",r:"Excellent. I'll tell the board.",a:"Three months later an audit found an 18-point approval gap between groups. The bank had no record that anyone had checked."},
+     {v:"legal",s:40,t:"Let's ask legal whether removing the columns is enough.",r:"That could take weeks.",a:"Legal could say what the law required, not what the model did. The outcome test still had to be run, three weeks later."}]},
+ {k:"metric",q:"Fine. Which fairness measure do we hold ourselves to? Pick one that we pass.",
+  o:[{v:"harm",s:100,t:"I'd choose by harm, not by what we pass. The main harm in lending is turning away a creditworthy applicant, so equal opportunity. I'll still report approval rates and repay rates by group, and show the trade-off between them.",r:"Reasonable. Equal opportunity, with the others alongside."},
+     {v:"pass",s:0,t:"Calibration. We already pass that.",r:"Perfect, that's the one we report.",a:"The bank reported the one measure it passed. A regulator later asked about approval rates by group, and the omission looked deliberate."},
+     {v:"all",s:30,t:"We should satisfy all three of them.",r:"Can we? I thought you said we couldn't.",a:"No one could say what the target was. The review stalled for a month."}]},
+ {k:"cost",q:"Equalising opportunity means Group B's approved cohort will default more often. The board won't like that. Is it worth it?",
+  o:[{v:"options",s:100,t:"Let me size it. Here is the extra expected loss, compared with three alternatives: manual review of borderline cases, better features for thin-file applicants, and a smaller limit with a step-up. I recommend the review option. And part of the cost is the history of the data, not the people.",r:"Good, that I can take to the board."},
+     {v:"accept",s:20,t:"Then we accept the gap. It's what the data says.",r:"Understood.",a:"The gap stayed. Six months later it was in a news story, and the bank's only defence was that the data said so."},
+     {v:"rigid",s:30,t:"Fairness isn't negotiable, whatever it costs.",r:"Easy to say. It's not your P&L.",a:"The CRO took the position to the board without any numbers and it was rejected."}]},
+ {k:"paper",q:"And do we tell anyone? I'd rather keep all this internal.",
+  o:[{v:"document",s:100,t:"I'd document it: a model card with the fairness results, reasons and a human appeal for rejected applicants, monthly monitoring with an alert level, and the file ready for the regulator or an auditor.",r:"All right. Write it up."},
+     {v:"delete",s:0,t:"Agreed. Keep it internal and don't circulate the drafts.",r:"Good. Fewer people to worry.",a:"When the gap drifted in month 5 there was no record of what had been tested or why, and no one owned the fix."},
+     {v:"internal",s:40,t:"Document it internally, but don't give applicants anything.",r:"Works for me.",a:"Rejected applicants had no way to challenge a decision, which is itself a fairness failure and a regulatory exposure."}]}];
+function trackerHTML(){
+  const m=S.meet,ok='<span class="pill good">Yes</span>',n='<span class="blank">not yet</span>',bad='<span class="pill bad">Problem</span>';
+  const f=(k,v)=>m[k]===v?ok:m[k]?bad:n;
+  return[["Tested outcomes before launch",f("test","test")],["Chose a measure by harm",f("metric","harm")],["Costed the options",f("cost","options")],["Documented, with recourse",f("paper","document")]].map(r=>`<div class="form-row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("");
+}
+function renderMeet(){
+  const chat=$("#chat");chat.innerHTML="";
+  const add=(c,w,t)=>{const d=document.createElement("div");d.className="bub "+c;d.innerHTML=`<span class="who">${w}</span>${t}`;chat.appendChild(d)};
+  for(let i=0;i<=Math.min(S.meet.step,TURNS.length-1);i++){
+    const T=TURNS[i];add("c","ROHAN",T.q);const a=S.meet[T.k];
+    if(a){const o=T.o.find(x=>x.v===a);add("a","YOU",o.t);add("c","ROHAN",o.r)}
+    else{const box=document.createElement("div");box.className="opts";
+      box.innerHTML=T.o.map(o=>`<button class="opt" data-v="${o.v}">${o.t}</button>`).join("");
+      box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{S.meet[T.k]=b.dataset.v;S.meet.step=i+1;renderMeet()});chat.appendChild(box)}}
+  if(S.meet.step>=TURNS.length){const d=document.createElement("div");d.className="callout t";d.style.marginTop="6px";
+    d.innerHTML="Call over. Now see what happens after launch.";chat.appendChild(d);$("#formStatus").textContent="Closed";$("#formStatus").className="pill good"}
+  $("#form").innerHTML=trackerHTML();
+}
+renderMeet();
+const meetScores=()=>TURNS.filter(T=>S.meet[T.k]).map(T=>T.o.find(o=>o.v===S.meet[T.k]).s);
+
+/* 7 monitoring */
+const GAPS=[8,9,8,9,12,15,19,23,25,26,27,27],BASELINE=9,DRIFT_START=5,APPS=2000;
+function monitor(){
+  const th=S.mon.t,cad=S.mon.c;if(!th||!cad)return null;
+  const checks=GAPS.map((g,i)=>(i+1)%cad===0),al=GAPS.map((g,i)=>checks[i]&&g>th);
+  const first=al.findIndex((a,i)=>a&&i+1>=DRIFT_START),firstAny=al.findIndex(a=>a);
+  const falseAl=al.filter((a,i)=>a&&i+1<DRIFT_START).length;
+  const detect=first<0?null:first+1,fix=detect===null?13:detect+1;
+  let people=0;for(let m=DRIFT_START;m<fix&&m<=12;m++)people+=Math.max(0,GAPS[m-1]-BASELINE)/100*APPS;
+  people=Math.round(people/10)*10;
+  const score=Math.max(0,Math.round(100-people/10-12*falseAl));
+  return{th,cad,al,checks,detect,fix,falseAl,people,score};
+}
+function renderMon(){
+  $$("#mT button").forEach(b=>b.classList.toggle("on",+b.dataset.v===S.mon.t));$$("#mC button").forEach(b=>b.classList.toggle("on",+b.dataset.v===S.mon.c));
+  $("#mTv").textContent=S.mon.t?S.mon.t+" pts":"";$("#mCv").textContent=S.mon.c?(S.mon.c===1?"monthly":"quarterly"):"";
+  const m=monitor(),th=S.mon.t||0,mx=30;
+  $("#mChart").innerHTML=GAPS.map((g,i)=>{const mo=i+1,isAl=m&&m.al[i]&&mo<=m.fix,drift=mo>=DRIFT_START,fixed=m&&m.detect&&mo>=m.fix,eff=fixed?BASELINE:g;
+    return`<div class="mb ${fixed?"fx":isAl?"al":drift?"drift":""}">${m&&m.checks[i]?'<span class="ck">🔍</span>':""}<b>${eff}</b>${fixed&&g!==eff?`<u style="height:${g/mx*100}%"></u>`:""}<i style="height:${eff/mx*100}%"></i><em>M${mo}</em></div>`}).join("")+(th?`<div class="tl" style="bottom:${th/mx*100}%"><span>alert at ${th}</span></div>`:"");
+  if(!m){$("#mRes").innerHTML="Pick an alert level and how often someone looks.";return}
+  let t;
+  if(m.detect===null)t=`<b>The drift is never caught this year.</b> Nobody is alerted, and the gap ends at 27 points.`;
+  else t=`<b>Caught in month ${m.detect}, fixed by month ${m.fix}.</b> About <b>${m.people.toLocaleString("en-IN")}</b> Group B applicants were treated worse than at launch before it was fixed.`;
+  if(m.falseAl)t+=` The alert also fired ${m.falseAl} time${m.falseAl>1?"s":""} before the drift began, because the launch gap (8 to 9 points) was already above ${m.th}. Alerts that always fire get ignored.`;
+  if(m.th>=20&&m.detect)t+=` An alert level this high waits for serious harm.`;
+  $("#mRes").innerHTML=t;
+}
+$$("#mT button").forEach(b=>b.onclick=()=>{S.mon.t=+b.dataset.v;renderMon()});$$("#mC button").forEach(b=>b.onclick=()=>{S.mon.c=+b.dataset.v;renderMon()});
+enter[6]=renderMon;renderMon();
+
+/* 8 report */
+function renderReport(){
+  const r={},ak=Object.keys(S.au).filter(i=>S.au[i].fix!==undefined);
+  r.thr=Math.round(Object.keys(S.th.goals).length/3*100);
+  r.ft=Math.round(Object.keys(S.ft.goals).length/3*100);
+  r.diag=ak.length?Math.round(ak.reduce((a,i)=>a+(S.au[i].stage===AUD[i].cat?100:0),0)/ak.length):null;
+  r.resp=ak.length?Math.round(ak.reduce((a,i)=>a+(AUD[i].fixes[S.au[i].fix][1]==="good"?100:0),0)/ak.length):null;
+  const ms=meetScores();r.cro=ms.length?Math.round(ms.reduce((a,b)=>a+b,0)/ms.length):null;
+  const mo=monitor();r.mon=mo?mo.score:null;
+  const rows=[["Fairness trade-offs","thr","Learner"],["Finding proxies","ft","Learner"],["Naming the problem","diag","Ethics specialist"],["Choosing the response","resp","Ethics specialist"],["The ship decision","cro","Ethics specialist"],["Monitoring","mon","Ethics specialist"]];
+  const sc=rows.filter(x=>r[x[1]]!==null),total=sc.length?Math.round(sc.reduce((a,x)=>a+r[x[1]],0)/sc.length):0;
+  $("#ringArc").style.strokeDashoffset=314-314*total/100;
+  $("#ringArc").style.stroke=total>=80?"var(--teal)":total>=55?"var(--warn)":"var(--bad)";
+  $("#ringTxt").textContent=total;
+  const over=S.meet.test==="ship"||S.meet.metric==="pass"||S.meet.paper==="delete";
+  $("#rTitle").textContent=over?"You found the problem, then helped hide it.":total>=85?"Ready to sign off.":total>=65?"Solid, with gaps to close.":"Run it again and try different choices.";
+  $("#rSub").textContent=over?"Shipping untested, reporting only the measure you pass, or removing the paper trail turns a fixable model problem into an integrity problem.":"Sections you skipped are not counted.";
+  const col=v=>v>=80?"var(--teal)":v>=50?"var(--warn)":"var(--bad)";
+  $("#rBars").innerHTML=rows.map(([n,k,role])=>`<div class="rb"><span>${n} <span class="small muted">· ${role}</span></span><div class="bar"><i style="width:${r[k]??0}%;background:${col(r[k]??0)}"></i></div><strong>${r[k]===null?"—":r[k]}</strong></div>`).join("");
+  $("#rLearned").innerHTML=["Removing the protected column does not remove its signal. Proxies such as pincode carry it.","Parity, equal opportunity and calibration cannot all hold when groups differ in base rates. Choose by the harm you most want to avoid, and say so.","A headline accuracy hides who bears the errors. Always split error rates by group.","Thin data, one-sided labels and feedback loops cause unfairness that no threshold fixes.","Fairness includes explanation and recourse, not just scores.","Fairness drifts. Monitor it, with an alert level that is neither always on nor too late."].map(x=>`<li>${x}</li>`).join("");
+  const rev=[];
+  if(r.diag===null)rev.push("You skipped the audit findings, which are the core skill of this module.");
+  else{AUD.forEach((t,i)=>{const s=S.au[i];if(s&&s.fix!==undefined&&s.stage!==t.cat)rev.push(`Finding ${i+1}: this was a ${TYPES[t.cat].toLowerCase()} problem, not ${TYPES[s.stage].toLowerCase()}.`)});
+    if(r.resp<100)rev.push("Responses: choose the change that addresses the cause, not one that hides or shifts the symptom.")}
+  if(r.thr<100)rev.push(`Threshold lab: you found ${Object.keys(S.th.goals).length} of 3 challenges.`);
+  if(r.ft<100)rev.push(`Proxy hunt: you found ${Object.keys(S.ft.goals).length} of 3 challenges.`);
+  if(S.meet.test==="ship")rev.push("Never ship on the strength of \"we don't use the protected column\". Test outcomes by group.");
+  if(S.meet.metric==="pass")rev.push("Choose the fairness measure by harm, not by which one you already pass.");
+  if(S.meet.paper==="delete")rev.push("Do not remove a paper trail. Documentation is how fixes get owned.");
+  if(mo&&(mo.falseAl||mo.people>500))rev.push(mo.falseAl?"Monitoring: an alert level below your normal baseline fires constantly and gets ignored.":"Monitoring: waiting too long, or setting the alert too high, lets the harm build up.");
+  if(!rev.length)rev.push("Nothing major. Next up: automation bias and human oversight.");
+  $("#rRevisit").innerHTML=rev.map(x=>`<li>${x}</li>`).join("");
+}
+enter[7]=renderReport;
+go(0);
+
+</script>
+</body>
+</html>

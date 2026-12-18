@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKILLR LENS — Before the Quote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#0f766e; --teal-d:#0a4f4a; --teal-l:#e3f1ef; --teal-m:#9fd1ca;
+  --org:#c2501a; --org-l:#fbeadf;
+  --ink:#142321; --muted:#5f6b69; --line:#e2e6e3; --bg:#f6f5f1; --card:#fff;
+  --good:#2f7d57; --good-l:#e4f3ea; --warn:#b7791f; --warn-l:#fbf1dc; --bad:#b23b3b; --bad-l:#f8e3e3;
+  --r:14px; --sh:0 6px 24px rgba(20,35,33,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{margin:0;line-height:1.2}
+.display{font-family:Fraunces,Georgia,serif;font-weight:700;letter-spacing:-.01em}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;height:62px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 22px}
+.brand{font-weight:800;letter-spacing:.1em;color:var(--teal-d);font-size:17px;white-space:nowrap}
+.brand b{color:var(--org)}
+.brand small{font-weight:500;letter-spacing:.04em;color:var(--muted);margin-left:8px;font-size:13px}
+.modtitle{font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-spacer{flex:1}
+.pbar{width:180px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--org));width:0;transition:width .4s}
+.ghost{background:none;border:1px solid var(--line);border-radius:9px;padding:7px 12px;font-size:13px;font-weight:600}
+.ghost:hover{border-color:var(--teal);color:var(--teal)}
+
+/* layout */
+.layout{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 62px)}
+.rail{border-right:1px solid var(--line);background:#fbfbf9;padding:22px 14px;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto}
+.rail h4{margin:0 8px 12px;font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.rail button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 8px;margin-bottom:2px}
+.rail button:hover{background:#f0f2ef}
+.rail button.on{background:var(--teal-l)}
+.rail .n{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--muted);background:#fff}
+.rail button.done .n{background:var(--teal);border-color:var(--teal);color:#fff}
+.rail button.on .n{border-color:var(--teal);color:var(--teal)}
+.rail .lbl{font-size:13.5px;font-weight:600;line-height:1.2}
+.rail .lbl small{display:block;font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.stage{padding:34px 40px 120px;max-width:1180px;width:100%;margin:0 auto}
+.sec{display:none;animation:fade .35s ease}
+.sec.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--org);text-transform:uppercase;margin-bottom:10px}
+.sec>h1{font-size:36px;margin-bottom:10px}
+.lede{color:var(--muted);font-size:17px;max-width:760px;margin:0 0 26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:22px}
+.card h3{font-size:17px;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g-wide{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+.note{font-size:12px;color:var(--muted);margin-top:18px;line-height:1.45}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--teal-l);color:var(--teal-d)}
+.pill.o{background:var(--org-l);color:var(--org)}
+.pill.bad{background:var(--bad-l);color:var(--bad)}
+.pill.good{background:var(--good-l);color:var(--good)}
+.pill.warn{background:var(--warn-l);color:var(--warn)}
+
+/* bottom nav */
+.bnav{position:fixed;bottom:0;left:250px;right:0;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:12px 40px;z-index:15}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:700;font-size:14px}
+.btn.p{background:var(--teal);color:#fff}.btn.p:hover{background:var(--teal-d)}
+.btn.s{background:#eceee9}.btn.s:hover{background:#e2e5df}
+.btn.o{background:var(--org);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.hint{font-size:13px;color:var(--muted)}
+
+/* 1 why now */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+.stat .v{font-family:Fraunces,serif;font-size:44px;font-weight:700;color:var(--teal-d);line-height:1}
+.stat .v.o{color:var(--org)}
+.stat p{margin:8px 0 0;font-size:13.5px;color:var(--muted)}
+.compare{display:flex;gap:6px;align-items:flex-end;height:54px;margin-top:10px}
+.compare div{flex:1;border-radius:6px 6px 0 0;position:relative;font-size:11px;font-weight:700;color:#fff;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px}
+.props{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.prop{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;transition:.2s;min-height:110px}
+.prop:hover,.prop.open{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-l)}
+.prop b{display:block;font-size:13.5px;margin:6px 0 4px}
+.prop .ix{font-size:11px;font-weight:800;color:var(--org)}
+.prop .more{font-size:12.5px;color:var(--muted);display:none}
+.prop.open .more{display:block}
+.callout{border-left:4px solid var(--org);background:var(--org-l);padding:14px 16px;border-radius:0 12px 12px 0;font-size:14.5px}
+.callout.t{border-color:var(--teal);background:var(--teal-l)}
+
+/* 2 video */
+.video{position:relative;padding-top:56.25%;border-radius:var(--r);overflow:hidden;background:#0d1b1a}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vurl{display:flex;gap:8px;margin-top:12px}
+.vurl input{flex:1;border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:#fff}
+.watch-list{list-style:none;padding:0;margin:0}
+.watch-list li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.watch-list li:last-child{border:0}
+.watch-list input{accent-color:var(--teal);width:18px;height:18px;flex:none;margin-top:2px}
+
+/* 3 chain */
+.chain{display:flex;align-items:stretch;gap:0;margin-bottom:18px;overflow-x:auto;padding:6px 2px 10px}
+.node{flex:1;min-width:120px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px 12px;text-align:center;transition:.2s;position:relative}
+.node:hover{border-color:var(--teal-m)}
+.node.on{border-color:var(--teal);background:var(--teal-l)}
+.node.agent{border-color:var(--org)}
+.node.agent.on{background:var(--org-l)}
+.node .ic{font-size:26px}
+.node b{display:block;font-size:14px;margin-top:4px}
+.node small{color:var(--muted);font-size:11.5px}
+.arrow{flex:none;width:26px;display:grid;place-items:center;color:var(--teal-m);font-size:20px}
+.agent-flag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--org);color:#fff;font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.verbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.verb{background:var(--org);color:#fff;border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:800;letter-spacing:.06em}
+.sorter{display:grid;gap:8px}
+.sitem{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff}
+.sitem span{flex:1;font-size:14px}
+.sitem button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600}
+.sitem.right{border-color:var(--good);background:var(--good-l)}
+.sitem.wrong{border-color:var(--bad);background:var(--bad-l)}
+.sitem .why{flex-basis:100%;font-size:12.5px;color:var(--muted);display:none}
+.sitem.right .why,.sitem.wrong .why{display:block}
+.sitem{flex-wrap:wrap}
+
+/* lab */
+.ctrl{margin-bottom:15px}
+.ctrl label{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-bottom:6px}
+.ctrl label span{color:var(--teal)}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{flex:1;border:0;background:none;padding:8px 6px;font-size:13px;font-weight:600;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--teal);color:#fff}
+select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff}
+.meter{position:relative;height:14px;border-radius:10px;background:linear-gradient(90deg,#3c9a6c 0 20%,#9bbf4f 20% 40%,#e0a43a 40% 60%,#d9773a 60% 75%,#b23b3b 75%);margin:14px 0 6px}
+.meter .pin{position:absolute;top:-6px;width:4px;height:26px;background:var(--ink);border-radius:3px;transition:left .35s;transform:translateX(-2px)}
+.mlabels{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.04em}
+.bigrow{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.bignum{font-family:Fraunces,serif;font-size:46px;font-weight:700;line-height:1;color:var(--teal-d)}
+.factor{border-bottom:1px solid var(--line);padding:8px 0}
+.factor:last-child{border:0}
+.frow{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.frow .fname{width:118px;font-weight:600}
+.fbar{flex:1;height:8px;background:#eef0ed;border-radius:8px;overflow:hidden}
+.fbar i{display:block;height:100%;background:var(--org);border-radius:8px;transition:width .35s}
+.frow .pts{width:36px;text-align:right;font-weight:800}
+.whyb{border:0;background:var(--teal-l);color:var(--teal-d);border-radius:6px;font-size:11px;font-weight:800;padding:3px 7px}
+.whyt{display:none;font-size:12.5px;color:var(--muted);margin:7px 0 2px;padding:8px 10px;background:#f7f8f6;border-radius:8px}
+.factor.open .whyt{display:block}
+.wf{display:grid;gap:8px;margin-top:6px}
+.wfrow{display:grid;grid-template-columns:140px 1fr 92px;gap:10px;align-items:center;font-size:13px}
+.wfbar{height:22px;background:#eef0ed;border-radius:6px;position:relative;overflow:hidden}
+.wfbar i{position:absolute;top:0;bottom:0;border-radius:6px;transition:.35s}
+.wfrow strong{text-align:right}
+.reco{margin-top:14px;padding:14px;border-radius:12px;background:var(--teal-l);font-size:14px}
+.goals{display:grid;gap:8px}
+.goal{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;padding:9px 11px;border-radius:10px;border:1px dashed var(--line)}
+.goal .ck{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;color:#fff;margin-top:1px}
+.goal.done{border-style:solid;border-color:var(--good);background:var(--good-l)}
+.goal.done .ck{background:var(--good);border-color:var(--good)}
+.goal small{display:block;color:var(--good);font-weight:600}
+
+/* meeting */
+.chat{display:flex;flex-direction:column;gap:12px;min-height:360px}
+.bub{max-width:82%;padding:12px 15px;border-radius:16px;font-size:14.5px;animation:fade .3s}
+.bub.c{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.bub.a{background:var(--teal);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.bub .who{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;opacity:.7;margin-bottom:3px}
+.opts{display:grid;gap:8px;margin-top:6px}
+.opt{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:14px}
+.opt:hover{border-color:var(--teal)}
+.persona{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.avatar{width:54px;height:54px;border-radius:50%;background:var(--org-l);display:grid;place-items:center;font-size:26px;flex:none}
+.form-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.form-row:last-child{border:0}
+.form-row span:first-child{color:var(--muted)}
+.form-row b.flag{color:var(--bad)}
+.blank{color:#aab;font-style:italic;font-weight:500}
+
+/* desk */
+.req{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.req:last-child{border:0}
+.req .rtxt{flex:1;font-size:13.5px}
+.req .rtxt b{display:block;font-size:14px}
+.req .res{display:none;margin-top:6px;font-size:13px;padding:8px 10px;border-radius:8px;background:#f5f7f4}
+.req.done .res{display:block}
+.req .res.alert{background:var(--bad-l);color:var(--bad);font-weight:600}
+.req button{flex:none;border:1px solid var(--teal);color:var(--teal);background:#fff;border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:700}
+.req.done button{border-color:var(--line);color:var(--muted);cursor:default}
+.clock{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:8px 12px;border-radius:10px;background:var(--warn-l);color:var(--warn);margin-bottom:10px}
+.alertbox{padding:12px 14px;border-radius:12px;background:var(--bad-l);color:var(--bad);font-size:13.5px;font-weight:600;margin-bottom:12px;display:none}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:13px}
+.choice b{display:block;font-size:14px;margin-bottom:3px}
+.choice span{font-size:12.5px;color:var(--muted)}
+.choice:hover{border-color:var(--teal-m)}
+.choice.on{border-color:var(--teal);background:var(--teal-l)}
+
+/* claim */
+.timeline{display:flex;gap:0;margin:8px 0 22px}
+.tl{flex:1;text-align:center;position:relative;font-size:12px;color:var(--muted);font-weight:600}
+.tl::before{content:"";display:block;height:4px;background:var(--line);margin-bottom:10px}
+.tl.on::before{background:var(--teal)}
+.tl.hot::before{background:var(--org)}
+.tl b{display:block;color:var(--ink);font-size:13px}
+.outcome{display:none;margin-top:16px}
+.step-list{display:grid;gap:8px;margin-top:10px}
+.step-list div{display:flex;gap:10px;font-size:14px;align-items:flex-start}
+.step-list i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;background:var(--teal)}
+.step-list .x i{background:var(--bad)}
+.reveal{margin-top:18px;padding:20px;border-radius:var(--r);background:var(--ink);color:#fff}
+.reveal h3{color:#fff;font-family:Fraunces,serif;font-size:22px;margin-bottom:8px}
+.reveal p{margin:0;color:#cfdad8}
+
+/* commission */
+.yrbars{display:flex;align-items:flex-end;gap:6px;height:150px;margin:16px 0 6px;border-bottom:1px solid var(--line)}
+.yb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.yb i{display:block;width:100%;border-radius:6px 6px 0 0;transition:height .35s}
+.yb span{font-size:10.5px;color:var(--muted);font-weight:700}
+.ylabels{display:flex;gap:6px}.ylabels span{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.switch{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;margin-top:12px;cursor:pointer}
+.switch input{width:18px;height:18px;accent-color:var(--bad)}
+
+/* report */
+.rhead{display:flex;gap:26px;align-items:center}
+.ring{width:150px;height:150px;flex:none}
+.rbars{display:grid;gap:11px}
+.rb{display:grid;grid-template-columns:250px 1fr 40px;gap:12px;align-items:center;font-size:13.5px}
+.rb .bar{height:9px;background:#eef0ed;border-radius:9px;overflow:hidden}
+.rb .bar i{display:block;height:100%;border-radius:9px;transition:width .6s}
+.learn li{margin-bottom:6px;font-size:14px}
+
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .rail{display:none}
+  .bnav{left:0;padding:12px 16px}
+  .stage{padding:24px 16px 110px}
+  .g2,.g3,.g-wide,.stats,.choices{grid-template-columns:1fr}
+  .props{grid-template-columns:1fr 1fr}
+  .pbar,.modtitle{display:none}
+  .rhead{flex-direction:column;align-items:flex-start}
+  .rb{grid-template-columns:130px 1fr 36px}
+  .sec>h1{font-size:28px}
+}
+.vurl,#vnote{display:none!important}
+@media(max-width:560px){.bk-l{display:none}.brand small{display:none}.top{gap:10px;padding:0 14px}}
+
+.vempty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#cfdad8;padding:30px}
+.vempty b{display:block;color:#fff;font-size:18px;margin-bottom:6px}
+.bignum.o{color:var(--org)}
+.terms{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.term{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;text-align:left;transition:.2s;min-height:120px}
+.term:hover,.term.open{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-l)}
+.term .ix{font-size:11px;font-weight:800;color:var(--org)}
+.term b{display:block;font-size:15.5px;margin:5px 0 4px}
+.term .hook{font-size:13.5px;color:var(--muted)}
+.term .more{display:none;font-size:13px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.term.open .more{display:block}
+.budget{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:8px 12px;border-radius:10px;background:var(--warn-l);color:var(--warn);margin-bottom:12px}
+.optsm{display:grid;gap:8px;margin-top:10px}
+.optsm .opt{padding:10px 13px;font-size:13.5px}
+.optsm .opt:disabled{opacity:.4;cursor:not-allowed}
+.mapitem{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.8px}
+.mapitem:last-child{border:0}
+.mapitem i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;background:var(--good);margin-top:1px}
+.mapitem.miss i{background:var(--warn)}
+.mapitem b{display:block}
+.ev{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.ev .q{font-size:15px;font-weight:600;margin-bottom:4px}
+.ev .q small{display:block;font-weight:700;color:var(--org);font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.ev .lab{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin:10px 0 6px}
+.tr{display:grid;gap:8px}
+.tr button{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:14px}
+.tr button:hover{border-color:var(--teal)}
+.tr button.right{border-color:var(--good);background:var(--good-l)}
+.tr button.wrong{border-color:var(--bad);background:var(--bad-l)}
+.tr button .tag{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;margin-top:5px;text-transform:uppercase}
+.tr button.right .tag{color:var(--good)}.tr button.wrong .tag{color:var(--bad)}
+.ev .fb{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:#f5f7f4;font-size:13.5px}
+.ev.done .fb{display:block}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.mt .lbl{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:5px}
+.mt .tb{height:12px;border-radius:8px;background:#eef0ed;overflow:hidden}
+.mt .tb i{display:block;height:100%;border-radius:8px;transition:width .5s}
+.hist{display:grid;gap:8px;margin:6px 0 4px}
+.hrow{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center;font-size:12.5px}
+.hrow .bars{display:grid;gap:3px}
+.hrow .bars i{display:block;height:8px;border-radius:5px}
+.outs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.out{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
+.out .big{font-family:Fraunces,serif;font-size:26px;font-weight:700;margin:2px 0 6px}
+.out .big.g{color:var(--good)}.out .big.b{color:var(--bad)}.out .big.w{color:var(--warn)}
+.out p{margin:0;font-size:13.5px;color:var(--muted)}
+@media(max-width:980px){.terms,.outs,.meters{grid-template-columns:1fr}.hrow{grid-template-columns:90px 1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">SKILL<b>R</b><small>LENS</small></div>
+  <a class="ghost backhub" href="../index.html" style="text-decoration:none;white-space:nowrap">&larr;<span class="bk-l"> All simulations</span></a>
+  <div class="modtitle">Before the Quote · Discovery, plain talk and follow-through in general insurance</div>
+  <div class="topbar-spacer"></div>
+  <div class="pbar"><i id="pbar"></i></div>
+  <button class="ghost" id="resetBtn" title="Clear all answers">Reset demo</button>
+</header>
+
+<div class="layout">
+  <nav class="rail" id="rail"><h4>MODULE · 8 SECTIONS</h4></nav>
+  <main class="stage" id="stage">
+
+    <section class="sec" data-t="Three habits" data-k="Explainer">
+      <span class="kicker">01 · Context</span>
+      <h1 class="display">The quote comes last.</h1>
+      <p class="lede">General insurance is mostly sold one year at a time, so every policy is a renewal decision waiting to happen. Advisors who keep clients do three things well, and none of them is quoting fast.</p>
+      <div class="card">
+        <h3>Three habits <span class="muted small" style="font-weight:500">· tap each one</span></h3>
+        <div class="terms" id="terms"></div>
+      </div>
+      <div class="callout" style="margin-top:18px"><b>This module follows one client through a year.</b> You meet Sameer Kapoor in Pune when he calls to renew his car insurance. What you learn, how you explain it and how you follow up decides what he buys, and whether he stays.</div>
+    </section>
+
+    <section class="sec" data-t="Watch" data-k="Video">
+      <span class="kicker">02 · Watch</span>
+      <h1 class="display">A good advisory conversation</h1>
+      <p class="lede">A short walkthrough of how an advisor opens a general insurance conversation. Keep the three questions on the right in mind while you watch.</p>
+      <div class="g-wide">
+        <div>
+          <div class="video" id="videoBox"></div>
+          <div class="vurl"><input id="vurl" placeholder="Paste a YouTube link"><button class="btn s" id="vset">Load</button></div>
+        </div>
+        <div class="card">
+          <h3>Watch for</h3>
+          <ul class="watch-list">
+            <li><input type="checkbox"><span>When does the advisor first mention price?</span></li>
+            <li><input type="checkbox"><span>Which words would a customer not understand?</span></li>
+            <li><input type="checkbox"><span>What does the advisor promise to do next, and by when?</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" data-t="Client discovery" data-k="Simulation">
+      <span class="kicker">03 · Simulation · Needs before price</span>
+      <h1 class="display">Sameer just wants a car quote</h1>
+      <p class="lede">Sameer Kapoor, 41, has called to renew his car policy. You have time for six questions before he wants a number. Choose the ones that will tell you what he owns, owes and needs. Three of the nine are not worth your time.</p>
+      <div class="g-wide">
+        <div class="card">
+          <div class="persona"><div class="avatar">🧔</div><div><b>Sameer Kapoor, 41</b><div class="small muted">Runs an online business from home · wife Deepa, son Aarav (19), daughter · Pune</div></div></div>
+          <div class="budget" id="dBudget"></div>
+          <div class="chat" id="dChat" style="min-height:120px"></div>
+          <div class="optsm" id="dOpts"></div>
+        </div>
+        <div class="card">
+          <h3>Client file</h3>
+          <div id="dFile"></div>
+          <p class="note">A fact you never asked about stays blank, but it is still true.</p>
+        </div>
+      </div>
+      <div class="card" id="dMap" style="margin-top:18px;display:none"></div>
+    </section>
+
+    <section class="sec" data-t="Plain talk" data-k="Simulation">
+      <span class="kicker">04 · Simulation · Plain talk over jargon</span>
+      <h1 class="display">Say it so he can repeat it</h1>
+      <p class="lede">Sameer asks six questions. For each, pick the answer you would give. A good answer is accurate, uses a number or an example, and leaves the choice with him.</p>
+      <div id="trans"></div>
+    </section>
+
+    <section class="sec" data-t="The renewal call" data-k="Role-play">
+      <span class="kicker">05 · Role-play · You are the advisor</span>
+      <h1 class="display">"Just send me the price"</h1>
+      <p class="lede">Now Sameer is on the phone. He wants a number and he has a friend's online quote in his hand. Handle the call calmly.</p>
+      <div class="g-wide">
+        <div class="card">
+          <div class="persona"><div class="avatar">🧔</div><div><b>Sameer Kapoor</b><div class="small muted">Car renewal due in 3 weeks · 35% no-claim bonus</div></div></div>
+          <div class="chat" id="chat"></div>
+        </div>
+        <div class="card">
+          <h3>Conversation tracker <span class="pill o" id="formStatus">Live</span></h3>
+          <div id="form"></div>
+          <p class="note">What a customer remembers is what you said before the price, and what you promised after it.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" data-t="Follow-through" data-k="Simulation">
+      <span class="kicker">06 · Simulation · A year with Sameer</span>
+      <h1 class="display">Most sales close on the third message</h1>
+      <p class="lede">Five moments across the year. Each choice moves two things: how much Sameer trusts you, and how likely he is to buy and renew.</p>
+      <div class="timeline" id="ftTl"></div>
+      <div class="meters">
+        <div class="mt"><div class="lbl"><span>Trust in you</span><span id="mtT">50</span></div><div class="tb"><i id="mtTb" style="width:50%;background:var(--teal)"></i></div></div>
+        <div class="mt"><div class="lbl"><span>Likelihood he buys and renews</span><span id="mtI">40</span></div><div class="tb"><i id="mtIb" style="width:40%;background:var(--org)"></i></div></div>
+      </div>
+      <div class="card"><div class="chat" id="ftChat" style="min-height:120px"></div></div>
+    </section>
+
+    <section class="sec" data-t="A year later" data-k="Consequence">
+      <span class="kicker">07 · Consequence</span>
+      <h1 class="display">What the year added up to</h1>
+      <p class="lede">The choices you made across discovery, the call and the follow-ups come together here.</p>
+      <div id="yr"></div>
+    </section>
+
+    <section class="sec" data-t="Your report" data-k="Report">
+      <span class="kicker">08 · Report</span>
+      <h1 class="display">Your advisory habits</h1>
+      <p class="lede">How well you found the need, explained it and kept the relationship going.</p>
+      <div class="card" style="margin-bottom:18px">
+        <div class="rhead">
+          <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#eef0ed" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="var(--teal)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1s"/><text id="ringTxt" x="60" y="66" text-anchor="middle" font-family="Fraunces,serif" font-size="30" font-weight="700" fill="var(--ink)">0</text></svg>
+          <div style="flex:1;width:100%">
+            <h3 id="rTitle" style="font-family:Fraunces,serif;font-size:24px"></h3>
+            <p class="muted" id="rSub" style="margin:4px 0 16px"></p>
+            <div class="rbars" id="rBars"></div>
+          </div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card"><h3>What you learned</h3><ul class="learn" id="rLearned"></ul></div>
+        <div class="card"><h3>Worth revisiting</h3><ul class="learn" id="rRevisit"></ul></div>
+      </div>
+      <p class="note">A learning simulation with illustrative figures. It does not replace the policy wording, current IRDAI regulations or your insurer's product training.</p>
+    </section>
+
+  </main>
+</div>
+
+<div class="bnav">
+  <button class="btn s" id="back">← Back</button>
+  <span class="hint" id="navHint"></span>
+  <button class="btn p" id="next">Continue →</button>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const clamp=v=>Math.max(0,Math.min(100,v));
+const S={cur:0,visited:new Set([0]),
+  disc:{asked:[],done:false},tr:{},meet:{step:0},
+  ft:{i:0,picks:{},trust:50,intent:40,hist:[{l:"Start",t:50,i:40}],won:null}};
+
+/* navigation */
+const secs=$$(".sec"),rail=$("#rail");
+secs.forEach((s,i)=>{const b=document.createElement("button");
+  b.innerHTML=`<span class="n">${i+1}</span><span class="lbl">${s.dataset.t}<small>${s.dataset.k}</small></span>`;
+  b.onclick=()=>go(i);rail.appendChild(b)});
+const enter={};
+function go(i){
+  i=Math.max(0,Math.min(secs.length-1,i));S.cur=i;S.visited.add(i);
+  secs.forEach((s,j)=>s.classList.toggle("on",j===i));
+  $$(".rail button").forEach((b,j)=>{b.classList.toggle("on",j===i);b.classList.toggle("done",S.visited.has(j)&&j!==i)});
+  $("#pbar").style.width=((i+1)/secs.length*100)+"%";
+  $("#back").disabled=i===0;
+  $("#next").textContent=i===secs.length-1?"Start over ↺":"Continue →";
+  $("#navHint").textContent=`${i+1} / ${secs.length} · ${secs[i].dataset.t}`;
+  window.scrollTo({top:0});
+  if(enter[i])enter[i]();
+}
+$("#back").onclick=()=>go(S.cur-1);
+$("#next").onclick=()=>S.cur===secs.length-1?location.reload():go(S.cur+1);
+$("#resetBtn").onclick=()=>location.reload();
+document.addEventListener("keydown",e=>{
+  if(["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName))return;
+  if(e.key==="ArrowRight")go(S.cur+1);if(e.key==="ArrowLeft")go(S.cur-1)});
+
+/* 1 habits */
+const HABITS=[
+ ["Needs before price","Map what the client owns, earns and owes before you mention a number.","Assets, income, loans, whose name is on the papers, and what is coming up, like a trip or a new vehicle. Quote first and the whole conversation locks onto the cheapest figure. Explain the value, then show the price."],
+ ["Plain talk over jargon","Turn each policy term into a trade-off the client could repeat to his wife.","\"IDV\" means nothing to a customer. \"The most we would pay if the car is stolen or written off\" does. Handle objections by comparing like with like, never by pushing or running down a competitor."],
+ ["Follow-through","Polite, consistent and useful contact wins the sale and keeps it.","Most buyers need a few nudges, and general insurance renews every year. A claim handled well, with you picking up at 11 pm, is the strongest renewal argument there is."]
+];
+$("#terms").innerHTML=HABITS.map((t,i)=>`<button class="term"><span class="ix">0${i+1}</span><b>${t[0]}</b><span class="hook">${t[1]}</span><span class="more">${t[2]}</span></button>`).join("");
+$$(".term").forEach(b=>b.onclick=()=>b.classList.toggle("open"));
+
+/* 2 video */
+function ytId(u){if(!u)return null;const m=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(u.trim())?u.trim():null)}
+function loadVideo(u){const id=ytId(u);
+  $("#videoBox").innerHTML=id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1" title="Module video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`
+  :`<div class="vempty"><div><b>🎬 Walkthrough video</b>Walkthrough video coming soon.</div></div>`}
+const DEFAULT_VIDEO="https://www.youtube.com/watch?v=dDGX95UkV10";
+loadVideo(new URLSearchParams(location.search).get("video")||store.get("lens_general_video")||DEFAULT_VIDEO);
+$("#vset").onclick=()=>{const u=$("#vurl").value.trim();if(!ytId(u)){$("#vurl").style.borderColor="var(--bad)";return}$("#vurl").style.borderColor="";store.set("lens_general_video",u);loadVideo(u)};
+
+/* 3 discovery */
+const BUDGET=6;
+const QS=[
+ {k:"assets",key:true,q:"What do you own that you'd struggle to replace?",label:"Home and contents",
+  a:"The flat, a 2BHK in Pune with a home loan. Furniture and appliances come to about ₹9 lakh, and Deepa's jewellery another ₹6 lakh.",
+  imp:"The housing society insures the building. The contents and jewellery are not covered by anyone, and valuables usually need to be declared and listed."},
+ {k:"biz",key:true,q:"Do you run anything from home?",label:"Business at home",
+  a:"I sell electronics accessories online from the spare room. Stock is about ₹6 lakh, plus two laptops.",
+  imp:"A home policy does not cover business stock. He needs a separate shop or business cover. Premium on business cover is generally a business expense, so he should check with his CA."},
+ {k:"loans",key:true,q:"Are there any loans or lenders on these assets?",label:"Loans and lenders",
+  a:"A home loan with a bank, and the car loan has about two years to go.",
+  imp:"The lender's interest has to be noted on the policies, and lenders typically require property cover for the life of a loan. Car claims involve the financier."},
+ {k:"reg",key:true,q:"Whose name are the vehicles registered in?",label:"Vehicles and registration",
+  a:"The hatchback is mine. Aarav rides a 12-year-old bike that is still registered to my late father.",
+  imp:"A policy sits with the registered owner, and he has died. Transfer the registration first, or a claim can be disputed. The compulsory owner-driver accident cover also follows the registered owner."},
+ {k:"exist",key:true,q:"What insurance do you already hold, and have you ever claimed?",label:"Existing policies",
+  a:"The car policy renews in three weeks. No claims in three years, so I have a 35% bonus. No policy on the contents.",
+  imp:"The 35% no-claim bonus is worth protecting, and the renewal date is your deadline. Contents have no cover at all."},
+ {k:"trip",key:true,q:"Any travel or big plans coming up?",label:"Plans ahead",
+  a:"We're taking the family to Europe in about three months. Visas are not filed yet.",
+  imp:"Schengen visas need travel medical cover (at least €30,000, so confirm current rules). That is a conversation to start now, and a natural reason to follow up."},
+ {k:"budget",key:false,q:"What's your budget for insurance?",label:"Budget",
+  a:"Around ₹25,000 a year in total, I'd say.",imp:""},
+ {k:"ref",key:false,q:"How did you hear about us?",label:"Referral",a:"A colleague recommended you.",imp:""},
+ {k:"garage",key:false,q:"Which garage do you prefer?",label:"Garage",a:"I don't mind. I use the dealer workshop.",imp:""}
+];
+const orderQ=[2,0,7,4,8,1,5,3,6].map(i=>QS[i]);
+function renderDisc(){
+  const D=S.disc,left=BUDGET-D.asked.length;
+  $("#dBudget").textContent=D.done?"Discovery complete":`⏱ ${left} question${left===1?"":"s"} left before Sameer wants his quote`;
+  const chat=$("#dChat");chat.innerHTML=`<div class="bub c"><span class="who">SAMEER</span>I just need my car insurance renewed. Can you send me a quote?</div>`;
+  D.asked.forEach(k=>{const q=QS.find(x=>x.k===k);
+    chat.insertAdjacentHTML("beforeend",`<div class="bub a"><span class="who">YOU</span>${q.q}</div><div class="bub c"><span class="who">SAMEER</span>${q.a}</div>`)});
+  $("#dOpts").innerHTML=D.done?"":orderQ.filter(q=>!D.asked.includes(q.k)).map(q=>`<button class="opt" data-k="${q.k}" ${left<=0?"disabled":""}>${q.q}</button>`).join("")
+    +(D.asked.length?`<button class="btn s" id="dFin" style="margin-top:6px">I have enough. Show me the gaps</button>`:"");
+  $$("#dOpts .opt").forEach(b=>b.onclick=()=>{D.asked.push(b.dataset.k);if(D.asked.length>=BUDGET)D.done=true;renderDisc()});
+  const f=$("#dFin");if(f)f.onclick=()=>{D.done=true;renderDisc()};
+  $("#dFile").innerHTML=QS.map(q=>`<div class="form-row"><span>${q.label}</span><b style="max-width:62%;text-align:right;font-weight:600">${D.asked.includes(q.k)?q.a:'<span class="blank">not asked</span>'}</b></div>`).join("");
+  const map=$("#dMap");
+  if(D.done){
+    map.style.display="block";
+    const keys=QS.filter(q=>q.key);
+    map.innerHTML=`<h3>What this means for Sameer</h3>`+keys.map(q=>{const got=D.asked.includes(q.k);
+      return `<div class="mapitem ${got?"":"miss"}"><i>${got?"✓":"!"}</i><div><b>${q.label}${got?"":" (you did not ask)"}</b>${got?q.imp:`This was there to be found: ${q.a} ${q.imp}`}</div></div>`}).join("")
+    +`<p class="note">${keys.filter(q=>D.asked.includes(q.k)).length} of ${keys.length} key facts found. Budget, referral and garage are fine to ask, but they do not change what he needs.</p>`;
+  }else map.style.display="none";
+}
+renderDisc();
+const discScore=()=>S.disc.asked.length?Math.round(QS.filter(q=>q.key&&S.disc.asked.includes(q.k)).length/6*100):null;
+
+/* 4 plain talk */
+const TR=[
+ {term:"Insured Declared Value",c:"\"What is this IDV number? Why is it lower than what I paid for the car?\"",o:[
+  {t:"It's what the insurer treats your car as worth today, after age-related depreciation. If the car is stolen or written off, that is the most they'll pay. Set it too low and you're under-covered. Too high and you pay more premium for money you would never get.",v:100,fb:"Plain, accurate, and it tells him what to do with the number."},
+  {t:"Insured Declared Value is the sum declared as per the schedule of the policy for the insured vehicle.",v:30,fb:"Correct, but it just repeats the term. He is no wiser."},
+  {t:"Don't worry about that. It's just how the system calculates things.",v:0,fb:"Dismissive. IDV decides his payout in a theft or total loss."}]},
+ {term:"Zero depreciation",c:"\"Why would I pay extra for 'zero dep'?\"",o:[
+  {t:"After an accident, insurers normally deduct for the age of replaced parts. A ₹10,000 bumper might be paid at ₹6,000. Zero dep removes that deduction, so you pay less yourself. It costs more, it usually limits how many claims you can make a year, and it matters most on newer cars.",v:100,fb:"A worked example, the cost and the limit, all in one answer."},
+  {t:"It's a must-have. Everyone takes it.",v:0,fb:"Pressure instead of explanation. For an older car it may not be worth the money."},
+  {t:"Depreciation on parts is applied per the schedule unless the add-on cover is opted for.",v:30,fb:"Accurate but opaque. A customer cannot decide from that."}]},
+ {term:"No-claim bonus",c:"\"A friend says I lose my 35% bonus if I claim. Is that true?\"",o:[
+  {t:"Yes. The bonus is a discount on your own-damage premium for each claim-free year, and a claim resets it. For a small repair it can be cheaper to pay yourself. Some policies offer a bonus-protection add-on so one claim doesn't wipe it out.",v:100,fb:"Honest about the trade-off, including when not to claim."},
+  {t:"No, never. Claim whenever you need to.",v:0,fb:"Wrong, and it sets him up for a surprise at the next renewal."},
+  {t:"NCB accrues at slab rates and is forfeited on a claim in the preceding policy period.",v:30,fb:"Technically right, practically useless to him."}]},
+ {term:"Compulsory excess",c:"\"What's this ₹2,000 'excess' on the quote?\"",o:[
+  {t:"It's the first part of every claim that you pay yourself. On a ₹15,000 repair you pay ₹2,000 and the insurer pays the rest. A higher voluntary excess lowers the premium, but only choose one you'd be comfortable paying on the day.",v:100,fb:"An example in rupees and a decision rule."},
+  {t:"It's just a fee we have to add.",v:0,fb:"It is not a fee, and calling it one hides how it works."},
+  {t:"Excess is the deductible borne by the insured per claim event.",v:30,fb:"Swapping one jargon word for another."}]},
+ {term:"Third-party only",c:"\"I barely drive. Why not take the cheapest legal policy?\"",o:[
+  {t:"The cheapest legal policy is third-party only. It pays for harm you cause to other people or their property, and nothing for your own car. A fender-bender or theft would cost you in full. On an old car that can be a reasonable choice, but it's a decision about your own repair bill, not a saving.",v:100,fb:"Neither pushes nor dismisses. He can decide with the facts."},
+  {t:"Third-party is all the law requires, so that's the smart choice.",v:20,fb:"True about the law, silent about what he gives up."},
+  {t:"Comprehensive is always better. I'd never recommend third-party only.",v:10,fb:"An absolute that ignores his situation and sounds like a sales line."}]},
+ {term:"Under-insurance",c:"\"Why declare ₹9 lakh for the contents? Can't I put ₹5 lakh and save on premium?\"",o:[
+  {t:"You can, but if the contents are really worth ₹9 lakh, many policies pay only in proportion: about 5/9 of any loss. A ₹3 lakh loss would be paid at roughly ₹1.7 lakh. The premium saving is small and the shortfall can be large.",v:100,fb:"He sees the arithmetic and the risk."},
+  {t:"Sure, put whatever number you like. It's your policy.",v:10,fb:"He walks into a claim shortfall, and you never told him."},
+  {t:"Under the pro-rata average condition, the settlement is reduced by the ratio of the sum insured to the value at risk.",v:30,fb:"The right idea in words he will not follow."}]}
+];
+function shuf(a,seed){return a.map((x,i)=>[x,Math.sin(seed*(i+3))]).sort((p,q)=>p[1]-q[1]).map(p=>p[0])}
+function renderTrans(){
+  $("#trans").innerHTML=TR.map((t,ti)=>{const st=S.tr[ti];const opts=shuf(t.o.map((o,i)=>({...o,i})),ti+2);
+    return `<div class="ev ${st!==undefined?"done":""}"><div class="q"><small>${t.term}</small>${t.c}</div>
+    <div class="tr">${opts.map(o=>{let c="",tag="";if(st!==undefined){if(o.v===100){c="right";tag="Best answer"}else if(o.i===st){c="wrong";tag=o.v>=30?"Accurate, but not plain":"Avoid"}}
+      return `<button class="${c}" data-t="${ti}" data-i="${o.i}" ${st!==undefined?"disabled":""}>${o.t}${tag?`<span class="tag">${tag}</span>`:""}</button>`}).join("")}</div>
+    <div class="fb">${st!==undefined?`<b>${t.o[st].v===100?"Good.":"Not quite."}</b> ${t.o[st].fb}`:""}</div></div>`}).join("");
+  $$("#trans .tr button").forEach(b=>b.onclick=()=>{S.tr[b.dataset.t]=+b.dataset.i;renderTrans()});
+}
+renderTrans();
+const trScore=()=>{const k=Object.keys(S.tr);return k.length?Math.round(k.reduce((a,x)=>a+TR[x].o[S.tr[x]].v,0)/k.length):null};
+
+/* 5 role-play */
+const TURNS=[
+ {k:"needs",q:"Hi, my car insurance is due in three weeks. A friend got ₹9,000 online. Can you just send me the price?",
+  o:[{v:"quote",t:"Sure. I'll send you the lowest premium today.",r:"Great, thanks."},
+     {v:"ask",t:"Of course, I'll have it for you. Give me a few minutes first, so the quote fits what you actually have and need. Is it only the car you want to look at?",r:"Well, I guess I could use some advice. There's the house, the business, a trip coming up… but let's start with the car."},
+     {v:"bundle",t:"Why only the car? Let me quote our full family protection bundle.",r:"A bundle? I only asked about the car."}]},
+ {k:"value",q:"Fine. So what's it going to cost?",
+  o:[{v:"price",t:"₹11,400 for the car. That's the best I can do.",r:"₹11,400? That seems a lot."},
+     {v:"value",t:"Let me tell you what matters first, then the price. You've built up a 35% bonus that we should protect. Your contents, your jewellery and your stock are not covered by anything today. And the trip needs cover for the visa. I'd start with the car, then take those one by one. The car renewal comes to ₹11,400.",r:"I hadn't thought about the stock. Okay, go on."},
+     {v:"mega",t:"Everything together comes to ₹48,000 a year, and it covers all of it.",r:"₹48,000? I said around ₹25,000."}]},
+ {k:"obj",q:"₹11,400? The online quote was ₹9,000. Why should I pay you ₹2,400 more?",
+  o:[{v:"like",t:"Fair question. Let's put them side by side: the declared value, zero dep, bonus protection, excess and who helps at claim time. If they match, take the cheaper one. If they don't, you'll see exactly what the difference buys.",r:"Good idea. Send me both and I'll look."},
+     {v:"disparage",t:"Those online insurers don't pay claims. You'll regret it.",r:"That's a strong claim. I'll check for myself."},
+     {v:"rebate",t:"I'll give you part of my commission back so it comes to the same.",r:"Oh, that's decent of you."}]},
+ {k:"close",q:"Okay. Let me think about it and get back to you.",
+  o:[{v:"next",t:"Of course. I'll send a one-page summary tonight and call you on Thursday, which leaves a week before the renewal date. Message me if anything is unclear.",r:"Perfect. Thursday works."},
+     {v:"urgent",t:"Rates go up tomorrow. You should book now.",r:"Hmm. That feels pushy."},
+     {v:"silent",t:"Sure. Call me when you decide.",r:"Okay, will do."}]}
+];
+function trackerHTML(){
+  const m=S.meet,y='<span class="pill good">Yes</span>',n='<span class="blank">not yet</span>',bad='<span class="pill bad">Problem</span>';
+  const rows=[
+   ["Needs asked before quoting",m.needs==="ask"?y:m.needs?bad:n],
+   ["Value explained before price",m.value==="value"?y:m.value?bad:n],
+   ["Quoted a number",m.value==="price"?'<span class="pill warn">First</span>':m.value?'<span class="pill">After value</span>':n],
+   ["Compared like with like",m.obj==="like"?y:m.obj?bad:n],
+   ["Compliance",m.obj==="rebate"?'<span class="pill bad">Rebating is not allowed</span>':m.close==="urgent"?'<span class="pill bad">False urgency</span>':m.obj?'<span class="pill good">Clean</span>':n],
+   ["Next step agreed",m.close==="next"?'<span class="pill good">Thursday</span>':m.close?bad:n]];
+  return rows.map(r=>`<div class="form-row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("");
+}
+function renderMeet(){
+  const chat=$("#chat");chat.innerHTML="";
+  const add=(c,w,t)=>{const d=document.createElement("div");d.className="bub "+c;d.innerHTML=`<span class="who">${w}</span>${t}`;chat.appendChild(d)};
+  for(let i=0;i<=Math.min(S.meet.step,TURNS.length-1);i++){
+    const T=TURNS[i];add("c","SAMEER",T.q);const a=S.meet[T.k];
+    if(a){const o=T.o.find(x=>x.v===a);add("a","YOU",o.t);add("c","SAMEER",o.r)}
+    else{const box=document.createElement("div");box.className="opts";
+      box.innerHTML=T.o.map(o=>`<button class="opt" data-v="${o.v}">${o.t}</button>`).join("");
+      box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{S.meet[T.k]=b.dataset.v;S.meet.step=i+1;renderMeet()});
+      chat.appendChild(box)}}
+  if(S.meet.step>=TURNS.length){const d=document.createElement("div");d.className="callout t";d.style.marginTop="6px";
+    d.innerHTML="Call over. Next, you follow Sameer through the year.";chat.appendChild(d);
+    $("#formStatus").textContent="Done";$("#formStatus").className="pill good"}
+  $("#form").innerHTML=trackerHTML();
+}
+renderMeet();
+
+/* 6 follow-through */
+const FT=[
+ {l:"Day 0",n:"The meeting ends",ctx:"You have finished with Sameer. He said he'd think about it.",
+  o:[{t:"Send a short message tonight: what we found, in plain words, two options, and the renewal date.",tr:15,it:15,r:"Sameer replies with a thumbs-up and a question about the contents cover. The conversation is alive."},
+     {t:"Send the standard quote PDF with the premiums and the wording.",tr:3,it:5,r:"He opens it, scrolls past the wording and doesn't reply."},
+     {t:"Wait for him to come back to you.",tr:-5,it:-10,r:"Nothing happens. His renewal date creeps closer."}]},
+ {l:"Day 3",n:"No reply",ctx:"Three days have passed. Sameer hasn't replied.",
+  o:[{t:"Send a polite, useful message: \"Your renewal is in 18 days. On your question about the bonus, here's the short answer. Happy to talk any time.\"",tr:12,it:15,r:"He answers within the hour: \"Thanks, that was useful.\""},
+     {t:"Call him three times a day until he picks up.",tr:-20,it:-15,r:"He blocks your number."},
+     {t:"Assume he's not interested and move on.",tr:-5,it:-20,r:"You never find out he was waiting for a reply."}]},
+ {l:"Day 10",n:"The online quote",ctx:"Sameer tells you he's leaning towards the online quote, ₹1,800 cheaper.",
+  o:[{t:"Ask what the online quote includes, offer a side-by-side, and say the door stays open either way.",tr:10,it:12,r:"He sends it over. The online policy has no bonus protection and a higher excess. He thinks about it."},
+     {t:"Tell him online claims are a nightmare.",tr:-15,it:-10,r:"He's put off, and not by the online insurer."},
+     {t:"Say nothing further. He has decided.",tr:-5,it:-15,r:"He buys online. The silence cost you the sale."}]},
+ {l:"Day 40",n:"The claim",ctx:"",ctxFn:()=>S.ft.intent>=55?"Sameer bought through you. At 11 pm he calls, shaken: a minor accident, nobody hurt, his car's front is damaged.":"Sameer bought online. At 11 pm, after an accident, the online chatbot is no help, and the only advisor he knows is you.",
+  o:[{t:"Pick up and calm him down. Walk him through it: photos, inform the insurer's helpline, move to the nearest network garage. Check in the next morning.",tr:25,it:10,r:"\"I don't know what I'd have done without you.\" He tells his brother about you."},
+     {t:"Tell him to call the insurer's helpline, and hang up.",tr:-10,it:-10,r:"He handles it alone and remembers who wasn't there."},
+     {t:"Let it ring. Message him at 10 am.",tr:-15,it:-15,r:"By 10 am he has sorted it himself, and he's annoyed."}]},
+ {l:"Day 330",n:"The renewal",ctx:"The policy is up for renewal in 45 days.",
+  o:[{t:"Reach out at 45, 21 and 7 days with a plain summary: what changed, what the claim did to the bonus, and ask about anything new, like the trip or the contents.",tr:10,it:25,r:"He renews, and mentions the trip again. This time he asks about travel cover."},
+     {t:"Send a single reminder the day before.",tr:0,it:-5,r:"He scrambles, compares online and nearly lets it lapse."},
+     {t:"Leave it to the insurer's automatic renewal notice.",tr:-5,it:-25,r:"He renews online at the first price he sees. You never hear from him again."}]}
+];
+function renderFT(){
+  const F=S.ft;
+  $("#ftTl").innerHTML=FT.map((s,i)=>`<div class="tl ${i<F.i?"on":""} ${i===F.i?"hot":""}"><b>${s.l}</b>${s.n}</div>`).join("");
+  $("#mtT").textContent=F.trust;$("#mtI").textContent=F.intent;
+  $("#mtTb").style.width=F.trust+"%";$("#mtIb").style.width=F.intent+"%";
+  const chat=$("#ftChat");chat.innerHTML="";
+  const add=(c,w,t)=>{const d=document.createElement("div");d.className="bub "+c;d.innerHTML=`<span class="who">${w}</span>${t}`;chat.appendChild(d)};
+  for(let i=0;i<=Math.min(F.i,FT.length-1);i++){
+    const s=FT[i];const ctx=s.ctxFn?s.ctxFn():s.ctx;
+    const h=document.createElement("div");h.className="callout t";h.style.margin="4px 0";h.innerHTML=`<b>${s.l} · ${s.n}.</b> ${ctx}`;chat.appendChild(h);
+    const p=F.picks[i];
+    if(p!==undefined){add("a","YOU",s.o[p].t);add("c","SAMEER",s.o[p].r)}
+    else{const box=document.createElement("div");box.className="opts";
+      box.innerHTML=s.o.map((o,j)=>`<button class="opt" data-j="${j}">${o.t}</button>`).join("");
+      box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+        const j=+b.dataset.j,o=s.o[j];F.picks[i]=j;F.trust=clamp(F.trust+o.tr);F.intent=clamp(F.intent+o.it);
+        F.hist.push({l:s.l,t:F.trust,i:F.intent});F.i=i+1;if(i===2)F.won=F.intent>=55;renderFT()});
+      chat.appendChild(box)}
+  }
+  if(F.i>=FT.length){const d=document.createElement("div");d.className="callout";d.style.marginTop="8px";
+    d.innerHTML="That's the year. Continue to see what it added up to.";chat.appendChild(d)}
+}
+renderFT();
+
+/* 7 year */
+function renderYear(){
+  const F=S.ft,el=$("#yr");
+  if(F.i===0){el.innerHTML=`<div class="callout">Work through the follow-through section first. This view is built from your choices there.</div>`;return}
+  const done=F.i>=FT.length;
+  const won=F.won===null?F.intent>=55:F.won;
+  const claimPicked=F.picks[3]!==undefined, claimTrust=claimPicked?FT[3].o[F.picks[3]].tr:null;
+  const ren=F.intent>=60;
+  const cards=[
+   {h:"The sale",big:won?"Won":"Lost",c:won?"g":"b",p:won?"He bought through you, because you were useful before he committed.":"He went online. Without a reason to choose you, price decided it."},
+   {h:"The claim",big:!claimPicked?"Not reached":claimTrust>=20?"Handled":claimTrust>=0?"Missed":"Burned",c:!claimPicked?"w":claimTrust>=20?"g":"b",p:!claimPicked?"You haven't reached the claim yet.":claimTrust>=20?"You were there when it counted. That is what he will remember at renewal.":"He got through it alone and he noticed."},
+   {h:"The renewal",big:!done?"Not reached":ren?"Renewed":"Lost",c:!done?"w":ren?"g":"b",p:!done?"You haven't reached the renewal yet.":ren?"He renewed with you, and he is open to more.":"He renewed elsewhere, at the first price he saw."}];
+  const keys=QS.filter(q=>q.key),asked=S.disc.asked;
+  const follow={assets:"Offer the contents and jewellery cover once the car is settled.",biz:"Bring a business-cover proposal in week two, in time for stock season.",loans:"Make sure the policies note the lenders, and the bank is satisfied.",reg:"Help transfer the bike's registration, then insure it properly.",exist:"Time every follow-up around the renewal date. You knew it was in three weeks.",trip:"Follow up before the visa filing with travel cover, which is a natural second sale."};
+  el.innerHTML=`<div class="outs">${cards.map(c=>`<div class="out"><div class="muted small" style="font-weight:700">${c.h.toUpperCase()}</div><div class="big ${c.c}">${c.big}</div><p>${c.p}</p></div>`).join("")}</div>
+   <div class="g2"><div class="card"><h3>Trust and likelihood, step by step</h3><div class="hist">${F.hist.map(h=>`<div class="hrow"><span>${h.l}</span><div class="bars"><i style="width:${h.t}%;background:var(--teal)"></i><i style="width:${h.i}%;background:var(--org)"></i></div></div>`).join("")}</div>
+     <p class="note" style="margin-top:6px"><span class="pill">teal</span> trust · <span class="pill o">orange</span> likelihood he buys and renews</p></div>
+    <div class="card"><h3>What your discovery made possible</h3>${keys.map(q=>{const got=asked.includes(q.k);return `<div class="mapitem ${got?"":"miss"}"><i>${got?"✓":"!"}</i><div><b>${q.label}</b>${got?follow[q.k]:"You never found this out, so there was nothing to follow up on."}</div></div>`}).join("")}</div></div>
+   <div class="reveal"><h3>Three habits, one result</h3><p>Discovery decides what you can offer. Plain talk decides whether he understands it. Follow-through decides whether he buys, and whether he stays.</p></div>`;
+}
+enter[6]=renderYear;
+
+/* 8 report */
+function renderReport(){
+  const m=S.meet,F=S.ft,r={};
+  r.disc=discScore();r.plain=trScore();
+  r.value={value:100,price:40,mega:20}[m.value]??null;
+  r.obj={like:100,disparage:15,rebate:0}[m.obj]??null;
+  r.close={next:100,silent:30,urgent:0}[m.close]??null;
+  r.trust=F.i>=FT.length?F.trust:null;
+  r.renew=F.i>=FT.length?F.intent:null;
+  const rows=[["Discovery before price","disc","Advisor"],["Plain talk","plain","Advisor"],["Value before price","value","Advisor"],["Handling objections","obj","Advisor"],["Closing without pressure","close","Advisor"],["Trust at year end","trust","Relationship"],["Likelihood he renews","renew","Relationship"]];
+  const sc=rows.filter(x=>r[x[1]]!==null),total=sc.length?Math.round(sc.reduce((a,x)=>a+r[x[1]],0)/sc.length):0;
+  $("#ringArc").style.strokeDashoffset=314-314*total/100;
+  $("#ringArc").style.stroke=total>=80?"var(--teal)":total>=55?"var(--warn)":"var(--bad)";
+  $("#ringTxt").textContent=total;
+  const comp=m.obj==="rebate"||m.close==="urgent";
+  $("#rTitle").textContent=comp?"Good instincts, but a shortcut would cost you your licence.":total>=85?"Trusted advisor.":total>=65?"Solid, with gaps to close.":"Run it again and try different choices.";
+  $("#rSub").textContent=comp?"Offering a rebate of commission is not allowed under the Insurance Act, and false urgency is mis-selling. Either can end an advisor's career, whatever the scores.":"Sections you skipped are not counted.";
+  const col=v=>v>=80?"var(--teal)":v>=50?"var(--warn)":"var(--bad)";
+  $("#rBars").innerHTML=rows.map(([n,k,role])=>`<div class="rb"><span>${n} <span class="small muted">· ${role}</span></span><div class="bar"><i style="width:${r[k]??0}%;background:${col(r[k]??0)}"></i></div><strong>${r[k]===null?"—":r[k]}</strong></div>`).join("");
+  $("#rLearned").innerHTML=["Ask about assets, income, loans, registration and upcoming plans before you quote. Each answer changes what he needs.","A home policy does not cover business stock, and a policy on a vehicle sits with the registered owner.","A good explanation uses a rupee example, a trade-off, and leaves the choice with the customer.","Compare quotes like with like. Never run down a competitor and never offer a rebate.","Follow up often, politely and usefully. Pick up when a claim happens.","Renewals are won through the year, not in the last week."].map(x=>`<li>${x}</li>`).join("");
+  const rev=[];
+  if(r.disc===null)rev.push("You skipped discovery, which is where every later recommendation comes from.");
+  else if(r.disc<100)rev.push("Discovery: you missed "+(6-QS.filter(q=>q.key&&S.disc.asked.includes(q.k)).length)+" key fact(s). Revisit what each one would have told you.");
+  if(r.plain!==null&&r.plain<80)rev.push("Plain talk: choose the answer with a number or an example, and leave out the jargon.");
+  if(r.plain===null)rev.push("You didn't try the plain-talk exercise.");
+  if(r.value!==null&&r.value<100)rev.push("Quote last: explain what each cover protects before you say what it costs.");
+  if(m.obj==="rebate")rev.push("Rebating: sharing commission with a customer is prohibited. Compare like with like instead.");
+  else if(r.obj!==null&&r.obj<100)rev.push("Objections: put the quotes side by side and let the facts do the work.");
+  if(m.close==="urgent")rev.push("Closing: never invent urgency. Agree a next step and a date.");
+  else if(r.close!==null&&r.close<100)rev.push("Closing: always leave the call with a next step and a time.");
+  if(r.trust!==null&&r.trust<70)rev.push("Follow-through: be useful, be regular, and be there when a claim happens.");
+  if(r.trust===null)rev.push("You didn't finish the follow-through year, so the retention outcome isn't scored.");
+  if(!rev.length)rev.push("Nothing major. Next up: a module on handling claims and rejections.");
+  $("#rRevisit").innerHTML=rev.map(x=>`<li>${x}</li>`).join("");
+}
+enter[7]=renderReport;
+go(0);
+
+</script>
+</body>
+</html>
